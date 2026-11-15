@@ -1,3 +1,4 @@
+
 {
   "name": "client",
   "private": true,
@@ -12,6 +13,7 @@
   "dependencies": {
     "@tanstack/react-table": "^8.21.3",
     "axios": "^1.18.1",
+    "d3-geo": "^3.1.2",
     "date-fns": "^4.4.0",
     "framer-motion": "^12.42.2",
     "html2canvas": "^1.4.1",
