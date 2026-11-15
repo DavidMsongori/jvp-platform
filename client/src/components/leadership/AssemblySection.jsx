@@ -49,35 +49,6 @@ export default function AssemblySection({
               JVP Youth Assembly
             </h2>
 
-            <div
-              className="assembly-section__accent"
-              aria-hidden="true"
-            />
-
-            <p className="assembly-section__description">
-              The Youth Assembly brings together young
-              leaders from across the Coast Region to
-              champion youth participation, accountability,
-              policy advocacy and inclusive development.
-            </p>
-
-          </div>
-
-          <div
-            className="assembly-section__count"
-            aria-label={`${leaders.length} assembly leaders`}
-          >
-            <Users size={13} />
-
-            <strong>
-              {leaders.length}
-            </strong>
-
-            <span>
-              {leaders.length === 1
-                ? "Leader"
-                : "Leaders"}
-            </span>
           </div>
         </header>
 

@@ -163,18 +163,6 @@ export default function PatronSection({ leader }) {
             >
               Our Patron
             </h2>
-
-            <div
-              className="patron-section__accent"
-              aria-hidden="true"
-            />
-
-            <p className="patron-section__description">
-              The Patron serves as the chief mentor of
-              Jumuiya ya Vijana wa Pwani, providing
-              strategic guidance, inspiration and
-              institutional support.
-            </p>
           </div>
         </header>
 

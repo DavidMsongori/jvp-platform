@@ -1,7 +1,6 @@
 import Navbar from "../components/layout/Navbar";
 
 import Hero from "../components/home/Hero";
-import Statistics from "../components/home/Statistics";
 import About from "../components/home/About";
 import Events from "../components/home/Events";
 import News from "../components/home/News";
@@ -16,8 +15,6 @@ function Home() {
 
       <main>
         <Hero />
-
-        <Statistics />
 
         <About />
 

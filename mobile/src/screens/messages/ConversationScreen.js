@@ -1,3 +1,4 @@
+
 import React, {
   useCallback,
   useEffect,
@@ -9,16 +10,19 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
+  ImageBackground,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
 
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import * as SecureStore from "expo-secure-store";
 import { io } from "socket.io-client";
@@ -34,8 +38,11 @@ import {
 import { COLORS, SIZES, RADIUS } from "../../constants/theme";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
-
 const SOCKET_URL = API_BASE_URL?.replace(/\/api\/?$/, "");
+
+// Replace this URL with a locally stored image whenever you prefer.
+// const CHAT_BACKGROUND = require("../../../assets/images/backg.jpg");
+const CHAT_BACKGROUND = require("../../assets/images/backg.jpg");
 
 const getFullName = (member) =>
   [
@@ -46,14 +53,22 @@ const getFullName = (member) =>
     .filter(Boolean)
     .join(" ") || "JVP Member";
 
+const getId = (value) => {
+  if (value && typeof value === "object") {
+    return (value._id || value.id)?.toString();
+  }
+
+  return value?.toString();
+};
+
 const getErrorMessage = (error) =>
   error?.response?.data?.message ||
   error?.message ||
   "Something went wrong. Please try again.";
 
 export default function ConversationScreen({ route }) {
+  const navigation = useNavigation();
   const { conversationId, member } = route.params;
-
   const { user } = useAuth();
 
   const [messages, setMessages] = useState([]);
@@ -62,18 +77,21 @@ export default function ConversationScreen({ route }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [socketConnected, setSocketConnected] = useState(false);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const listRef = useRef(null);
   const socketRef = useRef(null);
+  const refreshInProgressRef = useRef(false);
 
-  const currentUserId = user?._id?.toString();
+  const currentUserId = getId(user?._id || user?.id);
 
+  // Add messages without duplicates.
   const addMessage = useCallback((newMessage) => {
     if (!newMessage?._id) return;
 
     setMessages((previous) => {
       const exists = previous.some(
-        (item) => item._id === newMessage._id
+        (item) => getId(item._id) === getId(newMessage._id)
       );
 
       if (exists) return previous;
@@ -82,10 +100,9 @@ export default function ConversationScreen({ route }) {
     });
   }, []);
 
-    const loadMessages = useCallback(async () => {
+  // Load conversation messages.
+  const loadMessages = useCallback(async (showError = true) => {
     try {
-      setError("");
-
       const response = await getConversationMessages(
         conversationId,
         { limit: 50 }
@@ -97,58 +114,136 @@ export default function ConversationScreen({ route }) {
 
       setMessages(data);
 
-      await markConversationRead(conversationId);
+      try {
+        await markConversationRead(conversationId);
+      } catch (err) {
+        console.log("Unable to mark conversation as read:", err.message);
+      }
+
+      return data;
     } catch (err) {
-      setError(getErrorMessage(err));
+      if (showError) {
+        setError(getErrorMessage(err));
+      }
+
+      return null;
     } finally {
       setLoading(false);
     }
   }, [conversationId]);
 
+  // Initial message loading.
   useEffect(() => {
     loadMessages();
   }, [loadMessages]);
 
-    useEffect(() => {
+  // Automatic message refresh fallback.
+  useEffect(() => {
+    const refreshMessages = async () => {
+      if (refreshInProgressRef.current) return;
+
+      refreshInProgressRef.current = true;
+
+      try {
+        const response = await getConversationMessages(
+          conversationId,
+          { limit: 50 }
+        );
+
+        const data = Array.isArray(response?.data)
+          ? response.data
+          : [];
+
+        setMessages(data);
+      } catch (err) {
+        console.log("Automatic message refresh:", err.message);
+      } finally {
+        refreshInProgressRef.current = false;
+      }
+    };
+
+    const interval = setInterval(refreshMessages, 3000);
+
+    return () => clearInterval(interval);
+  }, [conversationId]);
+
+  // Track keyboard visibility.
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+    const showSubscription = Keyboard.addListener(showEvent, () => {
+      setKeyboardVisible(true);
+    });
+
+    const hideSubscription = Keyboard.addListener(hideEvent, () => {
+      setKeyboardVisible(false);
+    });
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
+
+  // Socket.IO connection and live messages.
+  useEffect(() => {
     let socket;
+    let isMounted = true;
 
     const connectSocket = async () => {
       try {
         const token = await SecureStore.getItemAsync("token");
 
-        if (!token || !SOCKET_URL) return;
+        if (!isMounted || !token || !SOCKET_URL) return;
 
         socket = io(SOCKET_URL, {
           auth: { token },
           transports: ["websocket"],
           reconnection: true,
+          reconnectionAttempts: Infinity,
+          reconnectionDelay: 1000,
         });
 
         socketRef.current = socket;
 
         socket.on("connect", () => {
-          setSocketConnected(true);
+          if (isMounted) {
+            setSocketConnected(true);
+          }
         });
 
         socket.on("disconnect", () => {
-          setSocketConnected(false);
+          if (isMounted) {
+            setSocketConnected(false);
+          }
+        });
+
+        socket.on("connect_error", (err) => {
+          console.log("Messaging socket error:", err.message);
+
+          if (isMounted) {
+            setSocketConnected(false);
+          }
         });
 
         socket.on("message:new", async (payload) => {
           if (
-            payload?.conversationId?.toString() !==
-            conversationId.toString()
+            getId(payload?.conversationId) !== getId(conversationId)
           ) {
             return;
           }
 
-          const incomingMessage = payload.message;
+          const incomingMessage = payload?.message;
+
+          if (!incomingMessage?._id || !isMounted) return;
 
           addMessage(incomingMessage);
 
-          if (
-            incomingMessage?.sender?.toString() !== currentUserId
-          ) {
+          if (getId(incomingMessage.sender) !== currentUserId) {
             try {
               await markConversationRead(conversationId);
             } catch (err) {
@@ -164,12 +259,14 @@ export default function ConversationScreen({ route }) {
     connectSocket();
 
     return () => {
+      isMounted = false;
       socket?.disconnect();
       socketRef.current = null;
     };
   }, [conversationId, currentUserId, addMessage]);
 
-    const handleSendMessage = async () => {
+  // Send message.
+  const handleSendMessage = async () => {
     const content = messageText.trim();
 
     if (!content || sending) return;
@@ -188,13 +285,18 @@ export default function ConversationScreen({ route }) {
 
       addMessage(response.data);
       setMessageText("");
+
+      setTimeout(() => {
+        listRef.current?.scrollToEnd({ animated: true });
+      }, 100);
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
       setSending(false);
     }
   };
-    const formatMessageTime = (date) => {
+
+  const formatMessageTime = (date) => {
     if (!date) return "";
 
     const parsed = new Date(date);
@@ -207,9 +309,9 @@ export default function ConversationScreen({ route }) {
     });
   };
 
+  // Render individual messages.
   const renderMessage = ({ item }) => {
-    const isMine =
-      item.sender?.toString() === currentUserId;
+    const isMine = getId(item.sender) === currentUserId;
 
     return (
       <View
@@ -256,98 +358,165 @@ export default function ConversationScreen({ route }) {
     );
   };
 
-    return (
-    <SafeAreaView style={styles.container}>
+  const memberInitial =
+    member?.firstName?.charAt(0)?.toUpperCase() || "J";
+
+  return (
+    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <KeyboardAvoidingView
         style={styles.keyboardContainer}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={0}
       >
-        {/* Conversation header */}
-        <View style={styles.chatHeader}>
-          {typeof member?.profilePhoto === "string" &&
-          member.profilePhoto.trim() ? (
-            <Image
-              source={{ uri: member.profilePhoto }}
-              style={styles.headerAvatar}
+        {/* Modern conversation header */}
+        <View style={styles.header}>
+          <Pressable
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}
+            hitSlop={10}
+          >
+            <Ionicons
+              name="chevron-back"
+              size={24}
+              color={COLORS.text}
             />
-          ) : (
-            <View style={styles.headerAvatarPlaceholder}>
-              <Text style={styles.headerAvatarInitial}>
-                {member?.firstName?.charAt(0)?.toUpperCase() || "J"}
-              </Text>
-            </View>
-          )}
+          </Pressable>
 
-          <View style={styles.headerDetails}>
-            <Text style={styles.headerName}>
-              {getFullName(member)}
-            </Text>
-            <Text style={styles.connectionStatus}>
-              {socketConnected ? "Connected" : "Private conversation"}
-            </Text>
+          <View style={styles.avatarWrapper}>
+            {typeof member?.profilePhoto === "string" &&
+            member.profilePhoto.trim() ? (
+              <Image
+                source={{ uri: member.profilePhoto }}
+                style={styles.headerAvatar}
+              />
+            ) : (
+              <View style={styles.headerAvatarPlaceholder}>
+                <Text style={styles.headerAvatarInitial}>
+                  {memberInitial}
+                </Text>
+              </View>
+            )}
           </View>
 
-          <Ionicons
-            name="lock-closed-outline"
-            size={19}
-            color={COLORS.primary}
-          />
+          <View style={styles.headerDetails}>
+            <Text style={styles.headerName} numberOfLines={1}>
+              {getFullName(member)}
+            </Text>
+
+            <View style={styles.statusRow}>
+              <View
+                style={[
+                  styles.statusDot,
+                  socketConnected && styles.statusDotConnected,
+                ]}
+              />
+              <Text style={styles.connectionStatus}>
+                {socketConnected
+                  ? "Connected"
+                  : "Private conversation"}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.secureBadge}>
+            <Ionicons
+              name="lock-closed"
+              size={16}
+              color={COLORS.primary}
+            />
+          </View>
         </View>
 
         {error ? (
-          <View style={styles.errorContainer}>
+          <Pressable
+            style={styles.errorContainer}
+            onPress={() => setError("")}
+          >
+            <Ionicons
+              name="alert-circle-outline"
+              size={17}
+              color={COLORS.danger}
+            />
             <Text style={styles.errorText}>{error}</Text>
-          </View>
+            <Ionicons
+              name="close"
+              size={17}
+              color={COLORS.danger}
+            />
+          </Pressable>
         ) : null}
 
-        {/* Messages */}
+        {/* Messages area with background image */}
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={COLORS.primary} />
             <Text style={styles.loadingText}>Loading messages...</Text>
           </View>
         ) : (
-          <FlatList
-            ref={listRef}
-            data={messages}
-            keyExtractor={(item) => item._id}
-            renderItem={renderMessage}
-            contentContainerStyle={styles.messagesList}
-            keyboardShouldPersistTaps="handled"
-            onContentSizeChange={() =>
-              listRef.current?.scrollToEnd({ animated: true })
-            }
-            ListEmptyComponent={
-              <View style={styles.emptyContainer}>
-                <Ionicons
-                  name="chatbubble-ellipses-outline"
-                  size={42}
-                  color={COLORS.textSecondary}
-                />
-                <Text style={styles.emptyTitle}>
-                  Start a conversation
-                </Text>
-                <Text style={styles.emptyText}>
-                  Send a message to {member?.firstName || "this member"}.
-                </Text>
-              </View>
-            }
-          />
+          <ImageBackground
+            source={CHAT_BACKGROUND}
+            style={styles.messagesBackground}
+            imageStyle={styles.backgroundImage}
+            resizeMode="cover"
+          >
+            <View style={styles.backgroundOverlay} />
+
+            <FlatList
+              ref={listRef}
+              data={messages}
+              keyExtractor={(item) => getId(item._id)}
+              renderItem={renderMessage}
+              contentContainerStyle={styles.messagesList}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="interactive"
+              onContentSizeChange={() =>
+                listRef.current?.scrollToEnd({ animated: true })
+              }
+              ListEmptyComponent={
+                <View style={styles.emptyContainer}>
+                  <View style={styles.emptyIcon}>
+                    <Ionicons
+                      name="chatbubbles-outline"
+                      size={32}
+                      color={COLORS.primary}
+                    />
+                  </View>
+
+                  <Text style={styles.emptyTitle}>
+                    Start a conversation
+                  </Text>
+
+                  <Text style={styles.emptyText}>
+                    Send a message to {member?.firstName || "this member"}.
+                    Your conversation starts here.
+                  </Text>
+                </View>
+              }
+            />
+          </ImageBackground>
         )}
 
-        {/* Message composer */}
-        <View style={styles.composer}>
-          <TextInput
-            style={styles.messageInput}
-            placeholder="Write a message..."
-            placeholderTextColor={COLORS.textSecondary}
-            value={messageText}
-            onChangeText={setMessageText}
-            multiline
-            maxLength={2000}
-            editable={!sending}
-          />
+        {/* Modern message composer */}
+        <View
+          style={[
+            styles.composer,
+            keyboardVisible && styles.composerKeyboardOpen,
+          ]}
+        >
+          <View style={styles.inputWrapper}>
+            <TextInput
+              style={styles.messageInput}
+              placeholder="Write a message..."
+              placeholderTextColor={COLORS.textSecondary}
+              value={messageText}
+              onChangeText={setMessageText}
+              multiline
+              maxLength={2000}
+              editable={!sending}
+              textAlignVertical="center"
+              returnKeyType="default"
+            />
+          </View>
 
           <Pressable
             style={[
@@ -372,155 +541,263 @@ export default function ConversationScreen({ route }) {
     </SafeAreaView>
   );
 }
-  const styles = StyleSheet.create({
+
+const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
   },
+
   keyboardContainer: {
     flex: 1,
   },
-  chatHeader: {
+
+  header: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: SIZES.md,
-    paddingVertical: SIZES.md,
+    paddingTop: 13,
+    paddingBottom: 15,
+    backgroundColor: COLORS.white,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
-    gap: SIZES.md,
+    gap: 11,
   },
+
+  backButton: {
+    width: 36,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 12,
+    backgroundColor: COLORS.surface,
+  },
+
+  avatarWrapper: {
+    position: "relative",
+  },
+
   headerAvatar: {
-    width: 45,
-    height: 45,
+    width: 46,
+    height: 46,
     borderRadius: 23,
     backgroundColor: COLORS.surface,
   },
+
   headerAvatarPlaceholder: {
-    width: 45,
-    height: 45,
+    width: 46,
+    height: 46,
     borderRadius: 23,
     backgroundColor: COLORS.primaryLight,
     alignItems: "center",
     justifyContent: "center",
   },
+
   headerAvatarInitial: {
     color: COLORS.primary,
     fontSize: 19,
     fontWeight: "800",
   },
+
   headerDetails: {
     flex: 1,
   },
+
   headerName: {
     color: COLORS.text,
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: "800",
   },
+
+  statusRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 5,
+    gap: 6,
+  },
+
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: COLORS.textSecondary,
+  },
+
+  statusDotConnected: {
+    backgroundColor: "#16A34A",
+  },
+
   connectionStatus: {
     color: COLORS.textSecondary,
     fontSize: 11,
-    marginTop: 3,
+    fontWeight: "600",
   },
+
+  secureBadge: {
+    width: 37,
+    height: 37,
+    borderRadius: 13,
+    backgroundColor: COLORS.primaryLight,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  messagesBackground: {
+    flex: 1,
+    backgroundColor: "#EDF3F1",
+  },
+
+  backgroundImage: {
+    opacity: 0.19,
+  },
+
+  backgroundOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(255,255,255,0.73)",
+  },
+
   messagesList: {
     paddingHorizontal: SIZES.md,
-    paddingVertical: SIZES.md,
+    paddingTop: 20,
+    paddingBottom: 24,
     flexGrow: 1,
   },
+
   messageRow: {
     width: "100%",
-    marginBottom: SIZES.sm,
+    marginBottom: 12,
     flexDirection: "row",
   },
+
   myMessageRow: {
     justifyContent: "flex-end",
   },
+
   theirMessageRow: {
     justifyContent: "flex-start",
   },
+
   messageBubble: {
-    maxWidth: "82%",
-    minWidth: 75,
-    paddingHorizontal: 13,
-    paddingTop: 10,
-    paddingBottom: 7,
-    borderRadius: RADIUS.lg,
+    maxWidth: "84%",
+    minWidth: 90,
+    paddingHorizontal: 15,
+    paddingTop: 12,
+    paddingBottom: 9,
+    borderRadius: 19,
+    elevation: 1,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 3,
   },
+
   myMessageBubble: {
     backgroundColor: COLORS.primary,
-    borderBottomRightRadius: 4,
+    borderBottomRightRadius: 5,
   },
+
   theirMessageBubble: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.white,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    borderBottomLeftRadius: 4,
+    borderColor: "rgba(0,0,0,0.04)",
+    borderBottomLeftRadius: 5,
   },
+
   messageContent: {
     color: COLORS.text,
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 22,
   },
+
   myMessageContent: {
     color: COLORS.white,
   },
+
   messageFooter: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "flex-end",
     gap: 4,
-    marginTop: 5,
+    marginTop: 7,
   },
+
   messageTime: {
     color: COLORS.textSecondary,
     fontSize: 10,
+    fontWeight: "500",
   },
+
   myMessageTime: {
     color: "#DCEFE3",
   },
+
   composer: {
     flexDirection: "row",
     alignItems: "flex-end",
     paddingHorizontal: SIZES.md,
-    paddingVertical: SIZES.sm,
+    paddingTop: 12,
+    paddingBottom: Platform.OS === "ios" ? 12 : 10,
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
     backgroundColor: COLORS.white,
-    gap: SIZES.sm,
+    gap: 10,
   },
-  messageInput: {
+
+  composerKeyboardOpen: {
+    paddingBottom: 8,
+  },
+
+  inputWrapper: {
     flex: 1,
-    maxHeight: 110,
-    minHeight: 45,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    borderRadius: RADIUS.lg,
     backgroundColor: COLORS.surface,
+    borderRadius: 25,
     borderWidth: 1,
     borderColor: COLORS.border,
+    justifyContent: "center",
+  },
+
+  messageInput: {
+    minHeight: 48,
+    maxHeight: 115,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
     color: COLORS.text,
     fontSize: 14,
+    lineHeight: 21,
   },
+
   sendButton: {
-    width: 45,
-    height: 45,
-    borderRadius: 23,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: COLORS.primary,
     alignItems: "center",
     justifyContent: "center",
+    elevation: 3,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.22,
+    shadowRadius: 5,
   },
+
   sendButtonDisabled: {
     opacity: 0.45,
+    elevation: 0,
   },
+
   loadingContainer: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: COLORS.background,
   },
+
   loadingText: {
     marginTop: SIZES.sm,
     color: COLORS.textSecondary,
     fontSize: 13,
   },
+
   emptyContainer: {
     flex: 1,
     minHeight: 300,
@@ -528,24 +805,42 @@ export default function ConversationScreen({ route }) {
     justifyContent: "center",
     paddingHorizontal: SIZES.xl,
   },
+
+  emptyIcon: {
+    width: 70,
+    height: 70,
+    borderRadius: 24,
+    backgroundColor: COLORS.primaryLight,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
   emptyTitle: {
-    marginTop: SIZES.md,
-    fontSize: 16,
+    marginTop: 17,
+    fontSize: 17,
     fontWeight: "800",
     color: COLORS.text,
   },
+
   emptyText: {
-    marginTop: SIZES.sm,
+    marginTop: 8,
     color: COLORS.textSecondary,
     fontSize: 13,
     textAlign: "center",
     lineHeight: 20,
   },
+
   errorContainer: {
-    padding: SIZES.sm,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: SIZES.md,
+    paddingVertical: 10,
     backgroundColor: "#FCEBEC",
+    gap: 8,
   },
+
   errorText: {
+    flex: 1,
     color: COLORS.danger,
     fontSize: 12,
   },

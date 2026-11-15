@@ -1,7 +1,10 @@
+
 import {
   ChevronRight,
   Users,
 } from "lucide-react";
+
+import CoastRegionMap from "./CoastRegionMap";
 
 import "./LeadershipHero.css";
 
@@ -10,17 +13,12 @@ export default function LeadershipHero() {
     <section
       className="leadership-hero"
       aria-labelledby="leadership-hero-title"
-      style={{
-        backgroundImage:
-          'url("/images/leadership-hero.jpg")',
-      }}
     >
-      <div className="leadership-hero__overlay" />
-
-      <div className="leadership-hero__gradient" />
+      <CoastRegionMap />
 
       <div className="leadership-hero__container">
         <div className="leadership-hero__content">
+
           <span className="leadership-hero__eyebrow">
             <Users size={12} />
             JVP Leadership
@@ -43,19 +41,10 @@ export default function LeadershipHero() {
 
           <div className="leadership-hero__breadcrumb">
             <span>Leadership</span>
-
             <ChevronRight size={11} />
-
             <span>JVP Coast Region</span>
           </div>
-        </div>
 
-        <div
-          className="leadership-hero__side"
-          aria-hidden="true"
-        >
-          <span>JVP Leadership</span>
-          <strong>01</strong>
         </div>
       </div>
     </section>

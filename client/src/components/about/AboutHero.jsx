@@ -1,21 +1,12 @@
+
 import { ChevronRight, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import "./AboutHero.css";
 
-import heroImage from "../../assets/images/coastal-hero.jpg";
-
 function AboutHero() {
   return (
-    <section
-      className="about-hero"
-      style={{
-        backgroundImage: `url(${heroImage})`,
-      }}
-    >
-      <div className="about-hero__overlay" />
-      <div className="about-hero__gradient" />
-
+    <section className="about-hero">
       <div className="about-hero__container">
         <div className="about-hero__content">
 
@@ -42,11 +33,6 @@ function AboutHero() {
             <span>About JVP</span>
           </div>
 
-        </div>
-
-        <div className="about-hero__side">
-          <span>JVP</span>
-          <strong>01</strong>
         </div>
       </div>
     </section>

@@ -1,3 +1,4 @@
+
 import {
   Search,
   Filter,
@@ -6,111 +7,47 @@ import {
   Layers,
   BriefcaseBusiness,
   Activity,
+  Building2,
 } from "lucide-react";
+
+import {
+  LEADERSHIP_LEVELS,
+  LEADERSHIP_CATEGORIES,
+  LEADERSHIP_DEPARTMENTS,
+  LEADERSHIP_SCOPE,
+  COAST_COUNTIES,
+} from "../../../../constants/leadership.constants";
 
 import "./LeaderFilters.css";
 
 /* ==========================================================
-   OPTIONS
+   HELPERS
 ========================================================== */
 
-const CATEGORIES = [
-  {
-    label: "All Leadership Levels",
-    value: "all",
-  },
-  {
-    label: "Patron",
-    value: "patron",
-  },
-  {
-    label: "Regional Executive",
-    value: "regional_executive",
-  },
-  {
-    label: "Youth Assembly",
-    value: "youth_assembly",
-  },
-  {
-    label: "County Leadership",
-    value: "county_leadership",
-  },
-];
+const formatLabel = (key) =>
+  key
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
-const DEPARTMENTS = [
-  {
-    label: "All Departments",
-    value: "",
-  },
-  {
-    label: "Executive",
-    value: "executive",
-  },
-  {
-    label: "Legislative",
-    value: "legislative",
-  },
-  {
-    label: "Administration",
-    value: "administration",
-  },
-  {
-    label: "Finance",
-    value: "finance",
-  },
-  {
-    label: "Programs",
-    value: "programs",
-  },
-  {
-    label: "Communications",
-    value: "communications",
-  },
-  {
-    label: "Youth Affairs",
-    value: "youth_affairs",
-  },
-  {
-    label: "Other",
-    value: "other",
-  },
-];
+const createOptions = (constants) =>
+  Object.entries(constants).map(([key, value]) => ({
+    label: formatLabel(key),
+    value,
+  }));
 
-const SCOPES = [
-  {
-    label: "All Scopes",
-    value: "",
-  },
-  {
-    label: "Regional",
-    value: "regional",
-  },
-  {
-    label: "County",
-    value: "county",
-  },
-  {
-    label: "Constituency",
-    value: "constituency",
-  },
-  {
-    label: "Ward",
-    value: "ward",
-  },
-  {
-    label: "National",
-    value: "national",
-  },
-];
+/* ==========================================================
+   FILTER OPTIONS — SHARED LEADERSHIP CONSTANTS
+========================================================== */
 
-const COUNTIES = [
-  "Mombasa",
-  "Kwale",
-  "Kilifi",
-  "Tana River",
-  "Lamu",
-  "Taita Taveta",
-];
+const CATEGORIES = createOptions(LEADERSHIP_CATEGORIES);
+
+const LEVELS = createOptions(LEADERSHIP_LEVELS);
+
+const DEPARTMENTS = createOptions(LEADERSHIP_DEPARTMENTS);
+
+const SCOPES = createOptions(LEADERSHIP_SCOPE);
 
 /* ==========================================================
    COMPONENT
@@ -119,6 +56,7 @@ const COUNTIES = [
 export default function LeaderFilters({
   search = "",
   category = "all",
+  level = "",
   department = "",
   scope = "",
   county = "",
@@ -126,6 +64,7 @@ export default function LeaderFilters({
 
   onSearchChange = () => {},
   onCategoryChange = () => {},
+  onLevelChange = () => {},
   onDepartmentChange = () => {},
   onScopeChange = () => {},
   onCountyChange = () => {},
@@ -143,14 +82,14 @@ export default function LeaderFilters({
 
       <div className="leader-filter-search">
         <Search
-          size={18}
+          size={17}
           strokeWidth={2}
           aria-hidden="true"
         />
 
         <input
           type="search"
-          placeholder="Search leaders by name, title or county..."
+          placeholder="Search leaders by name, office, member or county..."
           value={search}
           onChange={(event) =>
             onSearchChange(event.target.value)
@@ -179,24 +118,41 @@ export default function LeaderFilters({
         {/* CATEGORY */}
 
         <div className="leader-filter-group">
-          <Layers
-            size={16}
-            strokeWidth={2}
-            aria-hidden="true"
-          />
+          <Layers size={15} aria-hidden="true" />
 
           <select
             value={category}
             onChange={(event) =>
               onCategoryChange(event.target.value)
             }
+            aria-label="Filter by leadership category"
+          >
+            <option value="all">All Categories</option>
+
+            {CATEGORIES.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* LEADERSHIP LEVEL */}
+
+        <div className="leader-filter-group">
+          <Building2 size={15} aria-hidden="true" />
+
+          <select
+            value={level}
+            onChange={(event) =>
+              onLevelChange(event.target.value)
+            }
             aria-label="Filter by leadership level"
           >
-            {CATEGORIES.map((item) => (
-              <option
-                key={item.value}
-                value={item.value}
-              >
+            <option value="">All Leadership Levels</option>
+
+            {LEVELS.map((item) => (
+              <option key={item.value} value={item.value}>
                 {item.label}
               </option>
             ))}
@@ -206,11 +162,7 @@ export default function LeaderFilters({
         {/* DEPARTMENT */}
 
         <div className="leader-filter-group">
-          <BriefcaseBusiness
-            size={16}
-            strokeWidth={2}
-            aria-hidden="true"
-          />
+          <BriefcaseBusiness size={15} aria-hidden="true" />
 
           <select
             value={department}
@@ -219,38 +171,32 @@ export default function LeaderFilters({
             }
             aria-label="Filter by department"
           >
+            <option value="">All Departments</option>
+
             {DEPARTMENTS.map((item) => (
-              <option
-                key={item.value}
-                value={item.value}
-              >
+              <option key={item.value} value={item.value}>
                 {item.label}
               </option>
             ))}
           </select>
         </div>
 
-        {/* SCOPE */}
+        {/* STRUCTURAL SCOPE */}
 
         <div className="leader-filter-group">
-          <Filter
-            size={16}
-            strokeWidth={2}
-            aria-hidden="true"
-          />
+          <Filter size={15} aria-hidden="true" />
 
           <select
             value={scope}
             onChange={(event) =>
               onScopeChange(event.target.value)
             }
-            aria-label="Filter by scope"
+            aria-label="Filter by structural scope"
           >
+            <option value="">All Structural Scopes</option>
+
             {SCOPES.map((item) => (
-              <option
-                key={item.value}
-                value={item.value}
-              >
+              <option key={item.value} value={item.value}>
                 {item.label}
               </option>
             ))}
@@ -260,11 +206,7 @@ export default function LeaderFilters({
         {/* COUNTY */}
 
         <div className="leader-filter-group">
-          <MapPin
-            size={16}
-            strokeWidth={2}
-            aria-hidden="true"
-          />
+          <MapPin size={15} aria-hidden="true" />
 
           <select
             value={county}
@@ -273,15 +215,10 @@ export default function LeaderFilters({
             }
             aria-label="Filter by county"
           >
-            <option value="">
-              All Counties
-            </option>
+            <option value="">All Counties</option>
 
-            {COUNTIES.map((countyName) => (
-              <option
-                key={countyName}
-                value={countyName}
-              >
+            {COAST_COUNTIES.map((countyName) => (
+              <option key={countyName} value={countyName}>
                 {countyName}
               </option>
             ))}
@@ -291,11 +228,7 @@ export default function LeaderFilters({
         {/* STATUS */}
 
         <div className="leader-filter-group">
-          <Activity
-            size={16}
-            strokeWidth={2}
-            aria-hidden="true"
-          />
+          <Activity size={15} aria-hidden="true" />
 
           <select
             value={active}
@@ -304,17 +237,9 @@ export default function LeaderFilters({
             }
             aria-label="Filter by leadership status"
           >
-            <option value="all">
-              All Status
-            </option>
-
-            <option value="true">
-              Active
-            </option>
-
-            <option value="false">
-              Inactive
-            </option>
+            <option value="all">All Status</option>
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
           </select>
         </div>
 
@@ -326,12 +251,7 @@ export default function LeaderFilters({
           onClick={onReset}
           title="Reset all leadership filters"
         >
-          <RotateCcw
-            size={16}
-            strokeWidth={2}
-            aria-hidden="true"
-          />
-
+          <RotateCcw size={15} aria-hidden="true" />
           <span>Reset</span>
         </button>
       </div>

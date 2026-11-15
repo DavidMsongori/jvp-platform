@@ -1,397 +1,311 @@
+
+/* ================================
+   OUR JOURNEY
+================================ */
+
 .journey {
   width: 100%;
-  padding: 68px 20px;
-  background: #f7f9f8;
-  box-sizing: border-box;
+  background: #e5e7eb;
+  padding: 42px 24px 38px;
+  overflow: hidden;
 }
 
 .journey-container {
   width: 100%;
-  max-width: 1180px;
+  max-width: 1200px;
   margin: 0 auto;
 }
 
-/* Header */
+/* ================================
+   SECTION HEADER
+================================ */
 
 .journey-header {
-  display: grid;
-  grid-template-columns: 1fr 0.75fr;
-  align-items: end;
-  gap: 60px;
-  margin-bottom: 42px;
+  max-width: 760px;
+  margin: 0 auto 35px;
+  text-align: center;
 }
 
 .journey-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: 9px;
-  color: #16825d;
-  font-size: 9px;
+  display: inline-block;
+  color: #28734d;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.14em;
-}
-
-.journey-eyebrow::before {
-  content: "";
-  width: 21px;
-  height: 2px;
-  border-radius: 2px;
-  background: #16825d;
+  letter-spacing: 2.5px;
+  margin-bottom: 9px;
 }
 
 .journey-header h2 {
-  max-width: 580px;
-  margin: 0;
-  color: #17211d;
-  font-size: clamp(30px, 3.6vw, 43px);
-  line-height: 1.06;
-  letter-spacing: -0.045em;
+  color: #173e2b;
+  font-size: clamp(30px, 4vw, 43px);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  margin: 0 0 11px;
 }
 
 .journey-header h2 span {
-  color: #16825d;
+  color: #278052;
 }
 
-.journey-header > p {
-  max-width: 470px;
-  margin: 0 0 2px;
-  color: #7b8781;
-  font-size: 11px;
+.journey-header p {
+  max-width: 650px;
+  margin: 0 auto;
+  color: #626b63;
+  font-size: 14px;
   line-height: 1.7;
 }
 
-/* Timeline */
+/* ================================
+   HORIZONTAL TIMELINE
+================================ */
 
 .journey-timeline {
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
+  gap: 20px;
+  padding-top: 0;
 }
 
 .journey-line {
   position: absolute;
-  top: 21px;
-  left: 7%;
-  right: 7%;
-  height: 1px;
-  background: #d7e2dc;
+  top: 25px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: #bdc9c0;
+  z-index: 0;
 }
 
 .journey-item {
   position: relative;
   z-index: 1;
   min-width: 0;
+  text-align: center;
 }
 
 .journey-marker {
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 15px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  margin-bottom: 17px;
-  border: 5px solid #f7f9f8;
   border-radius: 50%;
-  background: #16825d;
-  color: #ffffff;
-  box-shadow: 0 0 0 1px #cfe0d8;
+  background: #ffffff;
+  border: 2px solid #31865a;
+  color: #28734d;
+  box-shadow: 0 3px 12px rgba(23, 62, 43, 0.07);
+  position: relative;
+  z-index: 2;
+  transition: all 0.3s ease;
 }
+
+.journey-item:hover .journey-marker {
+  background: #28734d;
+  color: #ffffff;
+  transform: translateY(-3px);
+}
+
+/* ================================
+   MILESTONE CONTENT
+================================ */
 
 .journey-card {
-  padding: 17px;
-  border: 1px solid #e1e9e5;
-  border-radius: 10px;
-  background: #ffffff;
-  box-shadow: 0 5px 18px rgba(24, 48, 38, 0.035);
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.journey-item:hover .journey-card {
-  transform: translateY(-3px);
-  border-color: #cfe0d8;
-  box-shadow: 0 9px 24px rgba(24, 48, 38, 0.07);
+  padding: 0 8px;
 }
 
 .journey-year {
   display: inline-block;
-  margin-bottom: 7px;
-  color: #16825d;
-  font-size: 8px;
+  color: #28734d;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 7px;
 }
 
 .journey-card h3 {
-  margin: 0;
-  color: #26322d;
-  font-size: 12px;
-  line-height: 1.3;
+  color: #173e2b;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+  margin: 0 0 6px;
 }
 
 .journey-card p {
-  display: -webkit-box;
-  overflow: hidden;
-  margin: 7px 0 0;
-  color: #818c87;
-  font-size: 9px;
-  line-height: 1.55;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  color: #687169;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 auto;
+  max-width: 205px;
 }
 
-/* Impact strip */
+/* ================================
+   BOTTOM CALL TO ACTION
+================================ */
 
 .journey-impact {
-  display: grid;
-  grid-template-columns: 1.8fr repeat(3, 0.65fr) 1fr;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 20px;
-  margin-top: 28px;
-  padding: 18px 20px;
-  border-radius: 10px;
-  background: #17211d;
-  color: #ffffff;
-}
-
-.journey-impact__intro {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.journey-impact__intro span {
-  color: #62c99d;
-  font-size: 7px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-}
-
-.journey-impact__intro strong {
-  color: #ffffff;
-  font-size: 12px;
-}
-
-.journey-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding-left: 18px;
-  border-left: 1px solid #34423b;
-}
-
-.journey-stat strong {
-  color: #ffffff;
-  font-size: 19px;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-
-.journey-stat span {
-  color: #899790;
-  font-size: 7px;
-  font-weight: 700;
+  justify-content: center;
+  text-align: center;
+  margin-top: 35px;
+  padding-top: 20px;
+  border-top: 1px solid #cbd1d5;
+  gap: 12px;
 }
 
 .journey-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 35px;
-  padding: 0 10px;
-  border: 1px solid #3b4942;
-  border-radius: 6px;
-  color: #dbe4df;
-  font-size: 8px;
-  font-weight: 800;
+  gap: 9px;
+  padding: 12px 22px;
+  border-radius: 5px;
+  background: #17633f;
+  color: #ffffff;
   text-decoration: none;
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.3s ease;
 }
 
 .journey-link:hover {
-  border-color: #62c99d;
-  background: #21312a;
-  color: #ffffff;
+  background: #104b2e;
+  transform: translateY(-2px);
 }
 
-/* Tablet */
+.journey-link svg {
+  transition: transform 0.3s ease;
+}
 
-@media (max-width: 1000px) {
+.journey-link:hover svg {
+  transform: translateX(4px);
+}
+
+/* ================================
+   TABLET
+================================ */
+
+@media (max-width: 900px) {
   .journey {
-    padding: 58px 18px;
-  }
-
-  .journey-header {
-    gap: 35px;
-    margin-bottom: 35px;
+    padding: 38px 20px;
   }
 
   .journey-timeline {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+    gap: 12px;
   }
 
   .journey-line {
-    display: none;
+    left: 9%;
+    right: 9%;
   }
 
   .journey-marker {
-    margin-bottom: 11px;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 14px;
   }
 
-  .journey-impact {
-    grid-template-columns: 1.5fr repeat(3, 0.7fr);
+  .journey-card {
+    padding: 0 3px;
   }
 
-  .journey-link {
-    grid-column: 1 / -1;
+  .journey-card h3 {
+    font-size: 14px;
+  }
+
+  .journey-card p {
+    font-size: 12px;
   }
 }
 
-/* Mobile */
+/* ================================
+   MOBILE
+================================ */
 
-@media (max-width: 680px) {
+@media (max-width: 600px) {
   .journey {
-    padding: 50px 14px;
+    padding: 35px 0 30px;
   }
 
   .journey-header {
-    display: block;
-    margin-bottom: 27px;
+    padding: 0 20px;
+    margin-bottom: 28px;
   }
 
   .journey-header h2 {
-    font-size: 29px;
+    font-size: 30px;
+    letter-spacing: -0.8px;
   }
 
-  .journey-header > p {
-    max-width: 520px;
-    margin-top: 11px;
-    font-size: 10px;
+  .journey-header p {
+    font-size: 13px;
+    line-height: 1.65;
   }
 
   .journey-timeline {
-    grid-template-columns: 1fr;
-    gap: 11px;
+    display: flex;
+    gap: 0;
+    width: max-content;
+    min-width: 100%;
+    padding: 0 20px 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: #a9bda9 transparent;
   }
 
   .journey-item {
-    display: grid;
-    grid-template-columns: 36px minmax(0, 1fr);
-    align-items: start;
-    gap: 10px;
+    flex: 0 0 210px;
+    width: 210px;
+    scroll-snap-align: center;
+  }
+
+  .journey-line {
+    top: 23px;
+    left: 125px;
+    right: 125px;
   }
 
   .journey-marker {
-    width: 36px;
-    height: 36px;
-    margin: 0;
-    border-width: 4px;
-  }
-
-  .journey-marker svg {
-    width: 13px;
-    height: 13px;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 14px;
   }
 
   .journey-card {
-    padding: 13px 14px;
-  }
-
-  .journey-year {
-    margin-bottom: 5px;
-    font-size: 7px;
+    padding: 0 10px;
   }
 
   .journey-card h3 {
-    font-size: 11px;
+    font-size: 15px;
   }
 
   .journey-card p {
-    margin-top: 5px;
-    font-size: 8px;
-    -webkit-line-clamp: 2;
+    font-size: 12px;
+    max-width: 185px;
   }
 
   .journey-impact {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-    margin-top: 22px;
-    padding: 17px;
-  }
-
-  .journey-impact__intro {
-    grid-column: 1 / -1;
-  }
-
-  .journey-stat {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .journey-link {
-    grid-column: 1 / -1;
+    margin: 25px 20px 0;
+    padding-top: 18px;
   }
 }
 
-/* Small phones */
+/* ================================
+   SMALL PHONES
+================================ */
 
-@media (max-width: 420px) {
-  .journey {
-    padding: 43px 12px;
-  }
-
+@media (max-width: 380px) {
   .journey-header h2 {
-    font-size: 25px;
-  }
-
-  .journey-header > p {
-    font-size: 9px;
+    font-size: 27px;
   }
 
   .journey-item {
-    grid-template-columns: 32px minmax(0, 1fr);
-    gap: 8px;
-  }
-
-  .journey-marker {
-    width: 32px;
-    height: 32px;
-  }
-
-  .journey-card {
-    padding: 12px;
-  }
-
-  .journey-card h3 {
-    font-size: 10px;
-  }
-
-  .journey-card p {
-    font-size: 7px;
-  }
-
-  .journey-impact {
-    padding: 15px;
-  }
-
-  .journey-impact__intro strong {
-    font-size: 11px;
-  }
-
-  .journey-stat strong {
-    font-size: 17px;
-  }
-
-  .journey-stat span {
-    font-size: 6px;
+    flex-basis: 190px;
+    width: 190px;
   }
 }

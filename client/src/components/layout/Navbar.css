@@ -1,22 +1,35 @@
+
 /* ==========================================================
    JVP CONNECT NAVBAR
-   COMPLETE RESPONSIVE STYLESHEET
+   COMPACT RESPONSIVE STYLESHEET
+   Desktop | Tablet | Mobile
 ========================================================== */
 
+:root {
+  --navbar-height: 78px;
+  --navbar-tablet-height: 72px;
+  --navbar-mobile-height: 66px;
+
+  --jvp-blue: #004b8d;
+  --jvp-blue-light: #0076c9;
+
+  --navbar-text: #1e293b;
+  --navbar-muted: #64748b;
+
+  --navbar-white: #ffffff;
+  --navbar-border: #edf2f7;
+}
 
 /* ==========================================================
    ROOT NAVBAR
 ========================================================== */
 
 .navbar {
-
   position: fixed;
-
   top: 0;
   left: 0;
-
   width: 100%;
-
+  height: var(--navbar-height);
   z-index: 1000;
 
   background: transparent;
@@ -25,334 +38,234 @@
     background .35s ease,
     box-shadow .35s ease,
     backdrop-filter .35s ease;
-
 }
-
-
-/* ==========================================================
-   SCROLLED NAVBAR
-========================================================== */
 
 .navbar.scrolled {
-
   background: rgba(255, 255, 255, .97);
-
   backdrop-filter: blur(16px);
 
-  box-shadow:
-    0 10px 35px rgba(15, 23, 42, .10);
-
+  box-shadow: 0 8px 25px rgba(15, 23, 42, .09);
 }
-
 
 /* ==========================================================
    NAVBAR CONTAINER
 ========================================================== */
 
 .navbar-container {
-
   width: min(1400px, 94%);
-
-  min-height: 86px;
+  height: 100%;
+  min-height: var(--navbar-height);
 
   margin: 0 auto;
 
   display: flex;
-
   align-items: center;
+  justify-content: flex-start;
 
-  justify-content: space-between;
-
-  gap: 2rem;
-
+  gap: 0;
 }
-
 
 /* ==========================================================
    LOGO
 ========================================================== */
 
 .logo {
-
   display: flex;
-
   align-items: center;
-
-  gap: 14px;
+  gap: 10px;
 
   min-width: 0;
-
-  flex-shrink: 1;
+  flex: 0 0 auto;
 
   text-decoration: none;
-
 }
-
 
 .logo img {
-
-  width: 58px;
-
-  height: 58px;
+  width: 48px;
+  height: 48px;
 
   flex-shrink: 0;
-
   object-fit: contain;
-
 }
-
 
 .logo > div {
-
   min-width: 0;
-
 }
 
-
 .logo h2 {
-
   margin: 0;
 
-  color: #004b8d;
+  color: var(--jvp-blue);
 
-  font-size: 1.35rem;
-
+  font-size: 1.15rem;
   font-weight: 800;
-
   line-height: 1.1;
 
   white-space: nowrap;
-
 }
-
 
 .logo span {
-
   display: block;
 
-  margin-top: 4px;
+  margin-top: 3px;
 
-  color: #64748b;
+  color: var(--navbar-muted);
 
-  font-size: .78rem;
-
+  font-size: .69rem;
   white-space: nowrap;
-
 }
-
 
 /* ==========================================================
    DESKTOP NAVIGATION
 ========================================================== */
 
 .nav-links {
-
   display: flex;
-
   align-items: center;
+  justify-content: flex-start;
 
-  gap: 2rem;
+  flex: 1 1 auto;
+  min-width: 0;
 
-  margin-left: auto;
-
+  gap: 1.3rem;
+  margin-left: 1.5rem;
+  margin-right: 1rem;
 }
 
-
-/* MAIN NAV LINKS */
+/* Main navigation links */
 
 .nav-links > a {
-
   position: relative;
 
-  padding: 8px 0;
+  padding: 7px 0;
 
-  color: #1e293b;
+  color: var(--navbar-text);
 
-  font-size: .96rem;
-
+  font-size: .86rem;
   font-weight: 600;
 
   text-decoration: none;
-
   white-space: nowrap;
 
   transition: color .3s ease;
-
 }
-
 
 .nav-links > a:hover {
-
-  color: #004b8d;
-
+  color: var(--jvp-blue);
 }
 
-
-/* UNDERLINE */
+/* Navigation underline */
 
 .nav-links > a::after {
-
   content: "";
 
   position: absolute;
-
   left: 0;
-
   bottom: 0;
 
   width: 0;
-
   height: 2px;
 
-  background: #004b8d;
+  background: var(--jvp-blue);
 
   transition: width .3s ease;
-
 }
-
 
 .nav-links > a:hover::after {
-
   width: 100%;
-
 }
-
 
 /* ==========================================================
    DROPDOWN
 ========================================================== */
 
 .dropdown {
-
   position: relative;
-
   flex-shrink: 0;
-
 }
 
-
 .dropdown-toggle {
-
   display: flex;
-
   align-items: center;
+  gap: 6px;
 
-  gap: 8px;
-
-  padding: 8px 0;
+  padding: 7px 0;
 
   border: none;
-
   background: transparent;
 
-  color: #1e293b;
+  color: var(--navbar-text);
 
   font-family: inherit;
-
-  font-size: .96rem;
-
+  font-size: .86rem;
   font-weight: 600;
 
   cursor: pointer;
-
   white-space: nowrap;
 
   transition: color .3s ease;
-
 }
-
 
 .dropdown-toggle:hover {
-
-  color: #004b8d;
-
+  color: var(--jvp-blue);
 }
-
 
 .dropdown-icon {
-
-  font-size: .72rem;
-
+  font-size: .65rem;
   transition: transform .3s ease;
-
 }
-
 
 .dropdown-icon.rotate {
-
   transform: rotate(180deg);
-
 }
 
-
-/* DESKTOP DROPDOWN */
+/* Desktop dropdown menu */
 
 .dropdown-menu {
-
   position: absolute;
 
-  top: calc(100% + 18px);
-
+  top: calc(100% + 14px);
   left: 50%;
 
-  width: 220px;
+  width: 195px;
 
-  transform:
-    translateX(-50%)
-    translateY(-8px);
+  transform: translateX(-50%) translateY(-8px);
 
-  background: #ffffff;
+  background: var(--navbar-white);
 
-  border: 1px solid #edf2f7;
-
-  border-radius: 18px;
+  border: 1px solid var(--navbar-border);
+  border-radius: 13px;
 
   overflow: hidden;
 
   opacity: 0;
-
   visibility: hidden;
-
   pointer-events: none;
 
-  box-shadow:
-    0 20px 45px rgba(15, 23, 42, .14);
+  box-shadow: 0 15px 35px rgba(15, 23, 42, .12);
 
   transition:
     opacity .25s ease,
     visibility .25s ease,
     transform .25s ease;
-
 }
-
-
-/* DESKTOP DROPDOWN OPEN */
 
 .dropdown-menu.show {
-
   opacity: 1;
-
   visibility: visible;
-
   pointer-events: auto;
 
-  transform:
-    translateX(-50%)
-    translateY(0);
-
+  transform: translateX(-50%) translateY(0);
 }
 
-
 .dropdown-menu a {
-
   display: block;
 
-  padding: 14px 20px;
+  padding: 11px 16px;
 
   color: #334155;
 
-  font-size: .95rem;
-
+  font-size: .84rem;
   font-weight: 500;
 
   text-decoration: none;
@@ -361,165 +274,133 @@
     background .25s ease,
     color .25s ease,
     padding-left .25s ease;
-
 }
-
 
 .dropdown-menu a:hover {
-
-  padding-left: 28px;
+  padding-left: 22px;
 
   background: #f8fafc;
-
-  color: #004b8d;
-
+  color: var(--jvp-blue);
 }
-
 
 /* ==========================================================
    NAVBAR ACTIONS
+   LOGIN AND JOIN JVP STAY ON THE RIGHT
 ========================================================== */
 
 .navbar-actions {
-
   display: flex;
-
   align-items: center;
+  justify-content: flex-end;
 
-  gap: 14px;
+  gap: 9px;
 
-  flex-shrink: 0;
-
+  flex: 0 0 auto;
+  margin-left: auto;
 }
-
 
 /* ==========================================================
    DESKTOP LOGIN BUTTON
 ========================================================== */
 
 .login-btn {
-
   display: inline-flex;
-
   align-items: center;
-
   justify-content: center;
 
-  padding: 11px 22px;
+  padding: 8px 16px;
 
-  border: 2px solid #004b8d;
-
+  border: 1.5px solid var(--jvp-blue);
   border-radius: 999px;
 
-  color: #004b8d;
+  color: var(--jvp-blue);
 
+  font-size: .82rem;
   font-weight: 700;
 
   text-decoration: none;
-
   white-space: nowrap;
 
   transition:
     background .3s ease,
     color .3s ease;
-
 }
-
 
 .login-btn:hover {
-
-  background: #004b8d;
-
-  color: #ffffff;
-
+  background: var(--jvp-blue);
+  color: var(--navbar-white);
 }
-
 
 /* ==========================================================
    DESKTOP JOIN BUTTON
 ========================================================== */
 
 .join-btn {
-
   display: inline-flex;
-
   align-items: center;
-
   justify-content: center;
+  gap: 7px;
 
-  gap: 10px;
-
-  padding: 12px 24px;
+  padding: 9px 17px;
 
   border-radius: 999px;
 
-  background:
-    linear-gradient(
-      135deg,
-      #004b8d,
-      #0076c9
-    );
+  background: linear-gradient(
+    135deg,
+    var(--jvp-blue),
+    var(--jvp-blue-light)
+  );
 
-  color: #ffffff;
+  color: var(--navbar-white);
 
+  font-size: .82rem;
   font-weight: 700;
 
   text-decoration: none;
-
   white-space: nowrap;
 
-  box-shadow:
-    0 12px 28px rgba(0, 75, 141, .28);
+  box-shadow: 0 7px 18px rgba(0, 75, 141, .22);
 
   transition:
     transform .3s ease,
     box-shadow .3s ease;
-
 }
-
 
 .join-btn:hover {
-
   transform: translateY(-2px);
 
-  box-shadow:
-    0 18px 36px rgba(0, 75, 141, .35);
-
+  box-shadow: 0 12px 25px rgba(0, 75, 141, .3);
 }
 
+.join-btn svg {
+  font-size: .85rem;
+}
 
 /* ==========================================================
    HAMBURGER BUTTON
 ========================================================== */
 
 .menu-btn {
-
   display: none;
 
   align-items: center;
-
   justify-content: center;
 
-  width: 44px;
-
-  height: 44px;
+  width: 42px;
+  height: 42px;
 
   padding: 0;
 
   border: 0;
-
-  border-radius: 10px;
+  border-radius: 9px;
 
   background: transparent;
+  color: var(--jvp-blue);
 
-  color: #004b8d;
-
-  font-size: 1.7rem;
-
+  font-size: 1.5rem;
   line-height: 1;
 
   cursor: pointer;
-
   flex-shrink: 0;
 
   z-index: 1200;
@@ -528,588 +409,428 @@
     background .25s ease,
     color .25s ease,
     transform .25s ease;
-
 }
-
 
 .menu-btn:hover {
-
   background: rgba(0, 75, 141, .08);
-
-  color: #0076c9;
-
-  transform: scale(1.05);
-
+  color: var(--jvp-blue-light);
 }
-
 
 /* ==========================================================
    MOBILE ACTIONS
 ========================================================== */
 
 .mobile-actions {
-
   display: none;
-
 }
 
-
 /* ==========================================================
-   LARGE TABLETS
+   LARGE LAPTOPS
 ========================================================== */
 
 @media (max-width: 1200px) {
-
-
   .navbar-container {
-
     width: 96%;
-
-    gap: 1.25rem;
-
   }
 
+  .logo {
+    gap: 8px;
+  }
+
+  .logo img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .logo h2 {
+    font-size: 1.05rem;
+  }
+
+  .logo span {
+    font-size: .64rem;
+  }
 
   .nav-links {
-
-    gap: 1.25rem;
-
+    gap: .85rem;
+    margin-left: 1rem;
+    margin-right: .65rem;
   }
 
+  .nav-links > a,
+  .dropdown-toggle {
+    font-size: .79rem;
+  }
 
   .login-btn {
-
-    padding: 10px 17px;
-
+    padding: 7px 12px;
+    font-size: .76rem;
   }
-
 
   .join-btn {
-
-    padding: 11px 19px;
-
+    padding: 8px 13px;
+    font-size: .76rem;
   }
 
+  .navbar-actions {
+    gap: 6px;
+  }
 }
-
 
 /* ==========================================================
    TABLETS AND PHONES
 ========================================================== */
 
 @media (max-width: 992px) {
-
-
-  /* ----------------------------------------
-     NAVBAR
-  ---------------------------------------- */
+  .navbar {
+    height: var(--navbar-tablet-height);
+  }
 
   .navbar-container {
-
     width: 94%;
-
-    min-height: 78px;
-
-    gap: 12px;
-
+    min-height: var(--navbar-tablet-height);
   }
 
-
-  /* ----------------------------------------
-     LOGO
-  ---------------------------------------- */
+  /* Logo */
 
   .logo {
-
     flex: 1 1 auto;
-
     min-width: 0;
-
-    gap: 10px;
-
+    gap: 9px;
   }
-
 
   .logo img {
-
-    width: 50px;
-
-    height: 50px;
-
+    width: 44px;
+    height: 44px;
   }
-
 
   .logo h2 {
-
-    font-size: 1.15rem;
-
+    font-size: 1.05rem;
   }
-
 
   .logo span {
-
-    font-size: .7rem;
-
+    font-size: .66rem;
   }
 
+  /* Hide desktop action buttons */
 
-  /* ----------------------------------------
-     HIDE DESKTOP BUTTONS
-  ---------------------------------------- */
-
-  .login-btn,
-
-  .join-btn {
-
+  .navbar-actions .login-btn,
+  .navbar-actions .join-btn {
     display: none;
-
   }
 
-
-  /* ----------------------------------------
-     KEEP HAMBURGER VISIBLE
-  ---------------------------------------- */
+  /* Hamburger */
 
   .menu-btn {
-
     display: flex;
 
-    width: 46px;
+    width: 42px;
+    height: 42px;
 
-    height: 46px;
+    min-width: 42px;
+    min-height: 42px;
 
-    min-width: 46px;
+    flex: 0 0 42px;
 
-    min-height: 46px;
-
-    flex: 0 0 46px;
-
-    font-size: 1.65rem;
-
+    font-size: 1.5rem;
   }
 
-
-  /* ----------------------------------------
-     MOBILE NAVIGATION
-  ---------------------------------------- */
+  /* Mobile navigation panel */
 
   .nav-links {
-
     position: fixed;
 
-    top: 78px;
-
+    top: var(--navbar-tablet-height);
     left: 0;
 
     width: 100%;
+    height: calc(100dvh - var(--navbar-tablet-height));
 
-    height: calc(100vh - 78px);
-
-    padding: 1.5rem;
+    padding: 1.15rem 1.4rem;
 
     display: flex;
-
     flex-direction: column;
-
     align-items: stretch;
-
     justify-content: flex-start;
 
+    flex: none;
+    min-width: 0;
+
     gap: 0;
+    margin: 0;
 
     overflow-y: auto;
+    overscroll-behavior: contain;
 
-    background: #ffffff;
+    background: var(--navbar-white);
 
-    box-shadow:
-      0 15px 40px rgba(15, 23, 42, .12);
+    box-shadow: 0 15px 40px rgba(15, 23, 42, .12);
 
     transform: translateX(100%);
 
     visibility: hidden;
-
     pointer-events: none;
 
     transition:
       transform .35s ease,
       visibility .35s ease;
-
   }
 
-
   .nav-links.active {
-
     transform: translateX(0);
 
     visibility: visible;
-
     pointer-events: auto;
-
   }
 
-
-  /* ----------------------------------------
-     MOBILE MAIN LINKS
-  ---------------------------------------- */
+  /* Mobile links */
 
   .nav-links > a {
-
     width: 100%;
 
-    padding: 17px 4px;
+    padding: 13px 4px;
 
-    border-bottom: 1px solid #edf2f7;
+    border-bottom: 1px solid var(--navbar-border);
 
-    color: #1e293b;
-
+    color: var(--navbar-text);
+    font-size: .88rem;
   }
-
 
   .nav-links > a::after {
-
     display: none;
-
   }
 
-
-  /* ----------------------------------------
-     MOBILE DROPDOWN
-  ---------------------------------------- */
+  /* Mobile dropdown */
 
   .dropdown {
-
     width: 100%;
-
   }
 
-
   .dropdown-toggle {
-
     width: 100%;
 
     justify-content: space-between;
 
-    padding: 17px 4px;
+    padding: 13px 4px;
 
-    border-bottom: 1px solid #edf2f7;
+    border-bottom: 1px solid var(--navbar-border);
 
+    font-size: .88rem;
   }
 
-
   .dropdown-menu {
-
     position: static;
 
     width: 100%;
 
     margin: 0;
-
     padding: 0;
 
     transform: none;
 
     opacity: 1;
-
     visibility: visible;
-
     pointer-events: auto;
 
     display: none;
 
     border: none;
-
-    border-radius: 10px;
+    border-radius: 9px;
 
     background: #f8fafc;
 
     box-shadow: none;
-
   }
-
 
   .dropdown-menu.show {
-
     display: block;
-
     transform: none;
-
   }
 
-
   .dropdown-menu a {
-
-    padding: 15px 24px;
+    padding: 11px 20px;
 
     border-bottom: 1px solid #e5e7eb;
 
+    font-size: .84rem;
   }
-
 
   .dropdown-menu a:last-child {
-
     border-bottom: none;
-
   }
 
-
-  /* ----------------------------------------
-     MOBILE ACTION BUTTONS
-  ---------------------------------------- */
+  /* Mobile action buttons */
 
   .mobile-actions {
-
     display: flex;
-
     flex-direction: column;
-
-    gap: 14px;
-
-    margin-top: 30px;
-
-    padding-top: 26px;
-
-    border-top: 1px solid #e5e7eb;
-
-  }
-
-
-  .mobile-login-btn,
-
-  .mobile-join-btn {
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
 
     gap: 10px;
 
-    width: 100%;
+    margin-top: 22px;
+    padding-top: 20px;
 
-    padding: 14px;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .mobile-login-btn,
+  .mobile-join-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    width: 100%;
+    padding: 11px;
 
     border-radius: 999px;
 
+    font-size: .87rem;
     font-weight: 700;
 
     text-decoration: none;
-
   }
-
 
   .mobile-login-btn {
+    border: 1.5px solid var(--jvp-blue);
 
-    border: 2px solid #004b8d;
-
-    background: #ffffff;
-
-    color: #004b8d;
-
+    background: var(--navbar-white);
+    color: var(--jvp-blue);
   }
-
 
   .mobile-join-btn {
+    background: linear-gradient(
+      135deg,
+      var(--jvp-blue),
+      var(--jvp-blue-light)
+    );
 
-    background:
-      linear-gradient(
-        135deg,
-        #004b8d,
-        #0076c9
-      );
+    color: var(--navbar-white);
 
-    color: #ffffff;
-
-    box-shadow:
-      0 12px 28px rgba(0, 75, 141, .25);
-
+    box-shadow: 0 8px 20px rgba(0, 75, 141, .2);
   }
-
 }
-
 
 /* ==========================================================
    PHONES
 ========================================================== */
 
 @media (max-width: 768px) {
-
-
   .navbar-container {
-
     width: 94%;
-
   }
-
 
   .logo img {
-
-    width: 46px;
-
-    height: 46px;
-
+    width: 42px;
+    height: 42px;
   }
-
 
   .logo h2 {
-
-    font-size: 1.08rem;
-
+    font-size: 1rem;
   }
-
 
   .logo span {
-
-    font-size: .68rem;
-
+    font-size: .63rem;
   }
-
 }
-
 
 /* ==========================================================
    SMALL PHONES
 ========================================================== */
 
 @media (max-width: 576px) {
-
+  .navbar {
+    height: var(--navbar-mobile-height);
+  }
 
   .navbar-container {
-
     width: 94%;
-
-    min-height: 72px;
-
+    min-height: var(--navbar-mobile-height);
     gap: 8px;
-
   }
-
 
   .logo {
-
-    gap: 8px;
-
+    gap: 7px;
   }
-
 
   .logo img {
-
-    width: 40px;
-
-    height: 40px;
-
+    width: 38px;
+    height: 38px;
   }
-
 
   .logo h2 {
-
-    font-size: 1rem;
-
+    font-size: .96rem;
   }
-
 
   .logo span {
-
     display: none;
-
   }
-
 
   .navbar-actions {
-
     margin-left: auto;
-
   }
-
 
   .menu-btn {
-
     display: flex;
 
-    width: 42px;
+    width: 40px;
+    height: 40px;
 
-    height: 42px;
+    min-width: 40px;
+    min-height: 40px;
 
-    min-width: 42px;
+    flex: 0 0 40px;
 
-    min-height: 42px;
-
-    flex: 0 0 42px;
-
-    font-size: 1.5rem;
-
+    font-size: 1.4rem;
   }
-
 
   .nav-links {
+    top: var(--navbar-mobile-height);
+    height: calc(100dvh - var(--navbar-mobile-height));
 
-    top: 72px;
-
-    height: calc(100vh - 72px);
-
-    padding: 1.25rem;
-
+    padding: 1rem 1.2rem;
   }
-
 }
-
 
 /* ==========================================================
    EXTRA SMALL PHONES
 ========================================================== */
 
 @media (max-width: 380px) {
-
-
   .navbar-container {
-
     width: 96%;
-
     gap: 5px;
-
   }
-
 
   .logo {
-
     gap: 6px;
-
   }
-
 
   .logo img {
-
-    width: 36px;
-
-    height: 36px;
-
+    width: 35px;
+    height: 35px;
   }
-
 
   .logo h2 {
-
-    font-size: .92rem;
-
+    font-size: .9rem;
   }
-
 
   .menu-btn {
+    width: 38px;
+    height: 38px;
 
-    width: 40px;
+    min-width: 38px;
+    min-height: 38px;
 
-    height: 40px;
+    flex-basis: 38px;
 
-    min-width: 40px;
-
-    min-height: 40px;
-
-    flex-basis: 40px;
-
-    font-size: 1.4rem;
-
+    font-size: 1.3rem;
   }
-
 }
+
+/* ==========================================================
+   ELECTIONS NAVIGATION LINK
+========================================================== */
 
 .elections-nav-link {
   position: relative;
@@ -1117,14 +838,33 @@
 
 .elections-nav-link::after {
   content: "";
+
   position: absolute;
   left: 0;
   bottom: -6px;
+
   width: 0;
   height: 2px;
-  transition: width 0.25s ease;
+
+  background: var(--jvp-blue);
+
+  transition: width .25s ease;
 }
 
 .elections-nav-link:hover::after {
   width: 100%;
+}
+
+/* ==========================================================
+   ACCESSIBILITY
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar,
+  .nav-links,
+  .dropdown-menu,
+  .dropdown-icon,
+  .menu-btn {
+    transition: none !important;
+  }
 }

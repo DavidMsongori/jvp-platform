@@ -44,32 +44,8 @@ export default function ExecutiveSection({
             >
               Regional Cabinet
             </h2>
-
-            <div
-              className="executive-section__accent"
-              aria-hidden="true"
-            />
-
-            <p className="executive-section__intro">
-              The Regional Cabinet provides strategic
-              direction and coordinates the implementation
-              of JVP's vision, programmes and priorities
-              across the six Coastal Counties.
-            </p>
           </div>
 
-          <div
-            className="executive-section__count"
-            aria-label={`${leaders.length} cabinet members`}
-          >
-            <Users size={14} />
-
-            <strong>{leaders.length}</strong>
-
-            <span>
-              {leaders.length === 1 ? "Member" : "Members"}
-            </span>
-          </div>
         </header>
 
         {/* Directory */}

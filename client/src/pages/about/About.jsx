@@ -5,7 +5,6 @@ import AboutHero from "../../components/about/AboutHero";
 import WhoWeAre from "../../components/about/WhoWeAre";
 import OurJourney from "../../components/about/OurJourney";
 import Pillars from "../../components/about/Pillars";
-import LeadershipStructure from "../../components/about/LeadershipStructure";
 import JoinMovement from "../../components/about/JoinMovement";
 
 function About() {
@@ -25,9 +24,6 @@ function About() {
 
         {/* What JVP does */}
         <Pillars />
-
-        {/* How JVP is organized */}
-        <LeadershipStructure />
 
         {/* Final conversion */}
         <JoinMovement />

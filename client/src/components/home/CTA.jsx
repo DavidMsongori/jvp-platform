@@ -51,20 +51,6 @@ function CTA() {
 
       </div>
 
-      <div className="home-cta__bottom">
-
-        <span>
-          Jumuiya ya Vijana wa Pwani
-        </span>
-
-        <span className="home-cta__dot" />
-
-        <span>
-          Mombasa · Kilifi · Kwale · Lamu · Tana River · Taita Taveta
-        </span>
-
-      </div>
-
     </section>
   );
 }

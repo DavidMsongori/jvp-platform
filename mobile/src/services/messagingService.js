@@ -35,6 +35,7 @@ export const getConversationMessages = async (
 };
 
 // Send a message.
+// Send a message.
 export const sendMessage = async (conversationId, content) => {
   const response = await api.post(
     `/messages/conversations/${conversationId}/messages`,

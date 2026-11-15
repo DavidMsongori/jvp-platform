@@ -139,31 +139,6 @@ export default function CouncilGovernors({
               Council of Governors
             </h2>
 
-            <p className="council-governors__description">
-              The Council of Governors provides
-              county-level leadership and coordination
-              across the Coast Region, strengthening
-              collaboration, representation and shared
-              youth development priorities.
-            </p>
-
-          </div>
-
-          <div
-            className="council-governors__count"
-            aria-label={`${leaders.length} council members`}
-          >
-            <Crown size={14} />
-
-            <strong>
-              {leaders.length}
-            </strong>
-
-            <span>
-              {leaders.length === 1
-                ? "Member"
-                : "Members"}
-            </span>
           </div>
         </header>
 

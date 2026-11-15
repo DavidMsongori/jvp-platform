@@ -6,8 +6,7 @@ import {
 } from "lucide-react";
 
 import "./Hero.css";
-
-import heroImage from "../../assets/images/coastal-hero.jpg";
+import CoastRegionMap from "./CoastRegionMap";
 
 const Hero = ({
   search = "",
@@ -21,28 +20,15 @@ const Hero = ({
   } = statistics;
 
   return (
-    <section
-      className="events-hero"
-      style={{
-        backgroundImage: `url(${heroImage})`,
-      }}
-    >
-      <div className="events-hero__overlay" />
-      <div className="events-hero__gradient" />
+    <section className="events-hero">
+      <CoastRegionMap />
 
       <div className="events-hero__container">
         <div className="events-hero__content">
 
-          <div className="events-hero__eyebrow">
-            <CalendarDays size={13} />
-            <span>JVP CONNECT EVENTS</span>
-          </div>
-
           <h1>
-            Connect.
-            <span> Participate.</span>
-            <br />
-            Make an Impact.
+            Connect. Participate.
+            <span> Make an Impact.</span>
           </h1>
 
           <p>
@@ -51,42 +37,15 @@ const Hero = ({
             across the Coast Region.
           </p>
 
-          <div className="events-search">
-            <Search
-              size={17}
-              className="events-search__icon"
-            />
-
-            <input
-              type="search"
-              value={search}
-              placeholder="Search events..."
-              aria-label="Search JVP events"
-              onChange={(event) =>
-                onSearch?.(event.target.value)
-              }
-            />
-
-            {search && (
-              <button
-                type="button"
-                className="events-search__clear"
-                onClick={() => onSearch?.("")}
-                aria-label="Clear event search"
-              >
-                ×
-              </button>
-            )}
-          </div>
-
+          {/* EVENT STATISTICS */}
           <div className="events-hero__stats">
 
             <div className="events-hero-stat">
               <div className="events-hero-stat__icon">
-                <CalendarDays size={15} />
+                <CalendarDays size={16} />
               </div>
 
-              <div>
+              <div className="events-hero-stat__details">
                 <strong>{totalEvents}</strong>
                 <span>Published Events</span>
               </div>
@@ -94,10 +53,10 @@ const Hero = ({
 
             <div className="events-hero-stat">
               <div className="events-hero-stat__icon">
-                <Users size={15} />
+                <Users size={16} />
               </div>
 
-              <div>
+              <div className="events-hero-stat__details">
                 <strong>{upcomingEvents}</strong>
                 <span>Upcoming</span>
               </div>
@@ -105,10 +64,10 @@ const Hero = ({
 
             <div className="events-hero-stat">
               <div className="events-hero-stat__icon">
-                <MapPin size={15} />
+                <MapPin size={16} />
               </div>
 
-              <div>
+              <div className="events-hero-stat__details">
                 <strong>{featuredEvents}</strong>
                 <span>Featured</span>
               </div>
@@ -116,18 +75,6 @@ const Hero = ({
 
           </div>
 
-          <div className="events-hero__location">
-            <MapPin size={12} />
-            <span>
-              Events and opportunities across Kenya's Coast Region
-            </span>
-          </div>
-
-        </div>
-
-        <div className="events-hero__side">
-          <span>EVENTS</span>
-          <strong>01</strong>
         </div>
       </div>
     </section>

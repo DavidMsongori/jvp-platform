@@ -1,197 +1,111 @@
+
 /* =========================================================
-   COUNCIL OF GOVERNORS
-   ========================================================= */
+   COUNCIL OF GOVERNORS — SIX CARDS IN ONE ROW
+========================================================= */
 
 .council-governors {
-  background: #ffffff;
-  border-top: 1px solid #edf2ef;
+  width: 100%;
+  padding: 18px 14px 24px;
+  background: #f3f1e5;
+  color: #17251e;
 }
 
 .council-governors__container {
-  width: min(100% - 40px, 1180px);
+  width: 100%;
+  max-width: 1250px;
   margin: 0 auto;
-  padding: 30px 0 38px;
 }
 
-
-/* =========================================================
-   HEADER
-   ========================================================= */
-
+/* Centred heading */
 .council-governors__header {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-
-  margin-bottom: 18px;
+  justify-content: center;
+  margin-bottom: 16px;
+  text-align: center;
 }
 
 .council-governors__heading {
-  min-width: 0;
-  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .council-governors__eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-
-  margin-bottom: 6px;
-
-  color: #4fae83;
-
-  font-size: 8px;
+  margin-bottom: 5px;
+  color: #16834a;
+  font-size: 9px;
   font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.13em;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
 }
 
 .council-governors__title {
   margin: 0;
-
-  color: #1d2a24;
-
-  font-size: clamp(23px, 2.7vw, 31px);
+  color: #173c2b;
+  font-size: 26px;
   font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 
-.council-governors__description {
-  max-width: 650px;
-  margin: 8px 0 0;
-
-  color: #6c7973;
-
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 1.55;
-}
-
-
-/* =========================================================
-   COUNT
-   ========================================================= */
-
-.council-governors__count {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-
-  flex: 0 0 auto;
-
-  padding: 6px 9px;
-
-  color: #53635b;
-  background: #f7faf8;
-  border: 1px solid #e1e9e5;
-  border-radius: 7px;
-
-  white-space: nowrap;
-}
-
-.council-governors__count svg {
-  color: #55b98b;
-}
-
-.council-governors__count strong {
-  color: #23332b;
-
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.council-governors__count span {
-  font-size: 7px;
-  font-weight: 700;
-}
-
-
-/* =========================================================
-   GOVERNORS GRID
-   ========================================================= */
-
+/* Six columns */
 .council-governors__grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
+  width: 100%;
+  margin: 0 auto;
+  align-items: stretch;
 }
 
-
-/* =========================================================
-   GOVERNOR CARD
-   ========================================================= */
-
+/* Compact cards */
 .council-governors-card {
   min-width: 0;
   overflow: hidden;
-
-  background: #ffffff;
-  border: 1px solid #e2e9e5;
-  border-radius: 9px;
-
-  box-shadow: 0 2px 8px rgba(23, 33, 29, 0.035);
-
-  transition:
-    transform 180ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease;
+  background: #fff;
+  border: 1px solid #e1e9e5;
+  border-radius: 7px;
+  box-shadow: 0 2px 7px rgba(23, 33, 29, 0.045);
+  transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
 .council-governors-card:hover {
-  border-color: #cbdcd4;
-  box-shadow: 0 5px 13px rgba(23, 33, 29, 0.065);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(23, 33, 29, 0.08);
 }
 
-
-/* =========================================================
-   PHOTO
-   ========================================================= */
-
+/* Shorter photos */
 .council-governors-card__media {
   position: relative;
-
   width: 100%;
-  aspect-ratio: 1 / 1;
-
+  height: 125px;
   overflow: hidden;
-
   background: #edf3f0;
 }
 
 .council-governors-card__media img {
   display: block;
-
   width: 100%;
   height: 100%;
-
   object-fit: cover;
-
-  transition: transform 240ms ease;
+  object-position: center 25%;
+  transition: transform 250ms ease;
 }
 
-.council-governors-card:hover
-  .council-governors-card__media img {
+.council-governors-card:hover .council-governors-card__media img {
   transform: scale(1.025);
 }
 
-
-/* =========================================================
-   PLACEHOLDER
-   ========================================================= */
-
+/* Placeholder */
 .council-governors-card__placeholder {
   position: absolute;
   inset: 0;
-
   display: none;
   align-items: center;
   justify-content: center;
-
-  color: #94a59d;
+  color: #8ba397;
   background: #edf3f0;
 }
 
@@ -199,245 +113,135 @@
   display: flex;
 }
 
+.council-governors-card__placeholder svg {
+  width: 28px;
+  height: 28px;
+}
 
-/* =========================================================
-   POSITION BADGE
-   ========================================================= */
-
+/* Position badge */
 .council-governors-card__badge {
   position: absolute;
   left: 5px;
-  right: 5px;
   bottom: 5px;
-
-  display: block;
-
+  max-width: calc(100% - 10px);
+  padding: 3px 5px;
   overflow: hidden;
-
-  padding: 4px 5px;
-
-  color: #ffffff;
-  background: rgba(23, 33, 29, 0.84);
-
-  border-radius: 4px;
-
+  color: #fff;
+  background: rgba(23, 60, 43, 0.9);
+  border-radius: 3px;
   font-size: 6px;
   font-weight: 800;
-  line-height: 1;
-  text-align: center;
+  line-height: 1.2;
   text-transform: uppercase;
-
   white-space: nowrap;
   text-overflow: ellipsis;
-
-  backdrop-filter: blur(4px);
 }
 
-
-/* =========================================================
-   CONTENT
-   ========================================================= */
-
+/* Card details */
 .council-governors-card__content {
-  min-width: 0;
-
-  padding: 8px 8px 9px;
+  padding: 7px 8px 8px;
 }
 
 .council-governors-card__name {
   margin: 0 0 4px;
-
   overflow: hidden;
-
   color: #202c26;
-
   font-size: 10px;
   font-weight: 800;
-  line-height: 1.2;
-
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* County */
 .council-governors-card__county {
   display: flex;
   align-items: center;
-  gap: 3px;
-
+  gap: 4px;
   min-width: 0;
-
-  color: #77847d;
-
-  font-size: 7px;
+  color: #718078;
+  font-size: 8px;
   font-weight: 600;
   line-height: 1.3;
 }
 
 .council-governors-card__county svg {
   flex: 0 0 auto;
-  color: #55b98b;
+  width: 10px;
+  height: 10px;
+  color: #16834a;
 }
 
 .council-governors-card__county span {
-  min-width: 0;
-
   overflow: hidden;
-
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-
-/* =========================================================
-   REMARKS
-   ========================================================= */
-
+/* Remarks */
 .council-governors-card__remarks {
-  display: none;
+  display: -webkit-box;
+  margin: 5px 0 0;
+  overflow: hidden;
+  color: #68756c;
+  font-size: 8px;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
-
 /* =========================================================
-   LARGE TABLET
-   ========================================================= */
+   RESPONSIVE LAYOUT
+========================================================= */
 
-@media (max-width: 1050px) {
+@media (max-width: 1000px) {
   .council-governors__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 11px;
+    gap: 12px;
+  }
+
+  .council-governors-card__media {
+    height: 145px;
   }
 
   .council-governors-card__name {
     font-size: 11px;
   }
-
-  .council-governors-card__county {
-    font-size: 7.5px;
-  }
 }
 
-
-/* =========================================================
-   TABLET
-   ========================================================= */
-
-@media (max-width: 760px) {
-  .council-governors__container {
-    padding: 27px 0 34px;
-  }
-
-  .council-governors__header {
-    align-items: flex-start;
-    margin-bottom: 16px;
-  }
-
-  .council-governors__description {
-    font-size: 9px;
-  }
-
-  .council-governors__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 9px;
-  }
-}
-
-
-/* =========================================================
-   MOBILE
-   ========================================================= */
-
-@media (max-width: 560px) {
-  .council-governors__container {
-    width: min(100% - 28px, 560px);
-    padding: 24px 0 30px;
-  }
-
-  .council-governors__header {
-    display: block;
-    margin-bottom: 14px;
-  }
-
-  .council-governors__title {
-    font-size: 23px;
-  }
-
-  .council-governors__description {
-    margin-top: 7px;
-    font-size: 9px;
-    line-height: 1.5;
-  }
-
-  .council-governors__count {
-    margin-top: 10px;
+@media (max-width: 600px) {
+  .council-governors {
+    padding: 17px 12px 22px;
   }
 
   .council-governors__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 10px;
+  }
+
+  .council-governors-card__media {
+    height: 145px;
   }
 
   .council-governors-card__content {
-    padding: 7px 8px 8px;
+    padding: 8px;
   }
 
   .council-governors-card__name {
-    font-size: 10px;
-  }
-
-  .council-governors-card__county {
-    font-size: 7px;
-  }
-
-  .council-governors-card__badge {
-    font-size: 5.5px;
+    font-size: 11px;
   }
 }
 
-
-/* =========================================================
-   SMALL MOBILE
-   ========================================================= */
-
-@media (max-width: 380px) {
-  .council-governors__container {
-    width: min(100% - 22px, 560px);
-    padding: 21px 0 27px;
-  }
-
-  .council-governors__title {
-    font-size: 21px;
-  }
-
-  .council-governors-card__content {
-    padding: 6px 7px 7px;
-  }
-
-  .council-governors-card__name {
-    font-size: 9px;
-  }
-
-  .council-governors-card__county {
-    font-size: 6.5px;
-  }
-}
-
-
-/* =========================================================
-   REDUCED MOTION
-   ========================================================= */
-
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .council-governors-card,
   .council-governors-card__media img {
     transition: none;
   }
 
-  .council-governors-card:hover {
-    transform: none;
-  }
-
-  .council-governors-card:hover
-    .council-governors-card__media img {
+  .council-governors-card:hover,
+  .council-governors-card:hover .council-governors-card__media img {
     transform: none;
   }
 }

@@ -1,3 +1,4 @@
+
 import {
   ArrowRight,
   Flag,
@@ -53,17 +54,16 @@ function OurJourney() {
     <section className="journey">
       <div className="journey-container">
 
+        {/* Section Introduction */}
         <div className="journey-header">
-          <div>
-            <span className="journey-eyebrow">
-              OUR JOURNEY
-            </span>
+          <span className="journey-eyebrow">
+            OUR JOURNEY
+          </span>
 
-            <h2>
-              From an idea to a
-              <span> growing movement.</span>
-            </h2>
-          </div>
+          <h2>
+            From an idea to a
+            <span> growing movement.</span>
+          </h2>
 
           <p>
             Every milestone moves us closer to a Coast
@@ -72,10 +72,11 @@ function OurJourney() {
           </p>
         </div>
 
+        {/* Horizontal Timeline */}
         <div className="journey-timeline">
           <div className="journey-line" />
 
-          {timeline.map((item, index) => {
+          {timeline.map((item) => {
             const Icon = item.icon;
 
             return (
@@ -84,7 +85,7 @@ function OurJourney() {
                 key={item.title}
               >
                 <div className="journey-marker">
-                  <Icon size={15} />
+                  <Icon size={19} strokeWidth={1.8} />
                 </div>
 
                 <div className="journey-card">
@@ -101,33 +102,11 @@ function OurJourney() {
           })}
         </div>
 
+        {/* Journey Call to Action */}
         <div className="journey-impact">
-          <div className="journey-impact__intro">
-            <span>WHERE WE ARE TODAY</span>
-            <strong>Building the future together.</strong>
-          </div>
-
-          <div className="journey-stat">
-            <strong>6</strong>
-            <span>Coast Counties</span>
-          </div>
-
-          <div className="journey-stat">
-            <strong>50K+</strong>
-            <span>Youth Reached</span>
-          </div>
-
-          <div className="journey-stat">
-            <strong>2025</strong>
-            <span>Founded</span>
-          </div>
-
-          <Link
-            to="/events"
-            className="journey-link"
-          >
+          <Link to="/events" className="journey-link">
             See what we're doing
-            <ArrowRight size={15} />
+            <ArrowRight size={16} />
           </Link>
         </div>
 

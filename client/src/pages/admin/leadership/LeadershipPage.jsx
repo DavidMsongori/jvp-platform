@@ -202,13 +202,6 @@ export default function LeadershipPage() {
             <h1>
               Leadership Management
             </h1>
-
-            <p>
-              Manage the JVP leadership structure,
-              elected officials, appointments,
-              assemblies, county cabinets, the
-              Council of Governors, and patronage.
-            </p>
           </div>
 
         </div>

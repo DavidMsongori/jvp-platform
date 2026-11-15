@@ -1,5 +1,6 @@
+
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import leaderService from "../../services/leader.service";
@@ -7,10 +8,6 @@ import leaderService from "../../services/leader.service";
 import "./LeadershipStructure.css";
 
 const FALLBACK_IMAGE = "/images/branding/jvp-logo.png";
-
-/* ==========================================================
-   HELPERS
-========================================================== */
 
 function extractLeaders(response) {
   const candidates = [
@@ -28,8 +25,7 @@ function getText(...values) {
   return (
     values.find(
       (value) =>
-        typeof value === "string" &&
-        value.trim()
+        typeof value === "string" && value.trim()
     )?.trim() || ""
   );
 }
@@ -43,7 +39,7 @@ function normalize(value) {
 }
 
 function isPresident(leader) {
-  const presidentialTitles = [
+  const titles = [
     normalize(leader.office),
     normalize(leader.title),
     normalize(leader.position),
@@ -51,7 +47,7 @@ function isPresident(leader) {
     normalize(leader.role),
   ];
 
-  return presidentialTitles.some(
+  return titles.some(
     (value) =>
       value === "president" ||
       value === "regional president" ||
@@ -60,9 +56,7 @@ function isPresident(leader) {
 }
 
 function getLeaderName(leader) {
-  if (!leader) {
-    return "JVP President";
-  }
+  if (!leader) return "David Msongori";
 
   const directName = getText(
     leader.name,
@@ -70,9 +64,7 @@ function getLeaderName(leader) {
     leader.full_name
   );
 
-  if (directName) {
-    return directName;
-  }
+  if (directName) return directName;
 
   return (
     [
@@ -81,17 +73,14 @@ function getLeaderName(leader) {
       getText(leader.lastName, leader.last_name),
     ]
       .filter(Boolean)
-      .join(" ") || "JVP President"
+      .join(" ") || "David Msongori"
   );
 }
 
 function getLeaderImage(leader) {
-  if (!leader) {
-    return FALLBACK_IMAGE;
-  }
+  if (!leader) return FALLBACK_IMAGE;
 
   const possibleImages = [
-    /* Direct leadership fields */
     leader.image,
     leader.imageUrl,
     leader.imageURL,
@@ -104,7 +93,6 @@ function getLeaderImage(leader) {
     leader.avatarUrl,
     leader.picture,
 
-    /* Member/profile fields */
     leader.member?.image,
     leader.member?.imageUrl,
     leader.member?.profileImage,
@@ -115,7 +103,6 @@ function getLeaderImage(leader) {
     leader.member?.avatar,
     leader.member?.avatarUrl,
 
-    /* User fields */
     leader.user?.image,
     leader.user?.imageUrl,
     leader.user?.profileImage,
@@ -126,14 +113,12 @@ function getLeaderImage(leader) {
     leader.user?.avatar,
     leader.user?.avatarUrl,
 
-    /* Cloudinary fields */
     leader.cloudinaryUrl,
     leader.cloudinaryImage,
     leader.cloudinaryImageUrl,
     leader.member?.cloudinaryUrl,
     leader.user?.cloudinaryUrl,
 
-    /* Nested image objects */
     leader.image?.url,
     leader.image?.secure_url,
     leader.profileImage?.url,
@@ -144,25 +129,16 @@ function getLeaderImage(leader) {
 
   const image = possibleImages.find(
     (value) =>
-      typeof value === "string" &&
-      value.trim().length > 0
+      typeof value === "string" && value.trim()
   );
 
   return image?.trim() || FALLBACK_IMAGE;
 }
 
-/* ==========================================================
-   COMPONENT
-========================================================== */
-
 function LeadershipStructure() {
   const [leaders, setLeaders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-
-  /* ========================================================
-     LOAD PUBLIC LEADERSHIP
-  ======================================================== */
 
   useEffect(() => {
     let isMounted = true;
@@ -175,11 +151,8 @@ function LeadershipStructure() {
         const response =
           await leaderService.getPublicLeaders();
 
-        const publicLeaders =
-          extractLeaders(response);
-
         if (isMounted) {
-          setLeaders(publicLeaders);
+          setLeaders(extractLeaders(response));
         }
       } catch (error) {
         console.error(
@@ -205,169 +178,108 @@ function LeadershipStructure() {
     };
   }, []);
 
-  /* ========================================================
-     FIND PRESIDENT
-  ======================================================== */
-
   const president = useMemo(() => {
     const regionalExecutives = leaders.filter(
       (leader) =>
-        normalize(leader.level) ===
-          "regional cabinet" &&
-        normalize(leader.category) ===
-          "executive"
+        normalize(leader.level) === "regional cabinet" &&
+        normalize(leader.category) === "executive"
     );
 
-    const matchedPresident =
-      regionalExecutives.find(isPresident);
-
-    if (matchedPresident) {
-      return matchedPresident;
-    }
-
-    const anyPresident =
-      leaders.find(isPresident);
-
-    if (anyPresident) {
-      return anyPresident;
-    }
-
-    return regionalExecutives[0] || null;
+    return (
+      regionalExecutives.find(isPresident) ||
+      leaders.find(isPresident) ||
+      regionalExecutives[0] ||
+      null
+    );
   }, [leaders]);
-
-  /* ========================================================
-     RENDER
-  ======================================================== */
 
   return (
     <section className="leadership">
       <div className="leadership-container">
 
-        {/* Section heading */}
+        {/* SECTION INTRODUCTION */}
 
-        <div className="leadership-header">
-          <div>
-            <span className="leadership-eyebrow">
-              OUR LEADERSHIP
-            </span>
+        <header className="leadership-header">
 
-            <h2>
-              Leadership built around
-              <span> service.</span>
-            </h2>
-          </div>
+          <span className="leadership-eyebrow">
+            OUR LEADERSHIP
+          </span>
+
+          <h2>
+            Leadership built around
+            <span> service.</span>
+          </h2>
 
           <p>
-            JVP is guided by a youth-led leadership
-            structure designed to promote accountability,
-            participation and impact across the Coast Region.
+            JVP is guided by a youth-led leadership structure
+            designed to promote accountability, participation
+            and impact across the Coast Region.
           </p>
-        </div>
 
-        {/* Main leadership feature */}
+        </header>
 
-        <div className="leadership-feature">
+        {/* PRESIDENT PROFILE */}
 
-          {/* President */}
+        <div className="leadership-president">
 
-          <article className="leadership-president">
+          <div className="leadership-president__image">
 
-            <div className="leadership-president__image">
-              {loading ? (
-                <div className="leadership-image-skeleton" />
-              ) : (
-                <img
-                  src={getLeaderImage(president)}
-                  alt={getLeaderName(president)}
-                  onError={(event) => {
-                    if (
-                      event.currentTarget.dataset
-                        .fallbackApplied === "true"
-                    ) {
-                      return;
-                    }
-
+            {loading ? (
+              <div className="leadership-image-skeleton" />
+            ) : (
+              <img
+                src={getLeaderImage(president)}
+                alt={getLeaderName(president)}
+                onError={(event) => {
+                  if (
                     event.currentTarget.dataset
-                      .fallbackApplied = "true";
+                      .fallbackApplied === "true"
+                  ) {
+                    return;
+                  }
 
-                    event.currentTarget.src =
-                      FALLBACK_IMAGE;
-                  }}
-                />
-              )}
-            </div>
+                  event.currentTarget.dataset
+                    .fallbackApplied = "true";
 
-            <div className="leadership-president__content">
+                  event.currentTarget.src = FALLBACK_IMAGE;
+                }}
+              />
+            )}
 
-              <span className="leadership-president__label">
-                PRESIDENT
-              </span>
+          </div>
 
-              <h3>
-                {loading
-                  ? "Loading leadership..."
-                  : president
-                    ? getLeaderName(president)
-                    : loadError
-                      ? "Leadership unavailable"
-                      : "President's profile pending"}
-              </h3>
+          <div className="leadership-president__content">
 
-              <p>
-                Provides strategic leadership and represents
-                Jumuiya ya Vijana wa Pwani across the Coast
-                Region and beyond.
-              </p>
+            <span className="leadership-president__label">
+              REGIONAL PRESIDENT
+            </span>
 
-              <Link
-                to="/leadership"
-                className="leadership-president__link"
-              >
-                View full profile
-                <ArrowRight size={15} />
-              </Link>
+            <h3>
+              {loading
+                ? "Loading leadership..."
+                : president
+                  ? getLeaderName(president)
+                  : loadError
+                    ? "Leadership unavailable"
+                    : "President's profile pending"}
+            </h3>
 
-            </div>
-          </article>
-
-          {/* Leadership structure */}
-
-          <article className="leadership-overview">
-
-            <div className="leadership-overview__icon">
-              <Users size={20} />
-            </div>
-
-            <div className="leadership-overview__content">
-
-              <span className="leadership-overview__label">
-                LEADERSHIP STRUCTURE
-              </span>
-
-              <h3>
-                Explore our leadership
-                structures and teams.
-              </h3>
-
-              <p>
-                Discover the Regional Executive, Youth
-                Assembly, Council of Governors and County
-                Leadership teams.
-              </p>
-
-              <Link
-                to="/leadership"
-                className="leadership-overview__link"
-              >
-                Explore Leadership
-                <ArrowRight size={15} />
-              </Link>
-
-            </div>
-
-          </article>
+          </div>
 
         </div>
+
+        {/* EXPLORE LEADERSHIP */}
+
+        <div className="leadership-footer">
+          <Link
+            to="/leadership"
+            className="leadership-footer__link"
+          >
+            Explore our leadership structure
+            <ArrowRight size={16} />
+          </Link>
+        </div>
+
       </div>
     </section>
   );

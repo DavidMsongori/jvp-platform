@@ -1,81 +1,87 @@
+
 .home-cta {
   width: 100%;
-  padding: 64px 20px 0;
-  background: #17211d;
-  color: #ffffff;
+  padding: 65px 20px 0;
+  background: #e5e7eb;
+  color: #17211d;
   box-sizing: border-box;
 }
 
+/* MAIN CONTAINER */
+
 .home-cta__container {
   width: 100%;
-  max-width: 1180px;
+  max-width: 900px;
   min-height: 250px;
   margin: 0 auto;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 60px;
+  justify-content: center;
+  gap: 25px;
+  text-align: center;
 }
 
-/* =========================================================
-   CONTENT
-========================================================= */
+/* CONTENT */
 
 .home-cta__content {
-  max-width: 700px;
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .home-cta__eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 12px;
-  color: #6fd3a8;
+  margin-bottom: 14px;
+  color: #247b57;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.14em;
 }
 
-.home-cta__eyebrow::before {
+.home-cta__eyebrow::before,
+.home-cta__eyebrow::after {
   content: "";
   width: 22px;
   height: 2px;
   border-radius: 2px;
-  background: #6fd3a8;
+  background: #247b57;
 }
 
 .home-cta__content h2 {
-  max-width: 690px;
+  max-width: 760px;
   margin: 0;
-  color: #ffffff;
+  color: #17211d;
   font-size: clamp(30px, 4vw, 46px);
-  line-height: 1.08;
+  line-height: 1.12;
   letter-spacing: -0.045em;
 }
 
 .home-cta__content h2 span {
-  color: #62c99d;
+  color: #247b57;
 }
 
 .home-cta__content p {
-  max-width: 600px;
-  margin: 14px 0 0;
-  color: #aab7b1;
-  font-size: 12px;
-  line-height: 1.7;
+  max-width: 620px;
+  margin: 16px auto 0;
+  color: #59635e;
+  font-size: 13px;
+  line-height: 1.8;
 }
 
-/* =========================================================
-   ACTIONS
-========================================================= */
+/* ACTIONS */
 
 .home-cta__actions {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 9px;
-  width: 170px;
-  flex-shrink: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: auto;
 }
 
 .home-cta__primary,
@@ -83,70 +89,71 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 40px;
+  gap: 8px;
+  min-height: 43px;
+  padding: 0 20px;
   box-sizing: border-box;
   border-radius: 7px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   text-decoration: none;
   transition:
     transform 0.2s ease,
     background 0.2s ease,
-    border-color 0.2s ease;
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .home-cta__primary {
-  background: #ffffff;
-  color: #17211d;
+  background: #176b49;
+  color: #ffffff;
 }
 
 .home-cta__primary:hover {
-  background: #62c99d;
-  color: #ffffff;
+  background: #12553a;
   transform: translateY(-2px);
 }
 
 .home-cta__secondary {
-  border: 1px solid #3b4842;
-  color: #d9e1dd;
+  border: 1px solid #aab4ae;
+  background: transparent;
+  color: #26332c;
 }
 
 .home-cta__secondary:hover {
-  border-color: #62c99d;
-  color: #ffffff;
+  border-color: #247b57;
+  color: #176b49;
   transform: translateY(-2px);
 }
 
-/* =========================================================
-   BOTTOM REGION STRIP
-========================================================= */
+/* BOTTOM REGION STRIP */
 
 .home-cta__bottom {
   width: 100%;
   max-width: 1180px;
-  min-height: 48px;
-  margin: 36px auto 0;
+  min-height: 52px;
+  margin: 38px auto 0;
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 9px;
-  border-top: 1px solid #303c37;
-  color: #77847e;
+  border-top: 1px solid #cbd0d3;
+  color: #69736d;
   font-size: 9px;
   font-weight: 600;
+  text-align: center;
 }
 
 .home-cta__dot {
-  width: 3px;
-  height: 3px;
+  width: 4px;
+  height: 4px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #62c99d;
+  background: #247b57;
 }
 
-/* =========================================================
-   TABLET
-========================================================= */
+/* TABLET */
 
 @media (max-width: 850px) {
   .home-cta {
@@ -155,31 +162,23 @@
 
   .home-cta__container {
     min-height: auto;
-    gap: 40px;
+    gap: 24px;
   }
 
   .home-cta__content h2 {
-    font-size: 34px;
-  }
-
-  .home-cta__actions {
-    width: 155px;
+    font-size: 36px;
   }
 }
 
-/* =========================================================
-   MOBILE
-========================================================= */
+/* MOBILE */
 
 @media (max-width: 680px) {
   .home-cta {
-    padding: 50px 14px 0;
+    padding: 48px 16px 0;
   }
 
   .home-cta__container {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 24px;
+    gap: 22px;
   }
 
   .home-cta__content {
@@ -187,7 +186,7 @@
   }
 
   .home-cta__eyebrow {
-    margin-bottom: 9px;
+    margin-bottom: 10px;
     font-size: 9px;
   }
 
@@ -196,40 +195,36 @@
   }
 
   .home-cta__content p {
-    margin-top: 11px;
-    font-size: 11px;
+    margin-top: 12px;
+    font-size: 12px;
   }
 
   .home-cta__actions {
-    flex-direction: row;
     width: 100%;
+    gap: 9px;
   }
 
   .home-cta__primary,
   .home-cta__secondary {
     flex: 1;
     min-height: 42px;
+    padding: 0 10px;
   }
 
   .home-cta__bottom {
     min-height: 55px;
-    margin-top: 30px;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 5px 8px;
-    padding: 10px 0;
+    margin-top: 28px;
+    padding: 12px 0;
+    line-height: 1.6;
     box-sizing: border-box;
-    line-height: 1.4;
   }
 }
 
-/* =========================================================
-   SMALL MOBILE
-========================================================= */
+/* SMALL MOBILE */
 
 @media (max-width: 420px) {
   .home-cta {
-    padding: 44px 12px 0;
+    padding: 42px 12px 0;
   }
 
   .home-cta__content h2 {
@@ -237,8 +232,8 @@
   }
 
   .home-cta__content p {
-    font-size: 10px;
-    line-height: 1.6;
+    font-size: 11px;
+    line-height: 1.7;
   }
 
   .home-cta__actions {
@@ -253,5 +248,12 @@
 
   .home-cta__bottom {
     font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-cta__primary,
+  .home-cta__secondary {
+    transition: none;
   }
 }

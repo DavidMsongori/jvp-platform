@@ -1,5 +1,5 @@
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -11,8 +11,12 @@ import {
   TextInput,
   View,
 } from "react-native";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import * as SecureStore from "expo-secure-store";
+import { io } from "socket.io-client";
+import { useFocusEffect } from "@react-navigation/native";
 
 import {
   getMyConversations,
@@ -21,6 +25,9 @@ import {
 } from "../../services/messagingService";
 
 import { COLORS, SIZES, RADIUS } from "../../constants/theme";
+
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
+const SOCKET_URL = API_BASE_URL?.replace(/\/api\/?$/, "");
 
 const getFullName = (member) =>
   [member?.firstName, member?.middleName, member?.lastName]
@@ -62,33 +69,131 @@ export default function MessagesScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [socketConnected, setSocketConnected] = useState(false);
 
-  const loadConversations = useCallback(async (refresh = false) => {
-    if (refresh) {
-      setRefreshing(true);
-    } else {
-      setLoading(true);
-    }
+  const socketRef = useRef(null);
+  const loadingRef = useRef(false);
+  const pendingRefreshRef = useRef(false);
 
-    setError("");
+  // Load and update conversations.
+  const loadConversations = useCallback(
+    async (refresh = false, silent = false) => {
+      if (loadingRef.current) {
+        pendingRefreshRef.current = true;
+        return;
+      }
 
-    try {
-      const response = await getMyConversations();
-      setConversations(
-        Array.isArray(response?.data) ? response.data : []
-      );
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, []);
+      loadingRef.current = true;
 
+      if (refresh) {
+        setRefreshing(true);
+      } else if (!silent) {
+        setLoading(true);
+      }
+
+      if (!silent) setError("");
+
+      try {
+        const response = await getMyConversations();
+
+        const data = Array.isArray(response?.data)
+          ? response.data
+          : [];
+
+        setConversations(data);
+      } catch (err) {
+        if (!silent) {
+          setError(getErrorMessage(err));
+        } else {
+          console.log("Background conversation refresh:", err.message);
+        }
+      } finally {
+        loadingRef.current = false;
+        setLoading(false);
+        setRefreshing(false);
+
+        // Run another refresh if an update arrived during the last request.
+        if (pendingRefreshRef.current) {
+          pendingRefreshRef.current = false;
+          loadConversations(false, true);
+        }
+      }
+    },
+    []
+  );
+
+  // Refresh whenever the Messages screen becomes active.
+  useFocusEffect(
+    useCallback(() => {
+      loadConversations(false, true);
+
+      // Background fallback refresh every five seconds.
+      const interval = setInterval(() => {
+        loadConversations(false, true);
+      }, 5000);
+
+      return () => clearInterval(interval);
+    }, [loadConversations])
+  );
+
+  // Connect to the messaging socket.
   useEffect(() => {
-    loadConversations();
+    let socket;
+    let mounted = true;
+
+    const connectSocket = async () => {
+      try {
+        const token = await SecureStore.getItemAsync("token");
+
+        if (!mounted || !token || !SOCKET_URL) return;
+
+        socket = io(SOCKET_URL, {
+          auth: { token },
+          transports: ["websocket"],
+          reconnection: true,
+          reconnectionAttempts: Infinity,
+          reconnectionDelay: 1000,
+        });
+
+        socketRef.current = socket;
+
+        socket.on("connect", () => {
+          if (mounted) {
+            setSocketConnected(true);
+            loadConversations(false, true);
+          }
+        });
+
+        socket.on("disconnect", () => {
+          if (mounted) setSocketConnected(false);
+        });
+
+        socket.on("connect_error", (err) => {
+          console.log("Messages socket error:", err.message);
+          if (mounted) setSocketConnected(false);
+        });
+
+        // Incoming message: update the conversation list immediately.
+        socket.on("message:new", () => {
+          if (mounted) {
+            loadConversations(false, true);
+          }
+        });
+      } catch (err) {
+        console.log("Unable to connect messaging socket:", err.message);
+      }
+    };
+
+    connectSocket();
+
+    return () => {
+      mounted = false;
+      socket?.disconnect();
+      socketRef.current = null;
+    };
   }, [loadConversations]);
 
+  // Search JVP members.
   useEffect(() => {
     const query = searchText.trim();
 
@@ -127,6 +232,7 @@ export default function MessagesScreen({ navigation }) {
     };
   }, [searchText]);
 
+  // Start a new conversation.
   const openConversation = async (member) => {
     if (!member?.userId || openingMember) return;
 
@@ -155,6 +261,7 @@ export default function MessagesScreen({ navigation }) {
     }
   };
 
+  // Open an existing conversation.
   const openExistingConversation = (conversation) => {
     if (!conversation?._id || !conversation?.member) return;
 
@@ -166,6 +273,7 @@ export default function MessagesScreen({ navigation }) {
 
   const isSearching = searchText.trim().length >= 2;
 
+  // Render member avatar.
   const renderAvatar = (member, size = 54) => {
     const photo = member?.profilePhoto;
 
@@ -201,6 +309,7 @@ export default function MessagesScreen({ navigation }) {
     );
   };
 
+  // Member search result.
   const renderMember = ({ item }) => (
     <Pressable
       style={styles.conversationRow}
@@ -235,6 +344,7 @@ export default function MessagesScreen({ navigation }) {
     </Pressable>
   );
 
+  // Existing conversation.
   const renderConversation = ({ item }) => {
     const member = item.member;
     const lastMessage = item.lastMessage;
@@ -291,9 +401,7 @@ export default function MessagesScreen({ navigation }) {
         />
       </View>
 
-      <Text style={styles.emptyTitle}>
-        No conversations yet
-      </Text>
+      <Text style={styles.emptyTitle}>No conversations yet</Text>
 
       <Text style={styles.emptyText}>
         Search for an active JVP member above to start your first
@@ -312,9 +420,7 @@ export default function MessagesScreen({ navigation }) {
         />
       </View>
 
-      <Text style={styles.emptyTitle}>
-        No members found
-      </Text>
+      <Text style={styles.emptyTitle}>No members found</Text>
 
       <Text style={styles.emptyText}>
         Try another name, member number or county.
@@ -323,10 +429,7 @@ export default function MessagesScreen({ navigation }) {
   );
 
   return (
-    <SafeAreaView
-      style={styles.container}
-      edges={["top"]}
-    >
+    <SafeAreaView style={styles.container} edges={["top"]}>
       {/* PAGE HEADER */}
       <View style={styles.topHeader}>
         <View style={styles.brandRow}>
@@ -427,7 +530,7 @@ export default function MessagesScreen({ navigation }) {
             <Pressable
               onPress={() => {
                 setError("");
-                if (!isSearching) loadConversations();
+                if (!isSearching) loadConversations(true);
               }}
             >
               <Text style={styles.retryText}>Retry</Text>
@@ -488,10 +591,19 @@ export default function MessagesScreen({ navigation }) {
               </Text>
             </View>
 
-            <View style={styles.conversationCount}>
-              <Text style={styles.conversationCountText}>
-                {conversations.length}
-              </Text>
+            <View style={styles.headerRight}>
+              <View
+                style={[
+                  styles.connectionDot,
+                  socketConnected && styles.connectionDotActive,
+                ]}
+              />
+
+              <View style={styles.conversationCount}>
+                <Text style={styles.conversationCountText}>
+                  {conversations.length}
+                </Text>
+              </View>
             </View>
           </View>
 
@@ -684,6 +796,23 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontSize: 10,
     marginTop: 4,
+  },
+
+  headerRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+  },
+
+  connectionDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: COLORS.textSecondary,
+  },
+
+  connectionDotActive: {
+    backgroundColor: "#16A34A",
   },
 
   conversationCount: {

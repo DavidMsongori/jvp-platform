@@ -1,48 +1,116 @@
+
+/* ==========================================
+   ADMIN LAYOUT
+========================================== */
+
 .admin-layout {
   display: flex;
+  width: 100%;
   min-height: 100vh;
+  overflow-x: hidden;
   background: #f8fafc;
 }
 
+/* ==========================================
+   MAIN CONTENT AREA
+========================================== */
+
 .admin-main {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: calc(100% - 270px);
+  max-width: calc(100% - 270px);
   display: flex;
   flex-direction: column;
   margin-left: 270px;
-  transition: all 0.3s ease;
+  overflow-x: hidden;
+  transition: margin-left 0.3s ease, width 0.3s ease;
+  box-sizing: border-box;
 }
+
+/* ==========================================
+   PAGE CONTENT
+========================================== */
 
 .admin-content {
   flex: 1;
-  padding: 30px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 24px;
+  overflow-x: auto;
   overflow-y: auto;
+  box-sizing: border-box;
 }
 
-/* Overlay */
+/* Prevent child pages from expanding the layout */
+
+.admin-content > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Ensure common page containers stay within bounds */
+
+.admin-content section,
+.admin-content .container,
+.admin-content .page-container,
+.admin-content .admin-page {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Allow wide tables to scroll inside the content area */
+
+.admin-content table {
+  max-width: 100%;
+}
+
+/* ==========================================
+   MOBILE OVERLAY
+========================================== */
 
 .admin-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,.45);
+  background: rgba(0, 0, 0, 0.45);
   z-index: 998;
 }
 
-/* Tablet */
+/* ==========================================
+   TABLET
+========================================== */
 
 @media (max-width: 992px) {
-
   .admin-main {
+    width: 100%;
+    max-width: 100%;
     margin-left: 0;
   }
 
+  .admin-content {
+    padding: 20px;
+  }
 }
 
-/* Mobile */
+/* ==========================================
+   MOBILE
+========================================== */
 
-@media (max-width:768px){
-
-  .admin-content{
-    padding:20px 15px;
+@media (max-width: 768px) {
+  .admin-content {
+    padding: 16px 12px;
   }
+}
 
+/* ==========================================
+   SMALL MOBILE
+========================================== */
+
+@media (max-width: 480px) {
+  .admin-content {
+    padding: 12px 10px;
+  }
 }

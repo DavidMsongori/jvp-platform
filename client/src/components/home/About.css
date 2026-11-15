@@ -1,475 +1,281 @@
+
 /* =====================================================
-   JVP HOME ABOUT
+   JVP ABOUT SECTION
+   Compact | Centered | Pastel Grey-Yellow
 ===================================================== */
 
 .home-about {
+  position: relative;
   width: 100%;
-  padding: 58px 20px 62px;
-  background: #f7f9f8;
+  padding: 38px 24px 42px;
+  background: #f3f1e5;
+  color: #183b2b;
+  overflow: hidden;
   box-sizing: border-box;
 }
 
+/* MAIN CONTAINER */
+
 .home-about__container {
   width: 100%;
-  max-width: 1180px;
+  max-width: 1120px;
   margin: 0 auto;
-
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  align-items: center;
-  gap: 65px;
 }
 
-/* =====================================================
-   IMAGE COLLAGE
-===================================================== */
-
-.home-about__visual {
-  position: relative;
-  width: 100%;
-  min-height: 425px;
-}
-
-.home-about__image {
-  position: absolute;
-  overflow: hidden;
-
-  border-radius: 12px;
-  background: #dfe7e3;
-
-  box-shadow: 0 10px 28px rgba(25, 48, 38, 0.07);
-}
-
-.home-about__image img {
-  display: block;
-
-  width: 100%;
-  height: 100%;
-
-  object-fit: cover;
-}
-
-/* Main image */
-
-.home-about__image--main {
-  top: 28px;
-  left: 0;
-
-  width: 63%;
-  height: 325px;
-}
-
-/* Top-right image */
-
-.home-about__image--top {
-  top: 0;
-  right: 0;
-
-  width: 31%;
-  height: 170px;
-}
-
-/* Bottom-right image */
-
-.home-about__image--bottom {
-  right: 0;
-  bottom: 0;
-
-  width: 42%;
-  height: 205px;
-}
-
-/* Small overlapping image */
-
-.home-about__image--small {
-  right: 29%;
-  bottom: 22px;
-
-  width: 28%;
-  height: 125px;
-
-  border: 5px solid #f7f9f8;
-}
-
-/* =====================================================
-   COUNTIES BADGE
-===================================================== */
-
-.home-about__badge {
-  position: absolute;
-
-  left: 43%;
-  top: 295px;
-  z-index: 3;
-
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  padding: 9px 13px;
-
-  border-radius: 9px;
-
-  background: #16825d;
-  color: #ffffff;
-
-  box-shadow: 0 8px 20px rgba(22, 130, 93, 0.2);
-}
-
-.home-about__badge strong {
-  font-size: 22px;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-
-.home-about__badge span {
-  font-size: 7px;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-/* =====================================================
-   CONTENT
-===================================================== */
+/* SECTION INTRODUCTION */
 
 .home-about__content {
-  max-width: 590px;
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .home-about__eyebrow {
-  display: inline-flex;
-  align-items: center;
-
-  margin-bottom: 8px;
-
-  color: #16825d;
-
-  font-size: 9px;
+  display: block;
+  margin: 0 0 9px;
+  color: #16834a;
+  font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: 0.13em;
-}
-
-.home-about__eyebrow::before {
-  content: "";
-
-  width: 20px;
-  height: 2px;
-
-  margin-right: 7px;
-
-  border-radius: 2px;
-  background: #16825d;
+  letter-spacing: 2px;
+  text-align: center;
 }
 
 .home-about__content h2 {
-  margin: 0;
-
-  color: #17211d;
-
-  font-size: clamp(28px, 3.2vw, 39px);
-  line-height: 1.08;
-  letter-spacing: -0.045em;
+  max-width: 800px;
+  margin: 0 auto 10px;
+  color: #173c2b;
+  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+  line-height: 1.14;
+  letter-spacing: -1.2px;
+  font-weight: 800;
+  text-align: center;
 }
 
 .home-about__content h2 span {
-  color: #16825d;
+  color: #16834a;
 }
-
-/* =====================================================
-   TEXT
-===================================================== */
 
 .home-about__lead {
-  margin: 14px 0 0;
-
-  color: #435049;
-
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.65;
+  max-width: 720px;
+  margin: 0 auto;
+  color: #526256;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  font-weight: 500;
+  text-align: center;
 }
 
-.home-about__description {
-  margin: 8px 0 0;
-
-  color: #7b8781;
-
-  font-size: 10px;
-  line-height: 1.65;
-}
-
-/* =====================================================
-   FOCUS AREAS
-===================================================== */
+/* FOCUS AREAS */
 
 .home-about__focus {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-
-  gap: 10px 18px;
-
-  margin-top: 19px;
-  padding-top: 16px;
-
-  border-top: 1px solid #dfe7e3;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  width: 100%;
+  margin: 25px auto 22px;
 }
+
+/* No cards or background panels */
 
 .home-about__focus-item {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-
-  min-width: 0;
-}
-
-.home-about__focus-icon {
-  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-
-  width: 29px;
-  height: 29px;
-
-  flex-shrink: 0;
-
-  border-radius: 7px;
-
-  background: #e8f4ee;
-  color: #16825d;
+  min-width: 0;
+  text-align: center;
 }
+
+/* Smaller images */
+
+.home-about__focus-image {
+  width: 100%;
+  height: 135px;
+  margin-bottom: 11px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e2e2d7;
+}
+
+.home-about__focus-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.home-about__focus-item:hover .home-about__focus-image img {
+  transform: scale(1.04);
+}
+
+/* Focus area title */
 
 .home-about__focus-item h3 {
-  margin: 1px 0 0;
-
-  color: #26322d;
-
-  font-size: 10px;
+  margin: 0 0 5px;
+  color: #183b2b;
+  font-size: 0.9rem;
+  line-height: 1.3;
   font-weight: 800;
 }
 
+/* Focus area description */
+
 .home-about__focus-item p {
-  margin: 2px 0 0;
-
-  color: #89938e;
-
-  font-size: 8px;
-  line-height: 1.4;
+  max-width: 220px;
+  margin: 0;
+  color: #727b72;
+  font-size: 0.76rem;
+  line-height: 1.5;
 }
 
-/* =====================================================
-   BUTTON
-===================================================== */
+/* DISCOVER JVP BUTTON */
+
+.home-about__action {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
 
 .home-about__button {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-
-  margin-top: 20px;
-  padding: 10px 14px;
-
+  justify-content: center;
+  gap: 9px;
+  min-height: 39px;
+  padding: 0 20px;
+  border: 1px solid #16834a;
   border-radius: 6px;
-
-  background: #17211d;
+  background: #16834a;
   color: #ffffff;
-
-  font-size: 9px;
+  font-size: 0.8rem;
   font-weight: 800;
-
   text-decoration: none;
-
   transition:
-    background 0.2s ease,
-    transform 0.2s ease;
+    background 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .home-about__button:hover {
-  background: #16825d;
-  transform: translateY(-1px);
+  background: #11683a;
+  border-color: #11683a;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(22, 131, 74, 0.16);
 }
 
-/* =====================================================
-   TABLET
-===================================================== */
-
-@media (max-width: 1000px) {
-  .home-about {
-    padding: 50px 18px 54px;
-  }
-
-  .home-about__container {
-    gap: 45px;
-  }
-
-  .home-about__visual {
-    min-height: 375px;
-  }
-
-  .home-about__image--main {
-    height: 290px;
-  }
-
-  .home-about__image--top {
-    height: 150px;
-  }
-
-  .home-about__image--bottom {
-    height: 180px;
-  }
-
-  .home-about__image--small {
-    height: 110px;
-  }
-
-  .home-about__badge {
-    top: 265px;
-  }
+.home-about__button svg {
+  transition: transform 0.25s ease;
 }
 
-/* =====================================================
-   MOBILE
-===================================================== */
-
-@media (max-width: 760px) {
-  .home-about {
-    padding: 45px 14px 50px;
-  }
-
-  .home-about__container {
-    grid-template-columns: 1fr;
-    gap: 35px;
-  }
-
-  .home-about__visual {
-    min-height: 350px;
-    max-width: 600px;
-    margin: 0 auto;
-  }
-
-  .home-about__image--main {
-    top: 20px;
-    width: 64%;
-    height: 265px;
-  }
-
-  .home-about__image--top {
-    width: 31%;
-    height: 135px;
-  }
-
-  .home-about__image--bottom {
-    height: 165px;
-  }
-
-  .home-about__image--small {
-    height: 100px;
-    bottom: 18px;
-  }
-
-  .home-about__badge {
-    top: 235px;
-    left: 42%;
-
-    padding: 8px 11px;
-  }
-
-  .home-about__badge strong {
-    font-size: 19px;
-  }
-
-  .home-about__content h2 {
-    font-size: 28px;
-  }
-
-  .home-about__lead {
-    font-size: 11px;
-  }
-
-  .home-about__description {
-    font-size: 10px;
-  }
+.home-about__button:hover svg {
+  transform: translateX(3px);
 }
 
-/* =====================================================
-   SMALL MOBILE
-===================================================== */
+/* TABLET */
 
-@media (max-width: 480px) {
+@media (max-width: 850px) {
   .home-about {
-    padding: 40px 12px 44px;
-  }
-
-  .home-about__container {
-    gap: 30px;
-  }
-
-  .home-about__visual {
-    min-height: 295px;
-  }
-
-  .home-about__image {
-    border-radius: 9px;
-  }
-
-  .home-about__image--main {
-    top: 17px;
-    height: 225px;
-  }
-
-  .home-about__image--top {
-    height: 110px;
-  }
-
-  .home-about__image--bottom {
-    height: 135px;
-  }
-
-  .home-about__image--small {
-    height: 80px;
-    border-width: 4px;
-  }
-
-  .home-about__badge {
-    top: 195px;
-    left: 40%;
-
-    padding: 7px 9px;
-  }
-
-  .home-about__badge strong {
-    font-size: 17px;
-  }
-
-  .home-about__badge span {
-    font-size: 6px;
-  }
-
-  .home-about__content h2 {
-    font-size: 25px;
+    padding: 35px 20px 38px;
   }
 
   .home-about__focus {
-    gap: 12px 9px;
-    margin-top: 17px;
-    padding-top: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 23px 18px;
+    margin-top: 22px;
+    margin-bottom: 20px;
   }
 
-  .home-about__focus-icon {
-    width: 27px;
-    height: 27px;
+  .home-about__focus-image {
+    height: 145px;
+  }
+
+  .home-about__content h2 {
+    font-size: clamp(1.8rem, 4.5vw, 2.3rem);
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 580px) {
+  .home-about {
+    padding: 32px 16px 35px;
+  }
+
+  .home-about__eyebrow {
+    margin-bottom: 8px;
+    font-size: 0.65rem;
+  }
+
+  .home-about__content h2 {
+    margin-bottom: 9px;
+    font-size: clamp(1.65rem, 7vw, 2rem);
+    letter-spacing: -0.8px;
+  }
+
+  .home-about__lead {
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
+  .home-about__focus {
+    gap: 20px 12px;
+    margin: 20px auto 19px;
+  }
+
+  .home-about__focus-image {
+    height: 112px;
+    margin-bottom: 9px;
+    border-radius: 7px;
   }
 
   .home-about__focus-item h3 {
-    font-size: 9px;
+    font-size: 0.8rem;
   }
 
   .home-about__focus-item p {
-    font-size: 7px;
+    font-size: 0.7rem;
+    line-height: 1.45;
   }
 
   .home-about__button {
-    margin-top: 18px;
+    min-height: 38px;
+    padding: 0 17px;
+    font-size: 0.76rem;
+  }
+}
+
+/* SMALL PHONES */
+
+@media (max-width: 380px) {
+  .home-about {
+    padding: 28px 13px 32px;
+  }
+
+  .home-about__focus {
+    gap: 18px 10px;
+  }
+
+  .home-about__focus-image {
+    height: 100px;
+  }
+
+  .home-about__focus-item h3 {
+    font-size: 0.76rem;
+  }
+
+  .home-about__focus-item p {
+    font-size: 0.66rem;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .home-about__focus-image img,
+  .home-about__button,
+  .home-about__button svg {
+    transition: none;
   }
 }

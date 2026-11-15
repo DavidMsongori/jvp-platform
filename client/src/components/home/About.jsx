@@ -1,11 +1,6 @@
+
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Leaf,
-  Users,
-  Lightbulb,
-  Waves,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import "./About.css";
 
@@ -16,78 +11,37 @@ import about4 from "../../assets/about/about4.jpg";
 
 const focusAreas = [
   {
-    icon: Users,
+    image: about1,
     title: "Youth Leadership",
     description: "Building confident and responsible young leaders.",
+    alt: "Young people participating in leadership activities",
   },
   {
-    icon: Leaf,
+    image: about2,
     title: "Climate Action",
     description: "Supporting youth-led environmental action.",
+    alt: "Young people taking part in environmental activities",
   },
   {
-    icon: Lightbulb,
+    image: about3,
     title: "Innovation",
     description: "Creating pathways for ideas and enterprise.",
+    alt: "Young people collaborating and sharing ideas",
   },
   {
-    icon: Waves,
+    image: about4,
     title: "Blue Economy",
     description: "Unlocking opportunities along our coast.",
+    alt: "Coastal youth participating in community activities",
   },
 ];
 
 function About() {
   return (
     <section className="home-about" id="about">
-
       <div className="home-about__container">
 
-        {/* =========================
-            IMAGE COLLAGE
-        ========================= */}
-
-        <div className="home-about__visual">
-
-          <div className="home-about__image home-about__image--main">
-            <img
-              src={about1}
-              alt="Young people participating in a JVP activity"
-            />
-          </div>
-
-          <div className="home-about__image home-about__image--top">
-            <img
-              src={about2}
-              alt="JVP youth engagement activity"
-            />
-          </div>
-
-          <div className="home-about__image home-about__image--bottom">
-            <img
-              src={about3}
-              alt="Young people working together"
-            />
-          </div>
-
-          <div className="home-about__image home-about__image--small">
-            <img
-              src={about4}
-              alt="Coastal youth community activity"
-            />
-          </div>
-
-          <div className="home-about__badge">
-            <strong>6</strong>
-            <span>Coast<br />Counties</span>
-          </div>
-
-        </div>
-
-        {/* =========================
-            CONTENT
-        ========================= */}
-
+        {/* SECTION INTRODUCTION */}
         <div className="home-about__content">
 
           <span className="home-about__eyebrow">
@@ -100,57 +54,39 @@ function About() {
           </h2>
 
           <p className="home-about__lead">
-            Jumuiya ya Vijana wa Pwani (JVP) is a regional
-            youth movement bringing together young people
-            across Mombasa, Kilifi, Kwale, Lamu, Tana River
-            and Taita Taveta.
+            Jumuiya ya Vijana wa Pwani (JVP) is a regional youth
+            movement bringing together young people across
+            Mombasa, Kilifi, Kwale, Lamu, Tana River and Taita Taveta.
           </p>
 
-          <p className="home-about__description">
-            We create spaces for young people to lead,
-            connect, innovate and contribute to the
-            development of their communities. Through
-            advocacy, leadership, entrepreneurship,
-            environmental action and opportunity creation,
-            JVP works to turn youth potential into
-            meaningful impact.
-          </p>
+        </div>
 
-          {/* =========================
-              FOCUS AREAS
-          ========================= */}
+        {/* OUR FOCUS AREAS */}
+        <div className="home-about__focus">
 
-          <div className="home-about__focus">
+          {focusAreas.map((item) => (
+            <div
+              className="home-about__focus-item"
+              key={item.title}
+            >
+              <div className="home-about__focus-image">
+                <img
+                  src={item.image}
+                  alt={item.alt}
+                  loading="lazy"
+                />
+              </div>
 
-            {focusAreas.map((item) => {
-              const Icon = item.icon;
+              <h3>{item.title}</h3>
 
-              return (
-                <div
-                  className="home-about__focus-item"
-                  key={item.title}
-                >
-                  <div className="home-about__focus-icon">
-                    <Icon size={16} />
-                  </div>
+              <p>{item.description}</p>
+            </div>
+          ))}
 
-                  <div>
-                    <h3>{item.title}</h3>
+        </div>
 
-                    <p>
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-
-          </div>
-
-          {/* =========================
-              ACTION
-          ========================= */}
-
+        {/* DISCOVER JVP */}
+        <div className="home-about__action">
           <Link
             to="/about"
             className="home-about__button"
@@ -158,11 +94,9 @@ function About() {
             Discover JVP
             <ArrowRight size={16} />
           </Link>
-
         </div>
 
       </div>
-
     </section>
   );
 }

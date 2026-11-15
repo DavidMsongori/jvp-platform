@@ -53,18 +53,7 @@ function JoinMovement() {
         </div>
 
       </div>
-
-      <div className="join-movement__footer">
-        <span>
-          Jumuiya ya Vijana wa Pwani
-        </span>
-
-        <span className="join-movement__dot" />
-
-        <span>
-          Mombasa · Kilifi · Kwale · Lamu · Tana River · Taita Taveta
-        </span>
-      </div>
+      
     </section>
   );
 }
