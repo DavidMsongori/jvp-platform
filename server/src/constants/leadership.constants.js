@@ -101,8 +101,10 @@ export const REPORT_VISIBILITY_VALUES = Object.values(
 ========================================================== */
 
 export const LEADERSHIP_OFFICES = {
-  /* Patronage */
-  PATRON: "patron",
+  /* Patronage and Mentorship */
+PATRON: "patron",
+MATRON: "matron",
+MENTOR: "mentor",
 
   /* Regional Cabinet */
   PRESIDENT: "president",
@@ -497,19 +499,49 @@ export const OFFICE_CONFIGURATION = {
   -------------------------------------------------------- */
 
   [LEADERSHIP_OFFICES.PATRON]: {
-    title: "Patron",
-    level: null,
-    category: LEADERSHIP_CATEGORIES.PATRONAGE,
-    department: null,
-    scope: null,
-    reportVisibility: REPORT_VISIBILITY.REGIONAL,
-    appointmentType: APPOINTMENT_TYPES.APPOINTED,
-    requiresMember: false,
-    requiresCounty: false,
-    requiresConstituency: false,
-    requiresWard: false,
-    allowMultiple: false,
-  },
+  title: "Patron",
+  level: null,
+  category: LEADERSHIP_CATEGORIES.PATRONAGE,
+  department: null,
+  scope: null,
+  reportVisibility: REPORT_VISIBILITY.REGIONAL,
+  appointmentType: APPOINTMENT_TYPES.APPOINTED,
+  requiresMember: false,
+  requiresCounty: false,
+  requiresConstituency: false,
+  requiresWard: false,
+  allowMultiple: false,
+},
+
+[LEADERSHIP_OFFICES.MATRON]: {
+  title: "Matron",
+  level: null,
+  category: LEADERSHIP_CATEGORIES.PATRONAGE,
+  department: null,
+  scope: null,
+  reportVisibility: REPORT_VISIBILITY.REGIONAL,
+  appointmentType: APPOINTMENT_TYPES.APPOINTED,
+  requiresMember: false,
+  requiresCounty: false,
+  requiresConstituency: false,
+  requiresWard: false,
+  allowMultiple: false,
+},
+
+[LEADERSHIP_OFFICES.MENTOR]: {
+  title: "Mentor",
+  level: null,
+  category: LEADERSHIP_CATEGORIES.PATRONAGE,
+  department: null,
+  scope: null,
+  reportVisibility: REPORT_VISIBILITY.REGIONAL,
+  appointmentType: APPOINTMENT_TYPES.APPOINTED,
+  requiresMember: false,
+  requiresCounty: false,
+  requiresConstituency: false,
+  requiresWard: false,
+  allowMultiple: true,
+},
 
   /* --------------------------------------------------------
      REGIONAL CABINET

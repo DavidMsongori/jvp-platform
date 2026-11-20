@@ -19,6 +19,9 @@ import {
   getCountyCabinet,
   getCountyYouthAssembly,
   getPatron,
+  getMatron,
+  getMentors,
+  getPatronage,
   getLeadershipHierarchy,
   getVacantPositions,
   getLeadersByScope,
@@ -83,6 +86,15 @@ router.get(
 
 // Patron.
 router.get("/patron", getPatron);
+
+// Matron.
+router.get("/matron", getMatron);
+
+// Mentors.
+router.get("/mentors", getMentors);
+
+// Complete Patronage directory (Patron, Matron and Mentors).
+router.get("/patronage", getPatronage);
 
 // Complete leadership hierarchy.
 router.get("/hierarchy", getLeadershipHierarchy);

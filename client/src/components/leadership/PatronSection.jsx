@@ -1,8 +1,12 @@
 
 import {
   Award,
+  ArrowRight,
   Building2,
+  Crown,
 } from "lucide-react";
+
+import { Link } from "react-router-dom";
 
 import "./PatronSection.css";
 
@@ -42,34 +46,35 @@ function getPhotoUrl(value) {
   return "";
 }
 
-function getPhoto(leader, profile, patron) {
+function getPhoto(leader) {
+  const profile = leader?.profile || {};
+  const patronageProfile = leader?.patron || {};
+
   const candidates = [
-    // Patron details stored directly on the leader record.
-    patron?.photo,
-    patron?.profilePhoto,
-    patron?.profilePhotoUrl,
-    patron?.profileImage,
-    patron?.image,
-    patron?.avatar,
+    patronageProfile.photo,
+    patronageProfile.profilePhoto,
+    patronageProfile.profilePhotoUrl,
+    patronageProfile.profileImage,
+    patronageProfile.image,
+    patronageProfile.avatar,
 
-    // Patron details nested inside profile.
-    profile?.patron?.photo,
-    profile?.patron?.profilePhoto,
-    profile?.patron?.image,
-    profile?.patron?.avatar,
+    profile.patron?.photo,
+    profile.patron?.profilePhoto,
+    profile.patron?.image,
+    profile.patron?.avatar,
 
-    // General profile image fields.
-    profile?.profilePhoto,
-    profile?.profilePhotoUrl,
-    profile?.profileImage,
-    profile?.profileImageUrl,
-    profile?.photo,
-    profile?.photoUrl,
-    profile?.image,
-    profile?.imageUrl,
-    profile?.avatar,
+    profile.profilePicture,
+    profile.profilePhoto,
+    profile.profilePhotoUrl,
+    profile.profileImage,
+    profile.profileImageUrl,
+    profile.photo,
+    profile.photoUrl,
+    profile.image,
+    profile.imageUrl,
+    profile.avatar,
 
-    // Root-level image fields.
+    leader?.profilePicture,
     leader?.profilePhoto,
     leader?.profilePhotoUrl,
     leader?.profileImage,
@@ -102,47 +107,108 @@ function handleImageError(event) {
 }
 
 /* ==========================================================
-   PATRON SECTION
+   PROFILE CARD
 ========================================================== */
 
-export default function PatronSection({ leader }) {
+function PatronageCard({
+  leader,
+  office,
+  icon: Icon,
+  fallbackBio,
+}) {
   if (!leader) return null;
 
   const profile = leader.profile || {};
-  const patron = leader.patron || {};
+  const patronageProfile = leader.patron || {};
 
   const fullName =
     firstText(
-      patron.fullName,
+      patronageProfile.fullName,
       profile.fullName,
       leader.name,
-      leader.fullName
-    ) || "Patron";
+      leader.fullName,
+      leader.displayName
+    ) || office;
 
   const title =
     firstText(
-      patron.title,
+      patronageProfile.title,
       profile.title,
+      leader.title,
       leader.position,
       leader.office
-    ) || "Patron";
+    ) || office;
 
   const organization =
     firstText(
-      patron.organization,
+      patronageProfile.organization,
       profile.organization,
       leader.organization
     );
 
   const bio =
     firstText(
-      patron.bio,
+      patronageProfile.bio,
       profile.bio,
       leader.bio
-    ) ||
-    "The Patron provides strategic leadership, mentorship and guidance to the organization while championing youth development, partnerships and regional transformation.";
+    ) || fallbackBio;
 
-  const photo = getPhoto(leader, profile, patron);
+  const photo = getPhoto(leader);
+
+  return (
+    <article className="patron-card">
+      <div className="patron-card__media">
+        <img
+          src={photo}
+          alt={fullName}
+          className="patron-card__image"
+          loading="lazy"
+          onError={handleImageError}
+        />
+
+        <span className="patron-card__badge">
+          <Icon size={11} />
+          {office}
+        </span>
+      </div>
+
+      <div className="patron-card__content">
+        <span className="patron-card__role">
+          {title}
+        </span>
+
+        <h3 className="patron-card__name">
+          {fullName}
+        </h3>
+
+        {organization && (
+          <div className="patron-card__organization">
+            <Building2
+              size={13}
+              strokeWidth={1.8}
+            />
+
+            <span>{organization}</span>
+          </div>
+        )}
+
+        <p className="patron-card__bio">
+          {bio}
+        </p>
+      </div>
+    </article>
+  );
+}
+
+/* ==========================================================
+   PATRONAGE SECTION
+========================================================== */
+
+export default function PatronSection({
+  patron,
+  matron,
+}) {
+  if (!patron && !matron) return null;
 
   return (
     <section
@@ -161,52 +227,46 @@ export default function PatronSection({ leader }) {
               id="patron-section-title"
               className="patron-section__title"
             >
-              Our Patron
+              Our Patronage
             </h2>
+
+            <div className="patron-section__accent" />
+
+            <p className="patron-section__description">
+              Guided by distinguished leadership,
+              mentorship and commitment to the
+              development and empowerment of young
+              people across the Coast Region.
+            </p>
           </div>
         </header>
 
-        <article className="patron-card">
-          <div className="patron-card__media">
-            <img
-              src={photo}
-              alt={fullName}
-              className="patron-card__image"
-              loading="lazy"
-              onError={handleImageError}
-            />
+        <div className="patron-section__grid">
+          <PatronageCard
+            leader={patron}
+            office="Patron"
+            icon={Award}
+            fallbackBio="The Patron provides strategic leadership, mentorship and guidance to the organization while championing youth development, partnerships and regional transformation."
+          />
 
-            <span className="patron-card__badge">
-              <Award size={11} />
-              Patron
-            </span>
-          </div>
+          <PatronageCard
+            leader={matron}
+            office="Matron"
+            icon={Crown}
+            fallbackBio="The Matron provides guidance, mentorship and support while championing the inclusion, empowerment and development of young people."
+          />
+        </div>
 
-          <div className="patron-card__content">
-            <span className="patron-card__role">
-              {title}
-            </span>
+        <div className="patron-section__action">
+          <Link
+            to="/leadership/advisors"
+            className="patron-section__advisors-button"
+          >
+            View Board of Advisors
 
-            <h3 className="patron-card__name">
-              {fullName}
-            </h3>
-
-            {organization && (
-              <div className="patron-card__organization">
-                <Building2
-                  size={13}
-                  strokeWidth={1.8}
-                />
-
-                <span>{organization}</span>
-              </div>
-            )}
-
-            <p className="patron-card__bio">
-              {bio}
-            </p>
-          </div>
-        </article>
+            <ArrowRight size={16} />
+          </Link>
+        </div>
       </div>
     </section>
   );

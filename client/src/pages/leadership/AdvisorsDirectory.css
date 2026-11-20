@@ -1,0 +1,540 @@
+
+/* ==========================================================
+   BOARD OF ADVISORS DIRECTORY
+========================================================== */
+
+.advisors-directory {
+  width: 100%;
+  min-height: 65vh;
+  padding: 55px 20px 70px;
+
+  background: #f3f1e5;
+  color: #17251e;
+
+  box-sizing: border-box;
+}
+
+.advisors-directory__container {
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+}
+
+/* ==========================================================
+   HEADER
+========================================================== */
+
+.advisors-directory__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+}
+
+.advisors-directory__heading {
+  max-width: 760px;
+}
+
+.advisors-directory__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  margin-bottom: 10px;
+
+  color: #16834a;
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.advisors-directory__title {
+  margin: 0;
+
+  color: #173c2b;
+
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 850;
+  letter-spacing: -1.3px;
+  line-height: 1.1;
+}
+
+.advisors-directory__accent {
+  width: 48px;
+  height: 4px;
+
+  margin: 15px 0;
+
+  background: #16834a;
+  border-radius: 3px;
+}
+
+.advisors-directory__description {
+  max-width: 730px;
+  margin: 0;
+
+  color: #536057;
+
+  font-size: 0.94rem;
+  line-height: 1.8;
+}
+
+.advisors-directory__count {
+  min-width: 110px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  padding: 18px;
+
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(22, 131, 74, 0.15);
+  border-radius: 8px;
+
+  color: #16834a;
+}
+
+.advisors-directory__count strong {
+  color: #173c2b;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.advisors-directory__count span {
+  color: #647168;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ==========================================================
+   DIRECTORY SECTIONS
+========================================================== */
+
+.advisors-directory__section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.advisors-directory__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding-bottom: 12px;
+
+  border-bottom: 1px solid rgba(23, 60, 43, 0.15);
+}
+
+.advisors-directory__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  color: #173c2b;
+
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.advisors-directory__label svg {
+  color: #16834a;
+}
+
+.advisors-directory__note {
+  color: #68756c;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ==========================================================
+   ADVISOR GRIDS
+========================================================== */
+
+.advisors-directory__patronage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.advisors-directory__mentors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* ==========================================================
+   ADVISOR CARD
+========================================================== */
+
+.advisor-card {
+  min-width: 0;
+  width: 100%;
+
+  display: grid;
+  grid-template-columns: minmax(125px, 36%) minmax(0, 1fr);
+
+  overflow: hidden;
+
+  background: rgba(255, 255, 255, 0.65);
+
+  border: 1px solid rgba(22, 131, 74, 0.13);
+  border-radius: 8px;
+
+  box-shadow: 0 5px 18px rgba(23, 60, 43, 0.055);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.advisor-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(23, 60, 43, 0.1);
+}
+
+/* ==========================================================
+   IMAGE
+========================================================== */
+
+.advisor-card__media {
+  position: relative;
+  min-width: 0;
+  min-height: 240px;
+
+  overflow: hidden;
+  background: #d1d9d3;
+}
+
+.advisor-card__image {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+
+  object-fit: cover;
+  object-position: center top;
+}
+
+.advisor-card__badge {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 6px 9px;
+
+  background: #16834a;
+  color: #fff;
+
+  border-radius: 4px;
+
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+/* ==========================================================
+   CARD CONTENT
+========================================================== */
+
+.advisor-card__content {
+  min-width: 0;
+
+  padding: 20px 17px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.advisor-card__role {
+  margin-bottom: 7px;
+
+  color: #16834a;
+
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+
+.advisor-card__name {
+  margin: 0 0 10px;
+
+  color: #173c2b;
+
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  font-weight: 850;
+  line-height: 1.25;
+
+  overflow-wrap: anywhere;
+}
+
+.advisor-card__organization {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-bottom: 12px;
+
+  color: #16834a;
+
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.advisor-card__organization svg {
+  flex-shrink: 0;
+}
+
+.advisor-card__bio {
+  margin: 0;
+
+  color: #59645d;
+
+  font-size: 0.79rem;
+  line-height: 1.65;
+}
+
+/* ==========================================================
+   EMPTY STATE
+========================================================== */
+
+.advisors-directory__empty {
+  min-height: 150px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 25px;
+
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px dashed rgba(22, 131, 74, 0.3);
+  border-radius: 8px;
+
+  text-align: center;
+}
+
+.advisors-directory__empty svg {
+  margin-bottom: 10px;
+  color: #16834a;
+}
+
+.advisors-directory__empty h3 {
+  margin: 0 0 7px;
+
+  color: #173c2b;
+  font-size: 1rem;
+}
+
+.advisors-directory__empty p {
+  max-width: 450px;
+  margin: 0;
+
+  color: #68756c;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+/* ==========================================================
+   MESSAGES
+========================================================== */
+
+.advisors-directory__message {
+  padding: 25px;
+
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 7px;
+
+  color: #173c2b;
+  text-align: center;
+}
+
+.advisors-directory__message--error {
+  color: #a52a2a;
+}
+
+/* ==========================================================
+   FOOTER NOTE
+========================================================== */
+
+.advisors-directory__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  padding: 22px;
+
+  background: rgba(22, 131, 74, 0.07);
+  border: 1px solid rgba(22, 131, 74, 0.12);
+  border-radius: 7px;
+
+  color: #16834a;
+}
+
+.advisors-directory__footer svg {
+  flex-shrink: 0;
+}
+
+.advisors-directory__footer p {
+  margin: 0;
+
+  color: #435449;
+
+  font-size: 0.84rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ==========================================================
+   TABLET
+========================================================== */
+
+@media (max-width: 1000px) {
+  .advisors-directory__mentors-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .advisor-card {
+    grid-template-columns: minmax(110px, 35%) minmax(0, 1fr);
+  }
+
+  .advisor-card__content {
+    padding: 17px 14px;
+  }
+}
+
+/* ==========================================================
+   SMALL TABLETS
+========================================================== */
+
+@media (max-width: 760px) {
+  .advisors-directory {
+    padding: 40px 18px 55px;
+  }
+
+  .advisors-directory__header {
+    align-items: flex-start;
+  }
+
+  .advisors-directory__patronage-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .advisors-directory__patronage-grid .advisor-card {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .advisors-directory__patronage-grid .advisor-card__media,
+  .advisors-directory__patronage-grid .advisor-card__image {
+    min-height: 220px;
+  }
+}
+
+/* ==========================================================
+   MOBILE
+========================================================== */
+
+@media (max-width: 560px) {
+  .advisors-directory {
+    padding: 30px 15px 45px;
+  }
+
+  .advisors-directory__container {
+    gap: 30px;
+  }
+
+  .advisors-directory__header {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .advisors-directory__title {
+    font-size: 2rem;
+  }
+
+  .advisors-directory__description {
+    font-size: 0.85rem;
+  }
+
+  .advisors-directory__count {
+    flex-direction: row;
+    min-width: 0;
+    padding: 12px 17px;
+  }
+
+  .advisors-directory__count strong {
+    font-size: 1.3rem;
+  }
+
+  .advisors-directory__mentors-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .advisors-directory__patronage-grid .advisor-card,
+  .advisors-directory__mentors-grid .advisor-card {
+    grid-template-columns: 1fr;
+  }
+
+  .advisor-card__media,
+  .advisor-card__image {
+    height: 240px;
+    min-height: 240px;
+  }
+
+  .advisor-card__content {
+    padding: 19px 18px 21px;
+  }
+
+  .advisor-card__name {
+    font-size: 1.3rem;
+  }
+
+  .advisors-directory__bar {
+    align-items: flex-start;
+  }
+
+  .advisors-directory__note {
+    text-align: right;
+  }
+
+  .advisors-directory__footer {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .advisor-card {
+    transition: none;
+  }
+
+  .advisor-card:hover {
+    transform: none;
+  }
+}

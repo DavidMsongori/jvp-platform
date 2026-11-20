@@ -32,6 +32,7 @@ import SummitPosterForm from "../pages/summit-poster/SummitPosterForm";
 import SummitPosterStatus from "../pages/summit-poster/SummitPosterStatus";
 import Contact from "../pages/contact/Contact";
 import Leadership from "../pages/leadership/Leadership";
+import AdvisorsDirectory from "../pages/leadership/AdvisorsDirectory";
 import PresidentPage from "../pages/leadership/PresidentPage";
 import DeputyPresidentPage from "../pages/leadership/DeputyPresidentPage";
 import PrimeCabinetSecretaryPage from "../pages/leadership/PrimeCabinetSecretaryPage";
@@ -257,6 +258,7 @@ function AppRoutes() {
         />
 
         <Route path="/leadership" element={<Leadership />} />
+        <Route path="/leadership/advisors" element={<AdvisorsDirectory />} />
         <Route path="/leadership/president" element={<PresidentPage />}/>  
         <Route path="/leadership/deputy-president" element={<DeputyPresidentPage />}/>
         <Route path="/leadership/prime-cabinet-secretary" element={<PrimeCabinetSecretaryPage />}/>

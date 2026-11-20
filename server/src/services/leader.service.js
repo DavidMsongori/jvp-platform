@@ -203,16 +203,21 @@ const getLeaderName = (leader) => {
   return getMemberName(leader.member);
 };
 
-const isPatronPosition = (position) => {
-  const normalized = normalizePosition(position);
+const PATRONAGE_OFFICES = [
+  LEADERSHIP_OFFICES.PATRON,
+  LEADERSHIP_OFFICES.MATRON,
+  LEADERSHIP_OFFICES.MENTOR,
+];
 
-  return normalized === LEADERSHIP_OFFICES.PATRON ||
-    normalized === "patron";
-};
+const isPatronagePosition = (position) =>
+  PATRONAGE_OFFICES.includes(normalizePosition(position));
 
-const isPatronLeader = (leader) =>
-  leader?.category === LEADERSHIP_CATEGORIES.PATRONAGE ||
-  isPatronPosition(leader?.position);
+const isPatronPosition = (position) =>
+  normalizePosition(position) === LEADERSHIP_OFFICES.PATRON;
+
+const isPatronageLeader = (leader) =>
+  isPatronagePosition(leader?.position) ||
+  leader?.category === LEADERSHIP_CATEGORIES.PATRONAGE;
 
 const isActiveLeader = (leader) =>
   leader?.status === ACTIVE_STATUS && leader?.isActive !== false;
@@ -463,11 +468,13 @@ const validateOfficeAssignment = async (
   leaderData,
   ignoreLeaderId = null
 ) => {
-  if (isPatronLeader(leaderData)) return;
+  const isPatronage = isPatronageLeader(leaderData);
 
-  if (officeAllowsMultiple(leaderData.position)) {
-    // Multiple holders are permitted by the office configuration.
-    // Cabinet Secretary uniqueness is checked per portfolio below.
+  if (
+    isPatronage &&
+    officeAllowsMultiple(leaderData.position)
+  ) {
+    return;
   }
 
   const query = buildOfficeJurisdictionQuery(leaderData);
@@ -505,15 +512,24 @@ const validateAppointment = async ({
 }) => {
   const normalizedPosition = normalizePosition(position);
 
-  if (isPatronPosition(normalizedPosition)) {
+  /* PATRONAGE: PATRON, MATRON AND MENTORS */
+
+  if (isPatronagePosition(normalizedPosition)) {
     if (!patron?.fullName?.trim()) {
+      const officeTitle =
+        normalizedPosition === LEADERSHIP_OFFICES.MATRON
+          ? "Matron"
+          : normalizedPosition === LEADERSHIP_OFFICES.MENTOR
+            ? "Mentor"
+            : "Patron";
+
       throw new AppError(
-        "The patron's full name is required.",
+        `The ${officeTitle.toLowerCase()}'s full name is required.`,
         400
       );
     }
 
-    return {
+    const appointment = {
       position: normalizedPosition,
       category: LEADERSHIP_CATEGORIES.PATRONAGE,
       level: null,
@@ -528,11 +544,28 @@ const validateAppointment = async ({
       portfolioKey: undefined,
       portfolioTitle: undefined,
       portfolioSlug: undefined,
+      status,
+      isActive,
     };
+
+    if (isActive && status === ACTIVE_STATUS) {
+      await validateOfficeAssignment(
+        appointment,
+        ignoreLeaderId
+      );
+    }
+
+    return appointment;
   }
 
+  /* STANDARD LEADERSHIP APPOINTMENTS */
+
   const { config } = getOfficeConfig(normalizedPosition);
-  const portfolio = validatePortfolio(normalizedPosition, portfolioKey);
+
+  const portfolio = validatePortfolio(
+    normalizedPosition,
+    portfolioKey
+  );
 
   const officeFields = buildOfficeFields(normalizedPosition, {
     county,
@@ -553,7 +586,9 @@ const validateAppointment = async ({
 
   if (config.requiresMember !== false) {
     const member = await validateMember(memberId);
+
     validateMemberEligibility(member);
+
     appointment.member = member._id;
   } else {
     appointment.member = null;
@@ -749,7 +784,7 @@ class LeaderService {
     }
 
     const position = normalizePosition(data.position);
-    const patron = isPatronPosition(position);
+    const patronage = isPatronagePosition(position);
 
     const appointment = await validateAppointment({
       ...data,
@@ -776,18 +811,19 @@ class LeaderService {
       updatedBy: userId,
     };
 
-    if (patron) {
-      payload.member = null;
-      payload.patron = {
-        fullName: data.patron?.fullName?.trim(),
-        title: cleanString(data.patron?.title),
-        organization: cleanString(data.patron?.organization),
-        photo: cleanString(data.patron?.photo),
-        bio: cleanString(data.patron?.bio),
-      };
-    } else {
-      delete payload.patron;
-    }
+    if (patronage) {
+  payload.member = null;
+
+  payload.patron = {
+    fullName: data.patron?.fullName?.trim(),
+    title: cleanString(data.patron?.title),
+    organization: cleanString(data.patron?.organization),
+    photo: cleanString(data.patron?.photo),
+    bio: cleanString(data.patron?.bio),
+  };
+} else {
+  delete payload.patron;
+}
 
     const leader = await Leader.create(payload);
 
@@ -1058,7 +1094,7 @@ async getPublicLeaders(filters = {}) {
       data.position || existing.position
     );
 
-    const patron = isPatronPosition(position);
+    const patronage = isPatronagePosition(position);
 
     const merged = {
       ...existing.toObject(),
@@ -1111,18 +1147,19 @@ async getPublicLeaders(filters = {}) {
       updatedBy: userId,
     });
 
-    if (patron) {
-      updates.member = null;
-      updates.patron = {
-        fullName: merged.patron?.fullName?.trim(),
-        title: cleanString(merged.patron?.title),
-        organization: cleanString(merged.patron?.organization),
-        photo: cleanString(merged.patron?.photo),
-        bio: cleanString(merged.patron?.bio),
-      };
-    } else {
-      updates.patron = undefined;
-    }
+    if (patronage) {
+  updates.member = null;
+
+  updates.patron = {
+    fullName: merged.patron?.fullName?.trim(),
+    title: cleanString(merged.patron?.title),
+    organization: cleanString(merged.patron?.organization),
+    photo: cleanString(merged.patron?.photo),
+    bio: cleanString(merged.patron?.bio),
+  };
+} else {
+  updates.patron = undefined;
+}
 
     Object.assign(existing, updates);
 
@@ -1154,7 +1191,7 @@ async getPublicLeaders(filters = {}) {
       );
     }
 
-    if (!isPatronLeader(leader)) {
+    if (!isPatronageLeader(leader)) {
       const appointment = await validateAppointment({
         position: leader.position,
         memberId: leader.member?._id || leader.member,
@@ -1535,15 +1572,50 @@ async getPublicLeaders(filters = {}) {
     });
   }
 
+    /*
+  |--------------------------------------------------------------------------
+  | PATRONAGE
+  |--------------------------------------------------------------------------
+  */
+
   async getPatron() {
     return Leader.findOne({
-      $or: [
-        { position: LEADERSHIP_OFFICES.PATRON || "patron" },
-        { category: LEADERSHIP_CATEGORIES.PATRONAGE || "patronage" },
-      ],
+      position: LEADERSHIP_OFFICES.PATRON,
       status: ACTIVE_STATUS,
       isActive: true,
     }).populate(MEMBER_POPULATE);
+  }
+
+  async getMatron() {
+    return Leader.findOne({
+      position: LEADERSHIP_OFFICES.MATRON,
+      status: ACTIVE_STATUS,
+      isActive: true,
+    }).populate(MEMBER_POPULATE);
+  }
+
+  async getMentors() {
+    const mentors = await Leader.find({
+      position: LEADERSHIP_OFFICES.MENTOR,
+      status: ACTIVE_STATUS,
+      isActive: true,
+    })
+      .sort({ displayOrder: 1, createdAt: 1 })
+      .populate(MEMBER_POPULATE);
+
+    return serializeLeaders(mentors);
+  }
+
+  async getPatronage() {
+    const leaders = await Leader.find({
+      category: LEADERSHIP_CATEGORIES.PATRONAGE,
+      status: ACTIVE_STATUS,
+      isActive: true,
+    })
+      .sort({ displayOrder: 1, createdAt: 1 })
+      .populate(MEMBER_POPULATE);
+
+    return serializeLeaders(leaders);
   }
 
   async getLeadersByScope(scope, filters = {}) {
@@ -1837,7 +1909,19 @@ async getPublicLeaders(filters = {}) {
       .populate(MEMBER_POPULATE)
       .sort({ displayOrder: 1, createdAt: 1 });
 
-    const patronage = leaders.filter(isPatronLeader);
+    const patronage = leaders.filter(isPatronageLeader);
+
+    const patron = patronage.filter(
+  (leader) => leader.position === LEADERSHIP_OFFICES.PATRON
+);
+
+const matron = patronage.filter(
+  (leader) => leader.position === LEADERSHIP_OFFICES.MATRON
+);
+
+const mentors = patronage.filter(
+  (leader) => leader.position === LEADERSHIP_OFFICES.MENTOR
+);
 
     const regionalCabinet = leaders.filter(
       (leader) =>
@@ -1897,6 +1981,9 @@ async getPublicLeaders(filters = {}) {
 
     return {
       patronage: serializeLeaders(patronage),
+patron: serializeLeaders(patron),
+matron: serializeLeaders(matron),
+mentors: serializeLeaders(mentors),
       regionalCabinet: serializeLeaders(regionalCabinet),
       regionalYouthAssembly: serializeLeaders(regionalYouthAssembly),
       councilOfGovernors: serializeLeaders(councilOfGovernors),
@@ -1905,7 +1992,9 @@ async getPublicLeaders(filters = {}) {
       counties: countyGroups,
       summary: {
         totalActiveLeaders: leaders.length,
-        patronage: patronage.length,
+        patronage: patronage.length, patron: patron.length,
+matron: matron.length,
+mentors: mentors.length,
         regionalCabinet: regionalCabinet.length,
         regionalYouthAssembly: regionalYouthAssembly.length,
         councilOfGovernors: councilOfGovernors.length,

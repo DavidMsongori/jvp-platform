@@ -440,6 +440,59 @@ export const getPatron = async (req, res, next) => {
 };
 
 /* ============================================================
+   MATR0N
+============================================================ */
+
+export const getMatron = async (req, res, next) => {
+  try {
+    const matron = await leaderService.getMatron();
+
+    return res.status(200).json({
+      success: true,
+      data: matron,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/* ============================================================
+   MENTORS
+============================================================ */
+
+export const getMentors = async (req, res, next) => {
+  try {
+    const mentors = await leaderService.getMentors();
+
+    return res.status(200).json({
+      success: true,
+      count: mentors.length,
+      data: mentors,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/* ============================================================
+   COMPLETE PATRONAGE
+============================================================ */
+
+export const getPatronage = async (req, res, next) => {
+  try {
+    const patronage = await leaderService.getPatronage();
+
+    return res.status(200).json({
+      success: true,
+      count: patronage.length,
+      data: patronage,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/* ============================================================
    COMPLETE LEADERSHIP HIERARCHY
 ============================================================ */
 

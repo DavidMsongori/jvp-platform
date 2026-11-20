@@ -382,6 +382,43 @@ const getPatron = async () => {
 };
 
 /**
+ * GET /leaders/matron
+ */
+const getMatron = async () => {
+  const response = await api.get("/leaders/matron");
+
+  return normalizeSingleResponse(
+    getResponseData(response)
+  );
+};
+
+/**
+ * GET /leaders/mentors
+ */
+const getMentors = async (params = {}) => {
+  const response = await api.get("/leaders/mentors", {
+    params,
+  });
+
+  return normalizeListResponse(
+    getResponseData(response)
+  );
+};
+
+/**
+ * GET /leaders/patronage
+ */
+const getPatronage = async (params = {}) => {
+  const response = await api.get("/leaders/patronage", {
+    params,
+  });
+
+  return normalizeListResponse(
+    getResponseData(response)
+  );
+};
+
+/**
  * GET /leaders/cabinet-secretaries/:portfolioKey
  */
 const getCabinetSecretaryByPortfolio = async (
@@ -736,7 +773,12 @@ const leaderService = {
   getRegionalCabinet,
   getRegionalYouthAssembly,
   getCouncilOfGovernors,
+   // Patronage
   getPatron,
+  getMatron,
+  getMentors,
+  getPatronage,
+
   getCabinetSecretaryByPortfolio,
 
   // County leadership

@@ -1,6 +1,6 @@
 
 /* =====================================================
-   JVP PATRON SECTION — COMPACT DESIGN
+   JVP PATRONAGE SECTION — PATRON & MATRON
 ===================================================== */
 
 /* =====================================================
@@ -25,7 +25,7 @@
 
 .patron-section__container {
   width: 100%;
-  max-width: 1050px;
+  max-width: 1100px;
 
   margin: 0 auto;
 
@@ -37,7 +37,7 @@
 }
 
 /* =====================================================
-   CENTRED SECTION HEADER
+   SECTION HEADER
 ===================================================== */
 
 .patron-section__header {
@@ -60,15 +60,12 @@
   text-align: center;
 }
 
-/* Eyebrow */
-
 .patron-section__eyebrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 
   gap: 7px;
-
   margin: 0 0 7px;
 
   color: #16834a;
@@ -83,8 +80,6 @@
   color: #16834a;
 }
 
-/* Main heading */
-
 .patron-section__title {
   margin: 0;
 
@@ -98,8 +93,6 @@
   text-align: center;
 }
 
-/* Green accent */
-
 .patron-section__accent {
   width: 38px;
   height: 3px;
@@ -109,8 +102,6 @@
   background: #16834a;
   border-radius: 2px;
 }
-
-/* Description */
 
 .patron-section__description {
   max-width: 650px;
@@ -126,15 +117,33 @@
 }
 
 /* =====================================================
-   PATRON PROFILE CARD
+   PATRON & MATRON GRID
+===================================================== */
+
+.patron-section__grid {
+  width: 100%;
+  max-width: 1050px;
+
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* =====================================================
+   PROFILE CARD
 ===================================================== */
 
 .patron-card {
   width: 100%;
-  max-width: 760px;
+  min-width: 0;
+  max-width: none;
 
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: minmax(145px, 38%) minmax(0, 1fr);
 
   background: rgba(255, 255, 255, 0.55);
 
@@ -147,7 +156,7 @@
 }
 
 /* =====================================================
-   PATRON PHOTO
+   PROFILE PHOTO
 ===================================================== */
 
 .patron-card__media {
@@ -171,7 +180,7 @@
   object-position: center top;
 }
 
-/* Patron badge */
+/* Patron / Matron badge */
 
 .patron-card__badge {
   position: absolute;
@@ -199,13 +208,13 @@
 }
 
 /* =====================================================
-   PATRON DETAILS
+   PROFILE DETAILS
 ===================================================== */
 
 .patron-card__content {
   min-width: 0;
 
-  padding: 25px 27px;
+  padding: 22px 20px;
 
   display: flex;
   flex-direction: column;
@@ -214,8 +223,6 @@
 
   text-align: left;
 }
-
-/* Role */
 
 .patron-card__role {
   margin-bottom: 7px;
@@ -228,31 +235,28 @@
   text-transform: uppercase;
 }
 
-/* Name */
-
 .patron-card__name {
   margin: 0 0 10px;
 
   color: #173c2b;
 
-  font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+  font-size: clamp(1.1rem, 1.7vw, 1.55rem);
   line-height: 1.2;
   font-weight: 800;
-}
 
-/* Organization */
+  overflow-wrap: anywhere;
+}
 
 .patron-card__organization {
   display: flex;
   align-items: center;
 
   gap: 7px;
-
   margin-bottom: 12px;
 
   color: #16834a;
 
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -260,42 +264,64 @@
   flex-shrink: 0;
 }
 
-/* Biography */
-
 .patron-card__bio {
   margin: 0;
 
   color: #59645d;
 
-  font-size: 0.86rem;
-  line-height: 1.65;
+  font-size: 0.82rem;
+  line-height: 1.6;
 }
 
 /* =====================================================
    TABLET
 ===================================================== */
 
-@media (max-width: 900px) {
-  .patron-section {
-    padding: 30px 20px 34px;
-  }
-
-  .patron-section__container {
-    gap: 19px;
+@media (max-width: 1000px) {
+  .patron-section__grid {
+    gap: 15px;
   }
 
   .patron-card {
-    max-width: 700px;
-    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-columns: minmax(125px, 35%) minmax(0, 1fr);
+  }
+
+  .patron-card__content {
+    padding: 18px 16px;
   }
 
   .patron-card__media,
   .patron-card__image {
-    min-height: 230px;
+    min-height: 225px;
+  }
+}
+
+/* =====================================================
+   SMALL TABLETS
+===================================================== */
+
+@media (max-width: 760px) {
+  .patron-section {
+    padding: 30px 18px 34px;
   }
 
-  .patron-card__content {
-    padding: 21px;
+  .patron-section__grid {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+    gap: 16px;
+  }
+
+  .patron-card {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .patron-card__media,
+  .patron-card__image {
+    min-height: 220px;
+  }
+
+  .patron-card__name {
+    font-size: 1.35rem;
   }
 }
 
@@ -303,7 +329,7 @@
    MOBILE
 ===================================================== */
 
-@media (max-width: 680px) {
+@media (max-width: 560px) {
   .patron-section {
     padding: 27px 16px 30px;
   }
@@ -326,9 +352,13 @@
     line-height: 1.6;
   }
 
-  .patron-card {
+  .patron-section__grid {
     max-width: 420px;
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
 
+  .patron-card {
     grid-template-columns: 1fr;
   }
 
@@ -382,5 +412,76 @@
 
   .patron-card__content {
     padding: 17px;
+  }
+}
+
+
+
+/* ==========================================================
+   BOARD OF ADVISORS BUTTON
+========================================================== */
+
+.patron-section__action {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+.patron-section__advisors-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 13px 22px;
+
+  background: #16834a;
+  color: #ffffff;
+
+  border: 1px solid #16834a;
+  border-radius: 5px;
+
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.patron-section__advisors-button:hover {
+  background: #126b3c;
+  border-color: #126b3c;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(18, 107, 60, 0.16);
+}
+
+.patron-section__advisors-button svg {
+  transition: transform 0.2s ease;
+}
+
+.patron-section__advisors-button:hover svg {
+  transform: translateX(4px);
+}
+
+.patron-section__advisors-button:focus-visible {
+  outline: 3px solid rgba(22, 131, 74, 0.3);
+  outline-offset: 4px;
+}
+
+@media (max-width: 576px) {
+  .patron-section__action {
+    margin-top: 22px;
+  }
+
+  .patron-section__advisors-button {
+    width: 100%;
+    max-width: 320px;
+    padding: 13px 18px;
   }
 }

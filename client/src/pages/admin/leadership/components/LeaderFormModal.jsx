@@ -336,8 +336,17 @@ const getLeaderPatron = (leader) => ({
   bio: leader?.patron?.bio || "",
 });
 
+const PATRONAGE_OFFICES = [
+  LEADERSHIP_OFFICES.PATRON,
+  LEADERSHIP_OFFICES.MATRON,
+  LEADERSHIP_OFFICES.MENTOR,
+];
+
 const isPatronPosition = (position) =>
-  position === LEADERSHIP_OFFICES.PATRON;
+  PATRONAGE_OFFICES.includes(position);
+
+const getPatronageTitle = (position) =>
+  getOfficeConfiguration(position)?.title || "Patronage";
 
 /* ============================================================
    COMPONENT
@@ -365,8 +374,10 @@ export default function LeaderFormModal({
   const isSaving = loading || saving;
 
   const isPatron =
-    form.category === LEADERSHIP_CATEGORIES.PATRONAGE ||
-    isPatronPosition(form.position);
+  form.category === LEADERSHIP_CATEGORIES.PATRONAGE ||
+  isPatronPosition(form.position);
+
+const patronageTitle = getPatronageTitle(form.position);
 
   const isElected =
     form.appointmentType === APPOINTMENT_TYPES.ELECTED;
@@ -398,32 +409,38 @@ export default function LeaderFormModal({
   ========================================================== */
 
   const filteredPositions = useMemo(() => {
-    return POSITIONS.filter(({ value, configuration }) => {
-      if (isPatron) {
-        return value === LEADERSHIP_OFFICES.PATRON;
-      }
+  return POSITIONS.filter(({ configuration }) => {
+    if (isPatron) {
+      return (
+        configuration.category ===
+        LEADERSHIP_CATEGORIES.PATRONAGE
+      );
+    }
 
-      if (value === LEADERSHIP_OFFICES.PATRON) {
-        return false;
-      }
+    if (
+      configuration.category ===
+      LEADERSHIP_CATEGORIES.PATRONAGE
+    ) {
+      return false;
+    }
 
-      if (
-        form.category &&
-        configuration.category !== form.category
-      ) {
-        return false;
-      }
+    if (
+      form.category &&
+      configuration.category !== form.category
+    ) {
+      return false;
+    }
 
-      if (
-        form.level &&
-        configuration.level !== form.level
-      ) {
-        return false;
-      }
+    if (
+      form.level &&
+      configuration.level !== form.level
+    ) {
+      return false;
+    }
 
-      return true;
-    });
-  }, [form.category, form.level, isPatron]);
+    return true;
+  });
+}, [form.category, form.level, isPatron]);
 
   /* ==========================================================
      FILTER AVAILABLE LEVELS
@@ -437,7 +454,8 @@ export default function LeaderFormModal({
     const availableLevels = new Set(
       POSITIONS.filter(
         ({ value, configuration }) =>
-          value !== LEADERSHIP_OFFICES.PATRON &&
+          configuration.category !==
+  LEADERSHIP_CATEGORIES.PATRONAGE &&
           configuration.category === form.category &&
           configuration.level
       ).map(({ configuration }) => configuration.level)
@@ -642,47 +660,50 @@ export default function LeaderFormModal({
   ========================================================== */
 
   const handleCategoryChange = (category) => {
-    const patron =
-      category === LEADERSHIP_CATEGORIES.PATRONAGE;
+  const patron =
+    category === LEADERSHIP_CATEGORIES.PATRONAGE;
 
-    setForm((previous) => ({
-      ...previous,
+  setForm((previous) => ({
+    ...previous,
 
-      category,
-      level: patron ? "" : previous.level,
-      position: patron ? LEADERSHIP_OFFICES.PATRON : "",
-      portfolioKey: "",
+    category,
 
-      member: patron ? "" : previous.member,
-      department: patron ? "" : previous.department,
-      scope: patron ? "" : previous.scope,
+    level: patron ? "" : "",
+    position: "",
+    portfolioKey: "",
 
-      appointmentType: patron
-        ? APPOINTMENT_TYPES.APPOINTED
-        : "",
+    member: patron ? "" : previous.member,
 
-      reportVisibility: patron
-        ? REPORT_VISIBILITY.REGIONAL
-        : REPORT_VISIBILITY.PRIVATE,
+    department: patron ? "" : "",
+    scope: patron ? "" : "",
 
-      county: patron ? "" : previous.county,
-      constituency: patron ? "" : previous.constituency,
-      ward: patron ? "" : previous.ward,
+    appointmentType: patron
+      ? APPOINTMENT_TYPES.APPOINTED
+      : "",
 
-      termStart: patron
-        ? previous.termStart || getLocalDateString()
-        : "",
-      termEnd: "",
-    }));
+    reportVisibility: patron
+      ? REPORT_VISIBILITY.REGIONAL
+      : REPORT_VISIBILITY.PRIVATE,
 
-    if (patron) {
-      setSelectedMember(null);
-      setMemberSearch("");
-      setMembers([]);
-    }
+    county: patron ? "" : previous.county,
+    constituency: patron ? "" : previous.constituency,
+    ward: patron ? "" : previous.ward,
 
-    setError("");
-  };
+    termStart: patron
+      ? previous.termStart || getLocalDateString()
+      : "",
+
+    termEnd: "",
+  }));
+
+  if (patron) {
+    setSelectedMember(null);
+    setMemberSearch("");
+    setMembers([]);
+  }
+
+  setError("");
+};
 
   /* ==========================================================
      LEVEL CHANGE
@@ -718,65 +739,67 @@ export default function LeaderFormModal({
   ========================================================== */
 
   const handlePositionChange = (position) => {
-    const configuration = getOfficeConfiguration(position);
+  const configuration = getOfficeConfiguration(position);
 
-    if (!configuration) {
-      setError("The selected office is not configured.");
-      return;
-    }
+  if (!configuration) {
+    setError("The selected office is not configured.");
+    return;
+  }
 
-    const patron = position === LEADERSHIP_OFFICES.PATRON;
+  const patron =
+    configuration.category ===
+    LEADERSHIP_CATEGORIES.PATRONAGE;
 
-    const appointmentType =
-      configuration.appointmentType ||
-      APPOINTMENT_TYPES.APPOINTED;
+  const appointmentType =
+    configuration.appointmentType ||
+    APPOINTMENT_TYPES.APPOINTED;
 
-    const elected =
-      appointmentType === APPOINTMENT_TYPES.ELECTED;
+  const elected =
+    appointmentType === APPOINTMENT_TYPES.ELECTED;
 
-    setForm((previous) => ({
-      ...previous,
+  setForm((previous) => ({
+    ...previous,
 
-      position,
+    position,
 
-      category: configuration.category || previous.category,
-      level: configuration.level || "",
-      department: configuration.department || "",
-      scope: configuration.scope ?? "",
+    category: configuration.category || previous.category,
+    level: configuration.level || "",
+    department: configuration.department || "",
+    scope: configuration.scope ?? "",
 
-      appointmentType,
+    appointmentType,
 
-      reportVisibility:
-        configuration.reportVisibility ||
-        (patron
-          ? REPORT_VISIBILITY.REGIONAL
-          : REPORT_VISIBILITY.PRIVATE),
+    reportVisibility:
+      configuration.reportVisibility ||
+      (patron
+        ? REPORT_VISIBILITY.REGIONAL
+        : REPORT_VISIBILITY.PRIVATE),
 
-      portfolioKey: "",
+    portfolioKey: "",
 
-      member: patron ? "" : previous.member,
+    member: patron ? "" : previous.member,
 
-      county: patron ? "" : previous.county,
-      constituency: patron ? "" : previous.constituency,
-      ward: patron ? "" : previous.ward,
+    county: patron ? "" : previous.county,
+    constituency: patron ? "" : previous.constituency,
+    ward: patron ? "" : previous.ward,
 
-      termStart: elected
-        ? ELECTED_TERM_START
-        : previous.termStart || getLocalDateString(),
+    termStart: elected
+      ? ELECTED_TERM_START
+      : previous.termStart || getLocalDateString(),
 
-      termEnd: elected
-        ? ELECTED_TERM_END
-        : "",
-    }));
+    termEnd: elected
+      ? ELECTED_TERM_END
+      : "",
+  }));
 
-    if (patron) {
-      setSelectedMember(null);
-      setMemberSearch("");
-      setMembers([]);
-    }
+  if (patron) {
+    setSelectedMember(null);
+    setMemberSearch("");
+    setMembers([]);
+  }
 
-    setError("");
-  };
+  setError("");
+};
 
   /* ==========================================================
      APPOINTMENT CHANGE
@@ -918,12 +941,12 @@ export default function LeaderFormModal({
     }
 
     if (isPatron) {
-      if (!form.patron.fullName.trim()) {
-        return "Patron full name is required.";
-      }
+  if (!form.patron.fullName.trim()) {
+    return `${patronageTitle} full name is required.`;
+  }
 
-      return null;
-    }
+  return null;
+}
 
     if (!form.member) {
       return "Please search for and select a member.";
@@ -1113,7 +1136,7 @@ export default function LeaderFormModal({
 
               <p>
                 Assign a member to an official JVP leadership
-                office or register the organization's patron.
+office or register the organization's patronage and mentors.
               </p>
             </div>
           </div>
@@ -1529,7 +1552,7 @@ export default function LeaderFormModal({
 
                   <div>
                     <small>Section 02</small>
-                    <h3>Patron Information</h3>
+                    <h3>{patronageTitle} Information</h3>
                     <p>
                       Patronage is separate from the five structural
                       leadership levels.
@@ -1544,15 +1567,16 @@ export default function LeaderFormModal({
                     </label>
 
                     <input
-                      id="patron-name"
-                      type="text"
-                      value={form.patron.fullName}
-                      onChange={(event) =>
-                        updatePatronField("fullName", event.target.value)
-                      }
-                      disabled={isSaving}
-                      required
-                    />
+  id="patron-name"
+  type="text"
+  value={form.patron.fullName}
+  onChange={(event) =>
+    updatePatronField("fullName", event.target.value)
+  }
+  disabled={isSaving}
+  placeholder={`Enter ${patronageTitle.toLowerCase()}'s full name`}
+  required
+/>
                   </div>
 
                   <div className="leader-form-group">

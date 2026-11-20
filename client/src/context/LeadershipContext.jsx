@@ -159,32 +159,91 @@ function getLeaderId(leader) {
 
 export function LeadershipProvider({ children }) {
   const [leaders, setLeaders] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+const [patronage, setPatronage] = useState([]);
+
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
 
   /* --------------------------------------------------------
      FETCH PUBLIC LEADERSHIP
   -------------------------------------------------------- */
 
   const fetchLeadership = useCallback(async () => {
+  setLoading(true);
+  setError("");
+
+  try {
+    const [leadersResponse, patronageResponse] =
+      await Promise.all([
+        leaderService.getPublicLeaders(),
+        leaderService.getPatronage(),
+      ]);
+
+    const publicLeaders =
+      extractPublicLeaders(leadersResponse);
+
+    const patronageLeaders =
+      extractPublicLeaders(patronageResponse);
+
+    setLeaders(publicLeaders);
+    setPatronage(patronageLeaders);
+
+    return publicLeaders;
+  } catch (err) {
+    console.error(
+      "Failed to load public leadership:",
+      err
+    );
+
+    setError(
+      err?.response?.data?.message ||
+        err?.message ||
+        "Unable to load leadership."
+    );
+
+    setLeaders([]);
+    setPatronage([]);
+
+    return [];
+  } finally {
+    setLoading(false);
+  }
+}, []);
+
+  /* --------------------------------------------------------
+     INITIAL LOAD
+  -------------------------------------------------------- */
+
+ useEffect(() => {
+  let isMounted = true;
+
+  const loadLeadership = async () => {
     setLoading(true);
     setError("");
 
     try {
-      const response =
-        await leaderService.getPublicLeaders();
+      const [leadersResponse, patronageResponse] =
+        await Promise.all([
+          leaderService.getPublicLeaders(),
+          leaderService.getPatronage(),
+        ]);
 
-      const publicLeaders =
-        extractPublicLeaders(response);
+      if (!isMounted) return;
 
-      setLeaders(publicLeaders);
+      setLeaders(
+        extractPublicLeaders(leadersResponse)
+      );
 
-      return publicLeaders;
+      setPatronage(
+        extractPublicLeaders(patronageResponse)
+      );
     } catch (err) {
       console.error(
         "Failed to load public leadership:",
         err
       );
+
+      if (!isMounted) return;
 
       setError(
         err?.response?.data?.message ||
@@ -193,83 +252,57 @@ export function LeadershipProvider({ children }) {
       );
 
       setLeaders([]);
-
-      return [];
+      setPatronage([]);
     } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  /* --------------------------------------------------------
-     INITIAL LOAD
-  -------------------------------------------------------- */
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const loadLeadership = async () => {
-      setLoading(true);
-      setError("");
-
-      try {
-        const response =
-          await leaderService.getPublicLeaders();
-
-        if (!isMounted) return;
-
-        const publicLeaders =
-          extractPublicLeaders(response);
-
-        setLeaders(publicLeaders);
-      } catch (err) {
-        console.error(
-          "Failed to load public leadership:",
-          err
-        );
-
-        if (!isMounted) return;
-
-        setError(
-          err?.response?.data?.message ||
-            err?.message ||
-            "Unable to load leadership."
-        );
-
-        setLeaders([]);
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+      if (isMounted) {
+        setLoading(false);
       }
-    };
+    }
+  };
 
-    loadLeadership();
+  loadLeadership();
 
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  return () => {
+    isMounted = false;
+  };
+}, []);
 
   /* --------------------------------------------------------
-     PATRON
-  -------------------------------------------------------- */
+   PATRONAGE — PATRON, MATRON AND MENTORS
+-------------------------------------------------------- */
 
-  const patron = useMemo(() => {
-    return (
-      leaders.find((leader) => {
-        const office = normalizeValue(leader?.office);
-        const category = normalizeValue(
-          leader?.category
-        );
+const patron = useMemo(() => {
+  return (
+    patronage.find((leader) => {
+      return (
+        normalizeValue(leader?.office) === "patron" ||
+        normalizeValue(leader?.position) === "patron"
+      );
+    }) ?? null
+  );
+}, [patronage]);
 
-        return (
-          office === "patron" ||
-          category === "patronage"
-        );
-      }) ?? null
-    );
-  }, [leaders]);
+const matron = useMemo(() => {
+  return (
+    patronage.find((leader) => {
+      return (
+        normalizeValue(leader?.office) === "matron" ||
+        normalizeValue(leader?.position) === "matron"
+      );
+    }) ?? null
+  );
+}, [patronage]);
 
+const mentors = useMemo(() => {
+  return patronage
+    .filter((leader) => {
+      return (
+        normalizeValue(leader?.office) === "mentor" ||
+        normalizeValue(leader?.position) === "mentor"
+      );
+    })
+    .sort(sortByDisplayOrder);
+}, [patronage]);
   
 /* --------------------------------------------------------
    REGIONAL EXECUTIVE TEAM
@@ -439,31 +472,37 @@ const executive = useMemo(() => {
   -------------------------------------------------------- */
 
   const value = useMemo(
-    () => ({
-      leaders,
-      patron,
-      executive,
-      councilOfGovernors,
-      assembly,
-      countyLeadership,
-      countySummary,
-      loading,
-      error,
-      fetchLeadership,
-    }),
-    [
-      leaders,
-      patron,
-      executive,
-      councilOfGovernors,
-      assembly,
-      countyLeadership,
-      countySummary,
-      loading,
-      error,
-      fetchLeadership,
-    ]
-  );
+  () => ({
+    leaders,
+    patronage,
+    patron,
+    matron,
+    mentors,
+    executive,
+    councilOfGovernors,
+    assembly,
+    countyLeadership,
+    countySummary,
+    loading,
+    error,
+    fetchLeadership,
+  }),
+  [
+    leaders,
+    patronage,
+    patron,
+    matron,
+    mentors,
+    executive,
+    councilOfGovernors,
+    assembly,
+    countyLeadership,
+    countySummary,
+    loading,
+    error,
+    fetchLeadership,
+  ]
+);
 
   return (
     <LeadershipContext.Provider value={value}>

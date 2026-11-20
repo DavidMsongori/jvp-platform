@@ -47,9 +47,27 @@ const REGIONAL_PORTFOLIO_KEYS =
     (portfolio) => portfolio.key
   );
 
+const PATRONAGE_OFFICES = [
+  LEADERSHIP_OFFICES.PATRON,
+  LEADERSHIP_OFFICES.MATRON,
+  LEADERSHIP_OFFICES.MENTOR,
+];
+
+const isPatronageRecord = (leader) =>
+  PATRONAGE_OFFICES.includes(leader.position) ||
+  (
+    leader.category === LEADERSHIP_CATEGORIES.PATRONAGE &&
+    !leader.position
+  );
+
 const isPatronRecord = (leader) =>
-  leader.position === LEADERSHIP_OFFICES.PATRON ||
-  leader.category === LEADERSHIP_CATEGORIES.PATRONAGE;
+  leader.position === LEADERSHIP_OFFICES.PATRON;
+
+const isMatronRecord = (leader) =>
+  leader.position === LEADERSHIP_OFFICES.MATRON;
+
+const isMentorRecord = (leader) =>
+  leader.position === LEADERSHIP_OFFICES.MENTOR;
 
 const isRegionalCabinetSecretary = (leader) =>
   leader.position === LEADERSHIP_OFFICES.CABINET_SECRETARY &&
@@ -70,7 +88,16 @@ const leaderSchema = new Schema(
       index: true,
     },
 
-    /* PATRON PROFILE */
+    /* PATRONAGE PROFILE
+
+   Shared profile structure for:
+   - Patron
+   - Matron
+   - Mentors
+
+   The existing `patron` field is retained for backward
+   compatibility with existing Patron records.
+*/
 
     patron: {
       fullName: {
@@ -428,10 +455,19 @@ leaderSchema.pre("validate", async function () {
     this.position = normalizedPosition;
   }
 
-  /* PATRON */
+   /* PATRONAGE: PATRON, MATRON AND MENTORS */
 
-  if (isPatronRecord(this)) {
-    this.position = LEADERSHIP_OFFICES.PATRON;
+  if (isPatronageRecord(this)) {
+    const validPatronageOffice = PATRONAGE_OFFICES.includes(
+      this.position
+    );
+
+    // Preserve recognised offices.
+    // Fall back to Patron for legacy Patronage records.
+    if (!validPatronageOffice) {
+      this.position = LEADERSHIP_OFFICES.PATRON;
+    }
+
     this.category = LEADERSHIP_CATEGORIES.PATRONAGE;
 
     this.level = null;
@@ -452,9 +488,16 @@ leaderSchema.pre("validate", async function () {
     this.portfolioSlug = null;
 
     if (!this.patron?.fullName?.trim()) {
+      const officeTitle =
+        this.position === LEADERSHIP_OFFICES.MATRON
+          ? "Matron"
+          : this.position === LEADERSHIP_OFFICES.MENTOR
+            ? "Mentor"
+            : "Patron";
+
       this.invalidate(
         "patron.fullName",
-        "Patron full name is required."
+        `${officeTitle} full name is required.`
       );
     }
 
@@ -639,8 +682,7 @@ leaderSchema.pre("validate", async function () {
 ============================================================ */
 
 leaderSchema.pre("save", async function () {
-  if (isPatronRecord(this)) {
-    this.position = LEADERSHIP_OFFICES.PATRON;
+    if (isPatronageRecord(this)) {
     this.category = LEADERSHIP_CATEGORIES.PATRONAGE;
     this.member = null;
 
@@ -700,8 +742,20 @@ leaderSchema.pre("save", async function () {
    VIRTUALS
 ============================================================ */
 
+leaderSchema.virtual("isPatronage").get(function () {
+  return isPatronageRecord(this);
+});
+
 leaderSchema.virtual("isPatron").get(function () {
   return isPatronRecord(this);
+});
+
+leaderSchema.virtual("isMatron").get(function () {
+  return isMatronRecord(this);
+});
+
+leaderSchema.virtual("isMentor").get(function () {
+  return isMentorRecord(this);
 });
 
 leaderSchema.virtual("fullName").get(function () {
@@ -1062,6 +1116,36 @@ leaderSchema.statics.getPatron = function () {
     isActive: true,
     status: LEADERSHIP_STATUS.ACTIVE,
   });
+};
+
+/* MATRON */
+
+leaderSchema.statics.getMatron = function () {
+  return this.findOne({
+    position: LEADERSHIP_OFFICES.MATRON,
+    isActive: true,
+    status: LEADERSHIP_STATUS.ACTIVE,
+  });
+};
+
+/* MENTORS */
+
+leaderSchema.statics.getMentors = function () {
+  return this.find({
+    position: LEADERSHIP_OFFICES.MENTOR,
+    isActive: true,
+    status: LEADERSHIP_STATUS.ACTIVE,
+  }).sort(activeSort);
+};
+
+/* ALL PATRONAGE OFFICES */
+
+leaderSchema.statics.getPatronage = function () {
+  return this.find({
+    category: LEADERSHIP_CATEGORIES.PATRONAGE,
+    isActive: true,
+    status: LEADERSHIP_STATUS.ACTIVE,
+  }).sort(activeSort);
 };
 
 /* ============================================================

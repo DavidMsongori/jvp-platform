@@ -1,3 +1,4 @@
+
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 
@@ -13,6 +14,7 @@ import { useLeadership } from "../../context/LeadershipContext";
 export default function Leadership() {
   const {
     patron,
+    matron,
     executive,
     councilOfGovernors,
     assembly,
@@ -50,7 +52,8 @@ export default function Leadership() {
         {!loading && !error && (
           <>
             <PatronSection
-              leader={patron}
+              patron={patron}
+              matron={matron}
             />
 
             <ExecutiveSection
