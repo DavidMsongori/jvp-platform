@@ -15,10 +15,28 @@ const requireActiveMembership = (req, res, next) => {
   const hasPaidMembership =
     req.member.membershipFeePaid === true;
 
+  const hasFreeInitialMembership =
+    req.member.registrationFeeWaived === true;
+
   const isMembershipActive =
     req.member.membershipStatus === "active";
 
-  if (!hasPaidMembership || !isMembershipActive) {
+  const membershipExpiry =
+    req.member.membershipExpiry;
+
+  const isMembershipExpired =
+    membershipExpiry &&
+    new Date(membershipExpiry) < new Date();
+
+  const hasValidMembership =
+    isMembershipActive &&
+    !isMembershipExpired &&
+    (
+      hasPaidMembership ||
+      hasFreeInitialMembership
+    );
+
+  if (!hasValidMembership) {
     return next(
       new AppError(
         403,

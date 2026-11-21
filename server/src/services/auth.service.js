@@ -162,6 +162,12 @@ const buildAuthResponse = (
       membershipFeePaid:
         member.membershipFeePaid,
 
+      registrationFeeWaived:
+  member.registrationFeeWaived,
+
+membershipExpiry:
+  member.membershipExpiry,  
+
       profilePhoto:
         member.profilePhoto,
 
@@ -385,6 +391,9 @@ export const register = async (
 
             membershipFeePaid:
               false,
+
+            registrationFeeWaived:
+              true,  
 
             membershipExpiry:
               null,
@@ -826,23 +835,13 @@ export const verifyOTP = async (
           false,
       });
 
-      /*
-       * OTP verification does not assign
-       * membership number or complete payment.
+           /*
+       * OTP verification confirms the member's email.
+       * Membership activation happens after password
+       * creation and membership-number assignment.
+       *
+       * No payment is required for membership.
        */
-
-      if (
-        member.source ===
-          "new" &&
-        member.membershipStatus !==
-          "active"
-      ) {
-        member.membershipStatus =
-          "pending_payment";
-
-        member.membershipFeePaid =
-          false;
-      }
 
       await member.save({
         session,
@@ -1383,17 +1382,49 @@ export const createPassword =
           );
         }
 
-        /* ========================================
-           COMPLETE ACCOUNT SETUP
-        ======================================== */
+                
+/* ========================================
+   COMPLETE ACCOUNT SETUP
+======================================== */
 
-        member.accountActivated =
-          true;
+member.accountActivated = true;
 
-        if (!member.joinedAt) {
-          member.joinedAt =
-            new Date();
-        }
+if (!member.joinedAt) {
+  member.joinedAt = new Date();
+}
+
+/*
+ * FREE INITIAL MEMBERSHIP ACTIVATION
+ *
+ * Newly registered members receive one year
+ * of membership without an initial payment.
+ *
+ * Annual renewals remain payable.
+ *
+ * Imported member activation remains unchanged.
+ */
+
+if (!importedActivation) {
+  const activationDate = new Date();
+
+  member.membershipStatus = "active";
+
+  // No initial payment was made.
+  member.membershipFeePaid = false;
+
+  // Initial registration fee is waived.
+  member.registrationFeeWaived = true;
+
+  // First membership year runs from activation.
+  member.membershipExpiry = new Date(
+    activationDate
+  );
+
+  member.membershipExpiry.setFullYear(
+    member.membershipExpiry.getFullYear() + 1
+  );
+}
+
 
         /* ========================================
            SAVE USER + MEMBER
@@ -1447,12 +1478,11 @@ export const createPassword =
               ? "Imported Account Activated"
               : "Account Activated",
 
-          description:
-            importedActivation
-              ? "Imported member completed account setup, created a password, and received a membership number."
-              : "Member completed account activation, created a password, and received a membership number.",
-
-          status:
+                      description:
+              importedActivation
+                ? "Imported member completed account setup, created a password, and received a membership number."
+                : "Member completed account setup, received a membership number, and was automatically activated with one year of free initial membership.",
+                    status:
             "success",
 
           session,

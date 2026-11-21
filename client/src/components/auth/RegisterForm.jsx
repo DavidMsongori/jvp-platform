@@ -7,7 +7,6 @@ import {
   UserPlus,
   MapPin,
   ShieldCheck,
-  CreditCard,
 } from "lucide-react";
 
 import * as authService from "../../services/auth.service";
@@ -32,7 +31,6 @@ const INITIAL_FORM = {
   county: "",
   constituency: "",
   ward: "",
-  membershipType: "ordinary",
   email: "",
   disability: {
     hasDisability: false,
@@ -359,8 +357,7 @@ function RegisterForm() {
       ward:
         form.ward,
 
-      membershipType:
-        form.membershipType,
+      membershipType: "ordinary",
 
       email:
         form.email
@@ -469,9 +466,9 @@ function RegisterForm() {
           </h2>
 
           <p>
-            Provide your details accurately
-            to begin your JVP membership.
-          </p>
+  Provide your details accurately
+  to create your JVP Connect account.
+</p>
         </div>
       </div>
 
@@ -883,133 +880,47 @@ function RegisterForm() {
       </section>
 
       {/* ====================================================
-          04 — MEMBERSHIP
-      ==================================================== */}
+    04 — ACCOUNT INFORMATION
+==================================================== */}
 
-      <section className="form-section">
-        <div className="form-section-header">
-          <span>04</span>
+<section className="form-section">
+  <div className="form-section-header">
+    <span>04</span>
 
-          <div>
-            <h3>
-              Membership & Account
-            </h3>
+    <div>
+      <h3>
+        Account Information
+      </h3>
 
-            <p>
-              Choose how you want to
-              participate in JVP.
-            </p>
-          </div>
-        </div>
+      <p>
+        Provide your email address to secure your account.
+      </p>
+    </div>
+  </div>
 
-        <div className="membership-options">
-          <label
-            className={`membership-option ${
-              form.membershipType ===
-              "ordinary"
-                ? "selected"
-                : ""
-            }`}
-          >
-            <input
-              type="radio"
-              name="membershipType"
-              value="ordinary"
-              checked={
-                form.membershipType ===
-                "ordinary"
-              }
-              onChange={handleChange}
-              disabled={loading}
-            />
+  <div className="form-group form-group-email">
+    <label htmlFor="email">
+      Email Address
+      <span>*</span>
+    </label>
 
-            <div className="membership-option__content">
-              <div className="membership-option__top">
-                <span>
-                  Ordinary Membership
-                </span>
+    <input
+      id="email"
+      type="email"
+      name="email"
+      value={form.email}
+      onChange={handleChange}
+      placeholder="you@example.com"
+      autoComplete="email"
+      disabled={loading}
+      required
+    />
 
-                <strong>
-                  KES 50
-                </strong>
-              </div>
-
-              <p>
-                Participate in JVP programmes,
-                events, opportunities and
-                community activities.
-              </p>
-            </div>
-
-            <span className="membership-radio" />
-          </label>
-
-          <label
-            className={`membership-option ${
-              form.membershipType ===
-              "leadership"
-                ? "selected"
-                : ""
-            }`}
-          >
-            <input
-              type="radio"
-              name="membershipType"
-              value="leadership"
-              checked={
-                form.membershipType ===
-                "leadership"
-              }
-              onChange={handleChange}
-              disabled={loading}
-            />
-
-            <div className="membership-option__content">
-              <div className="membership-option__top">
-                <span>
-                  Leadership Membership
-                </span>
-
-                <strong>
-                  KES 100
-                </strong>
-              </div>
-
-              <p>
-                For members seeking deeper
-                involvement in leadership,
-                governance and representation.
-              </p>
-            </div>
-
-            <span className="membership-radio" />
-          </label>
-        </div>
-
-        <div className="form-group form-group-email">
-          <label htmlFor="email">
-            Email Address
-            <span>*</span>
-          </label>
-
-          <input
-            id="email"
-            type="email"
-            name="email"
-            value={form.email}
-            onChange={handleChange}
-            placeholder="you@example.com"
-            autoComplete="email"
-            disabled={loading}
-            required
-          />
-
-          <small>
-            A verification code will be
-            sent to this email.
-          </small>
-        </div>
-      </section>
+    <small>
+      A verification code will be sent to this email.
+    </small>
+  </div>
+</section>
 
       {/* ====================================================
           SUBMIT
@@ -1022,11 +933,11 @@ function RegisterForm() {
           </div>
 
           <p>
-            Your information is used to
-            create and manage your JVP
-            membership. You will verify
-            your email before continuing.
-          </p>
+  Your information will be used to
+  create your JVP Connect account.
+  You will verify your email before
+  continuing.
+</p>
         </div>
 
         <button
@@ -1058,22 +969,21 @@ function RegisterForm() {
       ==================================================== */}
 
       <div className="register-next-step">
-        <div className="register-next-step__icon">
-          <CreditCard size={16} />
-        </div>
+  <div className="register-next-step__icon">
+    <CheckCircle2 size={16} />
+  </div>
 
-        <div>
-          <strong>
-            What happens next?
-          </strong>
+  <div>
+    <strong>
+      What happens next?
+    </strong>
 
-          <span>
-            Verify your email, activate
-            your membership and enter
-            JVP Connect.
-          </span>
-        </div>
-      </div>
+    <span>
+      Verify your email, set your password
+      and access your JVP Connect account.
+    </span>
+  </div>
+</div>
     </form>
   );
 }

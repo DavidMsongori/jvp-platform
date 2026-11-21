@@ -22,6 +22,8 @@ function ProtectedRoute({ children }) {
 
     membershipInactive,
 
+    canAccessDashboard,
+
   } = useAuth();
 
   const location = useLocation();
@@ -84,30 +86,21 @@ function ProtectedRoute({ children }) {
 
   }
 
-  /* ==========================================
+    /* ==========================================
      PAYMENT REQUIRED
   ========================================== */
 
   if (
-
     needsPayment &&
-
+    !canAccessDashboard &&
     location.pathname !== "/payment"
-
   ) {
-
     return (
-
       <Navigate
-
         to="/payment"
-
         replace
-
       />
-
     );
-
   }
 
   /* ==========================================

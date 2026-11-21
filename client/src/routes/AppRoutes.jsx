@@ -77,6 +77,7 @@ import ResetPassword from "../pages/auth/ResetPassword";
 import Payment from "../pages/payment/Payment";
 import PaymentSuccess from "../pages/payment/PaymentSuccess";
 import PaymentFailed from "../pages/payment/PaymentFailed";
+import RenewMembership from "../pages/membership/RenewMembership";
 
 /* ==========================================
    MEMBER LAYOUT
@@ -429,6 +430,15 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+
+        <Route
+  path="/membership/renew"
+  element={
+    <ProtectedRoute>
+      <RenewMembership />
+    </ProtectedRoute>
+  }
+/>
 
         <Route
           path="/payment/success"

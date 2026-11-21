@@ -618,6 +618,21 @@ export const createPayment = async ({
   };
 };
 
+
+/* ==========================================================
+   VALIDATE INITIAL MEMBERSHIP PAYMENT
+========================================================== */
+
+function validateInitialMembershipPayment(member) {
+  if (member.registrationFeeWaived === true) {
+    throw new AppError(
+      "Initial registration is free. Use the renewal payment option when your membership is due for renewal.",
+      400
+    );
+  }
+}
+
+
 /* ==========================================================
    CREATE MEMBERSHIP PAYMENT
 ========================================================== */
@@ -630,18 +645,24 @@ export const createMembershipPayment =
     } = {}
   ) => {
     const member =
-      await findMember(memberId);
+  await findMember(memberId);
 
-    if (
-      member.membershipStatus ===
-        MEMBERSHIP.status.ACTIVE &&
-      member.membershipFeePaid
-    ) {
-      throw new AppError(
-        "Membership is already active.",
-        400
-      );
-    }
+/*
+ * Initial registration is free for members
+ * whose registration fee has been waived.
+ */
+validateInitialMembershipPayment(member);
+
+if (
+  member.membershipStatus ===
+    MEMBERSHIP.status.ACTIVE &&
+  member.membershipFeePaid
+) {
+  throw new AppError(
+    "Membership is already active.",
+    400
+  );
+}
 
     await expireOldPayments({
       memberId: member._id,
@@ -699,6 +720,12 @@ export const createMembershipPayment =
 
 export const createManualMembershipPayment = async (memberId) => {
   const member = await findMember(memberId);
+
+  /*
+   * Initial registration is free for members
+   * whose registration fee has been waived.
+   */
+  validateInitialMembershipPayment(member);
 
   if (
     member.membershipStatus === MEMBERSHIP.status.ACTIVE &&

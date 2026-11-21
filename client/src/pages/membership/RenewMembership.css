@@ -1,0 +1,224 @@
+
+.renew-membership-page {
+  min-height: 75vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  background: #f4f7f5;
+}
+
+.renew-membership-card {
+  width: 100%;
+  max-width: 540px;
+  padding: 36px;
+  background: #ffffff;
+  border: 1px solid #e3ebe5;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(20, 92, 60, 0.08);
+}
+
+.renew-membership-icon {
+  width: 62px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
+  color: #145c3c;
+  background: #e9f4ed;
+  border-radius: 16px;
+}
+
+.renew-membership-card h1 {
+  margin: 0 0 12px;
+  color: #183d2b;
+  font-size: 28px;
+  font-weight: 750;
+}
+
+.renew-membership-description {
+  margin: 0 0 26px;
+  color: #66756c;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.renew-membership-details {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  margin-bottom: 20px;
+  background: #f7faf8;
+  border: 1px solid #e8efea;
+  border-radius: 12px;
+}
+
+.renew-membership-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.renew-membership-details span {
+  color: #748078;
+  font-size: 13px;
+}
+
+.renew-membership-details strong {
+  color: #263c30;
+  font-size: 13px;
+  text-align: right;
+}
+
+.renew-membership-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 24px;
+  color: #145c3c;
+  background: #edf6ef;
+  border-radius: 10px;
+}
+
+.renew-membership-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.renew-membership-notice p {
+  margin: 0;
+  color: #365b44;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.renew-membership-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.renew-membership-card form label {
+  color: #34483b;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.renew-membership-phone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  border: 1px solid #dce5de;
+  border-radius: 10px;
+  color: #145c3c;
+}
+
+.renew-membership-phone:focus-within {
+  border-color: #145c3c;
+  box-shadow: 0 0 0 3px rgba(20, 92, 60, 0.1);
+}
+
+.renew-membership-phone input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #263c30;
+  font-size: 14px;
+}
+
+.renew-membership-card form button {
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  background: #145c3c;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.renew-membership-card form button:hover:not(:disabled) {
+  background: #0e472e;
+}
+
+.renew-membership-card form button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.renew-membership-error,
+.renew-membership-message,
+.renew-membership-reference {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.renew-membership-error {
+  color: #b42318;
+}
+
+.renew-membership-message {
+  color: #145c3c;
+}
+
+.renew-membership-reference {
+  color: #66756c;
+  overflow-wrap: anywhere;
+}
+
+.renew-membership-secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+  color: #78867d;
+  font-size: 12px;
+}
+
+.renew-spinner {
+  animation: renew-spin 1s linear infinite;
+}
+
+@keyframes renew-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .renew-membership-page {
+    padding: 28px 14px;
+  }
+
+  .renew-membership-card {
+    padding: 25px 20px;
+  }
+
+  .renew-membership-card h1 {
+    font-size: 24px;
+  }
+
+  .renew-membership-details div {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .renew-membership-details strong {
+    text-align: left;
+  }
+}

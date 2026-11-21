@@ -1,191 +1,155 @@
+
 /* ==========================================================
    QUICK ACTIONS
 ========================================================== */
 
-.quick-actions{
+.quick-actions {
+  width: 100%;
+  padding: 1.4rem;
 
-    background:#ffffff;
+  background: #ffffff;
+  border: 1px solid #edf2f7;
+  border-radius: 16px;
 
-    border-radius:22px;
-
-    padding:1.75rem;
-
-    border:1px solid #edf2f7;
-
-    box-shadow:0 10px 30px rgba(15,23,42,.05);
-
+  box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
 }
 
 /* ==========================================================
-   GRID
+   GRID - THREE CARDS PER ROW
 ========================================================== */
 
-.quick-actions-grid{
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
 
-    display:grid;
-
-    grid-template-columns:repeat(3,1fr);
-
-    gap:1rem;
-
-    margin-top:1.5rem;
-
+  margin-top: 1.2rem;
 }
 
 /* ==========================================================
-   TILE
+   QUICK ACTION TILE
 ========================================================== */
 
-.quick-action{
+.quick-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
 
-    position:relative;
+  min-width: 0;
+  padding: 1rem 0.6rem;
 
-    display:flex;
+  text-decoration: none;
+  text-align: center;
 
-    flex-direction:column;
+  background: #f8fafc;
+  border: 1px solid #edf2f7;
+  border-radius: 12px;
 
-    align-items:center;
-
-    justify-content:center;
-
-    gap:.8rem;
-
-    text-decoration:none;
-
-    background:#f8fafc;
-
-    border-radius:18px;
-
-    padding:1.4rem 1rem;
-
-    transition:.25s;
-
-    border:1px solid transparent;
-
+  transition: all 0.2s ease;
 }
 
-.quick-action:hover{
-
-    transform:translateY(-4px);
-
-    border-color:#dbeafe;
-
-    box-shadow:0 10px 25px rgba(15,23,42,.08);
-
-}
-
-.action-icon{
-
-    width:60px;
-
-    height:60px;
-
-    border-radius:18px;
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-}
-
-.quick-action span{
-
-    font-weight:600;
-
-    color:#16213e;
-
+.quick-action:hover {
+  transform: translateY(-3px);
+  background: #ffffff;
+  border-color: #dbeafe;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
 }
 
 /* ==========================================================
-   BADGE
+   ICON
 ========================================================== */
 
-.action-badge{
+.action-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-    position:absolute;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
 
-    top:10px;
+  border-radius: 12px;
+}
 
-    right:10px;
-
-    width:22px;
-
-    height:22px;
-
-    border-radius:50%;
-
-    background:#ef4444;
-
-    color:#fff;
-
-    display:flex;
-
-    align-items:center;
-
-    justify-content:center;
-
-    font-size:.75rem;
-
-    font-weight:700;
-
+.quick-action span {
+  color: #16213e;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
 }
 
 /* ==========================================================
    COLORS
 ========================================================== */
 
-.quick-action.blue .action-icon{
-    background:#dbeafe;
-    color:#2563eb;
+.quick-action.blue .action-icon {
+  background: #dbeafe;
+  color: #2563eb;
 }
 
-.quick-action.green .action-icon{
-    background:#dcfce7;
-    color:#16a34a;
+.quick-action.green .action-icon {
+  background: #dcfce7;
+  color: #16a34a;
 }
 
-.quick-action.yellow .action-icon{
-    background:#fef3c7;
-    color:#ca8a04;
+.quick-action.yellow .action-icon {
+  background: #fef3c7;
+  color: #ca8a04;
 }
 
-.quick-action.purple .action-icon{
-    background:#ede9fe;
-    color:#7c3aed;
+.quick-action.purple .action-icon {
+  background: #ede9fe;
+  color: #7c3aed;
 }
 
-.quick-action.red .action-icon{
-    background:#fee2e2;
-    color:#dc2626;
+.quick-action.red .action-icon {
+  background: #fee2e2;
+  color: #dc2626;
 }
 
-.quick-action.teal .action-icon{
-    background:#ccfbf1;
-    color:#0f766e;
+.quick-action.teal .action-icon {
+  background: #ccfbf1;
+  color: #0f766e;
 }
 
 /* ==========================================================
-   RESPONSIVE
+   TABLET
 ========================================================== */
 
-@media(max-width:768px){
+@media (max-width: 768px) {
+  .quick-actions {
+    padding: 1rem;
+  }
 
-    .quick-actions-grid{
+  .quick-actions-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
 
-        grid-template-columns:repeat(2,1fr);
+  .quick-action {
+    padding: 0.8rem 0.4rem;
+    gap: 0.55rem;
+  }
 
-    }
+  .action-icon {
+    width: 38px;
+    height: 38px;
+  }
 
+  .quick-action span {
+    font-size: 0.75rem;
+  }
 }
 
-@media(max-width:480px){
+/* ==========================================================
+   SMALL MOBILE
+========================================================== */
 
-    .quick-actions-grid{
-
-        grid-template-columns:1fr;
-
-    }
-
+@media (max-width: 380px) {
+  .quick-actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

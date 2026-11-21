@@ -373,8 +373,11 @@ export function AuthProvider({ children }) {
     false;
 
   const canAccessDashboard =
-    membershipActive &&
-    membershipFeePaid;
+  membershipActive &&
+  (
+    membershipFeePaid ||
+    member?.registrationFeeWaived === true
+  );
 
   /* ==========================================
      PERMISSIONS

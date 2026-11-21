@@ -1,11 +1,13 @@
+
 import { Link } from "react-router-dom";
+
 import {
-  User,
+  UserRound,
   BadgeCheck,
-  Wallet,
   CalendarDays,
   Bell,
   Settings,
+  BriefcaseBusiness,
 } from "lucide-react";
 
 import "./QuickActions.css";
@@ -13,99 +15,67 @@ import "./QuickActions.css";
 function QuickActions() {
   const actions = [
     {
-      title: "Profile",
-      icon: <User size={28} />,
-      link: "/profile",
+      title: "My Profile",
+      icon: <UserRound size={23} />,
+      link: "/dashboard/profile",
       color: "blue",
     },
     {
-      title: "Card",
-      icon: <BadgeCheck size={28} />,
-      link: "/membership-card",
+      title: "Membership Card",
+      icon: <BadgeCheck size={23} />,
+      link: "/dashboard/membership-card",
       color: "green",
     },
     {
-      title: "Payments",
-      icon: <Wallet size={28} />,
-      link: "/payments",
-      color: "yellow",
-      badge: null,
-    },
-    {
       title: "Events",
-      icon: <CalendarDays size={28} />,
-      link: "/events",
+      icon: <CalendarDays size={23} />,
+      link: "/dashboard/events",
       color: "purple",
-      badge: null,
     },
     {
-      title: "Alerts",
-      icon: <Bell size={28} />,
-      link: "/notifications",
+      title: "Programmes",
+      icon: <BriefcaseBusiness size={23} />,
+      link: "/dashboard/programs",
+      color: "yellow",
+    },
+    {
+      title: "Notifications",
+      icon: <Bell size={23} />,
+      link: "/dashboard/notifications",
       color: "teal",
-      badge: null,
     },
     {
-      title: "Membership",
-      icon: <Settings size={28} />,
-      link: "/membership",
+      title: "Settings",
+      icon: <Settings size={23} />,
+      link: "/dashboard/settings",
       color: "red",
     },
   ];
 
   return (
     <section className="quick-actions">
-
       <div className="widget-header">
-
         <div>
-
           <h2>Quick Actions</h2>
-
-          <p>Frequently used features</p>
-
+          <p>Access your membership features</p>
         </div>
-
       </div>
 
       <div className="quick-actions-grid">
-
         {actions.map((action) => (
-
           <Link
             key={action.title}
             to={action.link}
             className={`quick-action ${action.color}`}
           >
-
-            {action.badge && (
-
-              <span className="action-badge">
-
-                {action.badge}
-
-              </span>
-
-            )}
-
             <div className="action-icon">
-
               {action.icon}
-
             </div>
 
-            <span>
-
-              {action.title}
-
-            </span>
-
+            <span>{action.title}</span>
           </Link>
-
         ))}
-
       </div>
-
     </section>
   );
 }

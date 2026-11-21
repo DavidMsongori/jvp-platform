@@ -55,6 +55,11 @@ const memberSchema = new mongoose.Schema(
       default: false,
     },
 
+    registrationFeeWaived: {
+  type: Boolean,
+  default: false,
+},
+
     membershipExpiry: {
       type: Date,
       default: null,
