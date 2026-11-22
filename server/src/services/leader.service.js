@@ -373,14 +373,21 @@ const validateLocation = (position, data = {}) => {
     );
   }
 
-  if (config.scope === "regional_cabinet" ||
-      config.scope === "regional_youth_assembly") {
-    return {
-      county: undefined,
-      constituency: undefined,
-      ward: undefined,
-    };
-  }
+  if (
+  (
+    config.scope === "regional_cabinet" ||
+    config.scope === "regional_youth_assembly"
+  ) &&
+  !config.requiresCounty &&
+  !config.requiresConstituency &&
+  !config.requiresWard
+) {
+  return {
+    county: undefined,
+    constituency: undefined,
+    ward: undefined,
+  };
+}
 
   return {
     county,
@@ -483,8 +490,9 @@ const validateOfficeAssignment = async (
     query._id = { $ne: ignoreLeaderId };
   }
 
-  const existing = await Leader.findOne(query)
-    .select("_id position portfolioKey county constituency ward");
+const existing = await Leader.findOne(query)
+  .select("_id position portfolioKey county constituency ward");
+
 
   if (existing) {
     const portfolio = leaderData.portfolioKey
@@ -492,8 +500,8 @@ const validateOfficeAssignment = async (
       : "";
 
     throw new AppError(
-      `An active holder already exists for ${leaderData.position}${portfolio} in the specified jurisdiction.`,
-      409
+      409,
+      `An active holder already exists for ${leaderData.position}${portfolio} in the specified jurisdiction.`
     );
   }
 };
