@@ -120,6 +120,10 @@ const normalizeKenyanPhone = (phone) => {
 
 export const registerJVPAtOneLeader = async (req, res) => {
   try {
+        return res.status(403).json({
+      success: false,
+      message: "JVP @ 1 leaders registration is now closed.",
+    });
    const {
   fullName,
   position,

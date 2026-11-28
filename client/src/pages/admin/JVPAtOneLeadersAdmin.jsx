@@ -6,6 +6,7 @@ import {
   FaSearch,
   FaSyncAlt,
   FaUsers,
+  FaDownload,
 } from "react-icons/fa";
 
 import { getJVPAtOneLeaderRegistrations } from "../../services/jvpAtOneService";
@@ -52,6 +53,7 @@ export default function JVPAtOneLeadersAdmin() {
   const [status, setStatus] = useState("registered");
 
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
 
   const loadRegistrations = useCallback(
@@ -124,6 +126,132 @@ setPagination(
     });
   };
 
+  const handleDownloadCSV = async () => {
+    try {
+      setExporting(true);
+      setError("");
+
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("Administrator authentication is required.");
+      }
+
+      // Retrieve the first batch of matching registrations.
+      const firstResponse = await getJVPAtOneLeaderRegistrations(
+        {
+          search,
+          county,
+          constituency,
+          status,
+          page: 1,
+          limit: 100,
+        },
+        token
+      );
+
+      const firstBatch = Array.isArray(firstResponse?.data)
+        ? firstResponse.data
+        : [];
+
+      const allLeaders = [...firstBatch];
+
+      const totalPages =
+        firstResponse?.pagination?.totalPages || 1;
+
+      // Retrieve all remaining pages.
+      for (let page = 2; page <= totalPages; page++) {
+        const response = await getJVPAtOneLeaderRegistrations(
+          {
+            search,
+            county,
+            constituency,
+            status,
+            page,
+            limit: 100,
+          },
+          token
+        );
+
+        const batch = Array.isArray(response?.data)
+          ? response.data
+          : [];
+
+        allLeaders.push(...batch);
+      }
+
+      if (allLeaders.length === 0) {
+        throw new Error("There are no registrations to download.");
+      }
+
+      const headers = [
+        "Full Name",
+        "Position",
+        "Phone Number",
+        "County",
+        "Constituency",
+        "Ward",
+        "Pick-up Town",
+        "T-Shirt Size",
+        "Date Registered",
+        "Status",
+      ];
+
+      const escapeCSV = (value) => {
+        const text = String(value ?? "");
+        return `"${text.replace(/"/g, '""')}"`;
+      };
+
+      const rows = allLeaders.map((leader) => [
+        leader.fullName,
+        leader.position,
+        leader.phone,
+        leader.county,
+        leader.constituency,
+        leader.ward,
+        leader.pickupTown,
+        leader.tShirtSize,
+        leader.createdAt
+          ? new Date(leader.createdAt).toLocaleDateString("en-KE")
+          : "",
+        leader.registrationStatus,
+      ]);
+
+      const csvContent = [
+        headers.map(escapeCSV).join(","),
+        ...rows.map((row) => row.map(escapeCSV).join(",")),
+      ].join("\r\n");
+
+      // BOM ensures Excel handles UTF-8 characters correctly.
+      const blob = new Blob(
+        ["\uFEFF", csvContent],
+        { type: "text/csv;charset=utf-8;" }
+      );
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `JVP-At-One-Leaders-${new Date()
+        .toISOString()
+        .slice(0, 10)}.csv`;
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      URL.revokeObjectURL(url);
+
+      alert(
+        `Successfully downloaded ${allLeaders.length} leader registrations.`
+      );
+    } catch (err) {
+      setError(err.message || "Unable to download registrations.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="jvp-admin-container">
       <div className="jvp-admin-header">
@@ -162,9 +290,19 @@ setPagination(
       </div>
 
       <div className="jvp-section">
-        <div className="jvp-section-header">
-          <h2>Registered Leaders</h2>
-        </div>
+  <div className="jvp-section-header">
+    <h2>Registered Leaders</h2>
+
+    <button
+      type="button"
+      className="jvp-refresh-btn"
+      onClick={handleDownloadCSV}
+      disabled={exporting || loading || pagination.total === 0}
+    >
+      <FaDownload />
+      {exporting ? "Preparing Download..." : "Download CSV"}
+    </button>
+  </div>
 
         <form
           className="jvp-filter-form"

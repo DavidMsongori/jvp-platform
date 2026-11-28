@@ -1,154 +1,250 @@
 
+/* =========================================================
+   JVP @ 1 ANNIVERSARY — LEADERS REGISTRATION
+========================================================= */
+
 .leaders-registration-page {
   min-height: 100vh;
-  padding: 60px 20px;
-  background: #f4f6f8;
+  width: 100%;
   display: flex;
+  align-items: center;
   justify-content: center;
-  align-items: flex-start;
+  padding: 70px 24px;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(22, 131, 74, 0.10),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 90% 90%,
+      rgba(22, 131, 74, 0.08),
+      transparent 30%
+    ),
+    #f4f7f5;
+  font-family: inherit;
 }
+
+/* Decorative background elements */
+
+.leaders-registration-page::before,
+.leaders-registration-page::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.leaders-registration-page::before {
+  width: 380px;
+  height: 380px;
+  top: -190px;
+  right: -120px;
+  border: 1px solid rgba(22, 131, 74, 0.12);
+}
+
+.leaders-registration-page::after {
+  width: 280px;
+  height: 280px;
+  bottom: -140px;
+  left: -100px;
+  border: 1px solid rgba(22, 131, 74, 0.12);
+}
+
+/* Main container */
 
 .leaders-registration-container {
   width: 100%;
   max-width: 760px;
+  position: relative;
+  z-index: 1;
+  padding: 55px 60px;
   background: #ffffff;
-  padding: 40px;
-  border-radius: 16px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+  border: 1px solid #e7eee9;
+  border-radius: 20px;
+  box-shadow:
+    0 20px 60px rgba(20, 60, 35, 0.08),
+    0 3px 12px rgba(20, 60, 35, 0.03);
 }
+
+/* Header */
 
 .leaders-registration-header {
   text-align: center;
-  margin-bottom: 35px;
+  margin-bottom: 38px;
 }
 
 .leaders-registration-label {
-  display: inline-block;
-  color: #b8860b;
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 18px;
+  margin-bottom: 20px;
+  border-radius: 50px;
+  background: #e9f5ed;
+  border: 1px solid #d6eadc;
+  color: #16834a;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 2px;
-  margin-bottom: 12px;
+  text-transform: uppercase;
 }
 
 .leaders-registration-header h1 {
-  color: #123c2c;
-  font-size: 32px;
-  margin: 0 0 12px;
+  margin: 0 0 14px;
+  color: #153b27;
+  font-size: clamp(30px, 5vw, 42px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -1.2px;
 }
 
 .leaders-registration-header p {
-  color: #667085;
-  font-size: 15px;
-  line-height: 1.7;
+  max-width: 540px;
   margin: 0 auto;
-  max-width: 560px;
-}
-
-.leaders-registration-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
-}
-
-.leaders-registration-form .form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.leaders-registration-form label {
-  color: #26352e;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.leaders-registration-form input,
-.leaders-registration-form select {
-  width: 100%;
-  min-height: 48px;
-  padding: 12px 14px;
-  border: 1px solid #d6ddd8;
-  border-radius: 8px;
-  background: #ffffff;
-  color: #26352e;
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.leaders-registration-form input:focus,
-.leaders-registration-form select:focus {
-  border-color: #176b45;
-  box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.1);
-}
-
-.leaders-registration-form select:disabled {
-  background: #f1f3f2;
-  color: #98a29b;
-  cursor: not-allowed;
-}
-
-.leaders-submit-button {
-  grid-column: 1 / -1;
-  min-height: 50px;
-  border: none;
-  border-radius: 8px;
-  background: #176b45;
-  color: #ffffff;
+  color: #68766d;
   font-size: 15px;
+  line-height: 1.8;
+}
+
+/* Registration closed notice */
+
+.registration-closed-notice {
+  position: relative;
+  padding: 38px 35px;
+  text-align: center;
+  background: linear-gradient(
+    145deg,
+    #f5faf6 0%,
+    #edf6ef 100%
+  );
+  border: 1px solid #dcece0;
+  border-radius: 16px;
+}
+
+.registration-closed-icon {
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 22px;
+  border-radius: 50%;
+  background: #16834a;
+  box-shadow: 0 8px 22px rgba(22, 131, 74, 0.22);
+}
+
+.registration-closed-icon span {
+  color: #ffffff;
+  font-size: 38px;
   font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
+  line-height: 1;
 }
 
-.leaders-submit-button:hover {
-  background: #105536;
-  transform: translateY(-1px);
+.registration-closed-notice h2 {
+  margin: 0 0 16px;
+  color: #153b27;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
 }
 
-@media (max-width: 600px) {
+.registration-closed-notice p {
+  max-width: 550px;
+  margin: 0 auto 15px;
+  color: #53665a;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.registration-closed-notice p:last-child {
+  margin-bottom: 0;
+}
+
+/* Responsive design */
+
+@media (max-width: 768px) {
   .leaders-registration-page {
-    padding: 30px 14px;
+    min-height: 100vh;
+    padding: 45px 18px;
   }
 
   .leaders-registration-container {
-    padding: 25px 18px;
+    padding: 42px 30px;
+    border-radius: 17px;
+  }
+
+  .leaders-registration-header {
+    margin-bottom: 30px;
   }
 
   .leaders-registration-header h1 {
-    font-size: 26px;
+    font-size: 32px;
   }
 
-  .leaders-registration-form {
-    grid-template-columns: 1fr;
-    gap: 18px;
+  .leaders-registration-header p {
+    font-size: 14px;
+  }
+
+  .registration-closed-notice {
+    padding: 32px 24px;
+  }
+
+  .registration-closed-notice h2 {
+    font-size: 24px;
   }
 }
-.registration-error,
-.registration-success {
-  grid-column: 1 / -1;
-  padding: 14px 16px;
-  border-radius: 8px;
-  font-size: 14px;
-  line-height: 1.5;
-}
 
-.registration-error {
-  color: #b42318;
-  background: #fef3f2;
-  border: 1px solid #fecdca;
-}
+@media (max-width: 480px) {
+  .leaders-registration-page {
+    padding: 28px 14px;
+  }
 
-.registration-success {
-  color: #067647;
-  background: #ecfdf3;
-  border: 1px solid #abefc6;
-}
+  .leaders-registration-container {
+    padding: 32px 18px;
+    border-radius: 14px;
+  }
 
-.leaders-submit-button:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-  transform: none;
-}
+  .leaders-registration-label {
+    padding: 8px 14px;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
 
+  .leaders-registration-header h1 {
+    font-size: 28px;
+    letter-spacing: -0.7px;
+  }
+
+  .leaders-registration-header p {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .registration-closed-notice {
+    padding: 28px 17px;
+    border-radius: 12px;
+  }
+
+  .registration-closed-icon {
+    width: 65px;
+    height: 65px;
+    margin-bottom: 19px;
+  }
+
+  .registration-closed-icon span {
+    font-size: 32px;
+  }
+
+  .registration-closed-notice h2 {
+    font-size: 22px;
+  }
+
+  .registration-closed-notice p {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+}
