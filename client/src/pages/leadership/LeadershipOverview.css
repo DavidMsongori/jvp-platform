@@ -1,207 +1,564 @@
-/* ==========================================
-   PAGE
-========================================== */
+
+/* =====================================================
+   LEADERSHIP OVERVIEW PAGE
+===================================================== */
 
 .leadership-overview {
-
-    display: flex;
-    flex-direction: column;
-
-    gap: 30px;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  box-sizing: border-box;
 }
 
-/* ==========================================
-   HERO
-========================================== */
+/* =====================================================
+   LEADERSHIP WELCOME HERO
+===================================================== */
 
-.leadership-hero {
+.leadership-overview .leadership-welcome-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  width: 100%;
+  min-height: 270px;
+  padding: 38px 42px;
 
-    padding: 35px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  align-items: center;
+  gap: 45px;
 
-    border-radius: 20px;
+  box-sizing: border-box;
 
-    background: linear-gradient(
-        135deg,
-        #2563eb,
-        #1d4ed8
-    );
+  background: #032f5e !important;
+  background-image: linear-gradient(
+    120deg,
+    #032f5e 0%,
+    #064477 100%
+  ) !important;
 
-    color: white;
+  color: #ffffff !important;
+
+  border: 1px solid #174d79;
+  border-radius: 18px;
+
+  box-shadow: 0 10px 28px rgba(3, 47, 94, 0.14);
 }
 
-.leadership-hero h1 {
+/* =====================================================
+   WELCOME CONTENT
+===================================================== */
 
-    margin: 0;
+.leadership-welcome-content {
+  position: relative;
+  z-index: 1;
 
-    font-size: 2rem;
+  min-width: 0;
+  width: 100%;
 }
 
-.leadership-hero p {
+.leadership-welcome-label {
+  width: fit-content;
+  max-width: 100%;
 
-    margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
 
-    opacity: .95;
+  margin-bottom: 22px;
+  padding: 8px 12px;
 
-    line-height: 1.7;
+  color: #f4c542 !important;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(244, 197, 66, 0.25);
+  border-radius: 30px;
+
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
 }
 
-.leadership-completion {
-
-    text-align: center;
-
-    min-width: 170px;
-
-    background: rgba(255,255,255,.15);
-
-    padding: 25px;
-
-    border-radius: 18px;
-
-    backdrop-filter: blur(8px);
+.leadership-welcome-label svg {
+  flex-shrink: 0;
+  color: #f4c542;
 }
 
-.leadership-completion span {
+/* =====================================================
+   WELCOME HEADING
+===================================================== */
 
-    font-size: .9rem;
+.leadership-overview
+.leadership-welcome-content h1 {
+  display: block;
 
-    opacity: .9;
+  margin: 0;
+  padding: 0;
+
+  color: #ffffff !important;
+  background: transparent !important;
+
+  font-size: clamp(2rem, 3.2vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -1.2px;
 }
 
-.leadership-completion h2 {
+.leadership-overview
+.leadership-welcome-content h1 span {
+  display: inline-block;
 
-    margin-top: 10px;
+  margin-left: 9px;
 
-    font-size: 2.5rem;
+  color: #f4c542 !important;
+  background: transparent !important;
 }
 
-/* ==========================================
-   SUMMARY
-========================================== */
+/* =====================================================
+   WELCOME DESCRIPTION
+===================================================== */
+
+.leadership-welcome-description {
+  max-width: 560px;
+
+  margin: 16px 0 0;
+  padding: 0;
+
+  color: #e2edf7 !important;
+
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.8;
+}
+
+.leadership-welcome-description strong {
+  color: #ffffff !important;
+  font-weight: 750;
+}
+
+/* =====================================================
+   LEADERSHIP MESSAGE
+===================================================== */
+
+.leadership-welcome-role {
+  width: fit-content;
+  max-width: 100%;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-top: 25px;
+  padding: 11px 15px;
+
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.09);
+
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 9px;
+
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.leadership-welcome-role svg {
+  flex-shrink: 0;
+  color: #f4c542;
+}
+
+/* =====================================================
+   PROFILE COMPLETION PANEL
+===================================================== */
+
+.leadership-overview .leadership-profile-panel {
+  position: relative;
+  z-index: 1;
+
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+
+  display: flex;
+  flex-direction: column;
+
+  box-sizing: border-box;
+
+  color: #172b43 !important;
+  background: #ffffff !important;
+
+  border: 1px solid #edf1f5;
+  border-radius: 16px;
+
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+/* =====================================================
+   PROFILE PANEL HEADER
+===================================================== */
+
+.leadership-profile-header {
+  width: 100%;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.leadership-profile-eyebrow {
+  display: block;
+
+  margin: 0 0 7px;
+
+  color: #718096 !important;
+
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.leadership-profile-header h3 {
+  margin: 0;
+  padding: 0;
+
+  color: #172b43 !important;
+  background: transparent !important;
+
+  font-size: 1rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.leadership-profile-check {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #15803d !important;
+  background: #ecfdf3 !important;
+
+  border-radius: 11px;
+}
+
+/* =====================================================
+   PROFILE COMPLETION SCORE
+===================================================== */
+
+.leadership-profile-score {
+  width: 100%;
+
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin-top: 25px;
+}
+
+.leadership-profile-score strong {
+  display: inline-block;
+
+  margin: 0;
+  padding: 0;
+
+  color: #032f5e !important;
+  background: transparent !important;
+
+  border: 0 !important;
+  border-radius: 0 !important;
+
+  font-size: 2.8rem;
+  font-weight: 850;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+}
+
+.leadership-profile-score span {
+  display: inline-block;
+
+  color: #15803d !important;
+
+  font-size: 0.8rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+/* =====================================================
+   PROFILE PROGRESS BAR
+===================================================== */
+
+.leadership-profile-progress {
+  display: block;
+
+  width: 100%;
+  height: 9px;
+
+  margin-top: 18px;
+
+  overflow: hidden;
+
+  background: #e8edf3 !important;
+  border-radius: 20px;
+}
+
+.leadership-profile-progress-fill {
+  display: block;
+
+  height: 100%;
+  max-width: 100%;
+
+  background: #15966d !important;
+  border-radius: 20px;
+
+  transition: width 0.5s ease;
+}
+
+/* =====================================================
+   PROFILE MESSAGE
+===================================================== */
+
+.leadership-profile-message {
+  margin: 12px 0 0;
+  padding: 0;
+
+  color: #78879a !important;
+  background: transparent !important;
+
+  font-size: 0.76rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* =====================================================
+   LEADERSHIP STATISTICS
+===================================================== */
 
 .leadership-summary {
+  width: 100%;
 
-    display: grid;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
 
-    grid-template-columns: repeat(4,1fr);
-
-    gap: 20px;
+  box-sizing: border-box;
 }
 
 .summary-card {
+  min-width: 0;
+  padding: 23px;
 
-    background: white;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
 
-    border-radius: 16px;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 
-    padding: 25px;
-
-    border: 1px solid #e2e8f0;
-
-    transition: .25s;
+  box-sizing: border-box;
 }
 
 .summary-card:hover {
+  transform: translateY(-3px);
 
-    transform: translateY(-4px);
-
-    box-shadow: 0 15px 35px rgba(15,23,42,.08);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
 }
 
 .summary-card h4 {
+  margin: 0;
 
-    margin: 0;
-
-    color: #64748b;
-
-    font-size: .95rem;
+  color: #64748b;
+  font-size: 0.88rem;
+  font-weight: 600;
 }
 
 .summary-card h2 {
+  margin: 12px 0 0;
 
-    margin-top: 12px;
-
-    color: #0f172a;
-
-    font-size: 2rem;
+  color: #0f172a;
+  font-size: 1.9rem;
+  font-weight: 800;
 }
 
-/* ==========================================
-   CONTENT GRID
-========================================== */
+/* =====================================================
+   LEADERSHIP CONTENT GRID
+===================================================== */
 
 .leadership-overview-grid {
+  width: 100%;
+  min-width: 0;
 
-    display: grid;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
 
-    grid-template-columns: repeat(2,1fr);
+  box-sizing: border-box;
+}
 
+/* =====================================================
+   TABLET - LARGE
+===================================================== */
+
+@media (max-width: 1100px) {
+  .leadership-overview .leadership-welcome-hero {
+    grid-template-columns: minmax(0, 1fr) 275px;
     gap: 25px;
+    padding: 30px;
+  }
+
+  .leadership-overview .leadership-profile-panel {
+    padding: 21px;
+  }
+
+  .leadership-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-/* ==========================================
-   RESPONSIVE
-========================================== */
+/* =====================================================
+   TABLET - SMALL
+===================================================== */
 
-@media (max-width:1200px){
+@media (max-width: 850px) {
+  .leadership-overview .leadership-welcome-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 25px;
+  }
 
-    .leadership-summary{
+  .leadership-overview .leadership-profile-panel {
+    max-width: 100%;
+  }
 
-        grid-template-columns:repeat(2,1fr);
-    }
-
+  .leadership-overview-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
-@media (max-width:992px){
+/* =====================================================
+   MOBILE
+===================================================== */
 
-    .leadership-overview-grid{
+@media (max-width: 600px) {
+  .leadership-overview {
+    gap: 20px;
+  }
 
-        grid-template-columns:1fr;
-    }
+  .leadership-overview .leadership-welcome-hero {
+    padding: 24px 20px;
+    gap: 24px;
+    border-radius: 15px;
+  }
 
+  .leadership-welcome-label {
+    margin-bottom: 18px;
+    font-size: 0.64rem;
+  }
+
+  .leadership-overview
+  .leadership-welcome-content h1 {
+    font-size: 1.85rem;
+    line-height: 1.3;
+    letter-spacing: -0.7px;
+  }
+
+  .leadership-overview
+  .leadership-welcome-content h1 span {
+    margin-left: 5px;
+  }
+
+  .leadership-welcome-description {
+    margin-top: 12px;
+    font-size: 0.86rem;
+  }
+
+  .leadership-welcome-role {
+    margin-top: 18px;
+    padding: 10px 12px;
+    font-size: 0.72rem;
+  }
+
+  .leadership-overview .leadership-profile-panel {
+    padding: 19px;
+  }
+
+  .leadership-profile-score {
+    margin-top: 20px;
+  }
+
+  .leadership-profile-score strong {
+    font-size: 2.5rem;
+  }
+
+  .leadership-profile-message {
+    font-size: 0.72rem;
+  }
+
+  .leadership-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .summary-card {
+    padding: 17px;
+  }
+
+  .summary-card h4 {
+    font-size: 0.78rem;
+  }
+
+  .summary-card h2 {
+    font-size: 1.55rem;
+  }
+
+  .leadership-overview-grid {
+    gap: 17px;
+  }
 }
 
-@media (max-width:768px){
+/* =====================================================
+   VERY SMALL MOBILE
+===================================================== */
 
-    .leadership-hero{
+@media (max-width: 380px) {
+  .leadership-overview .leadership-welcome-hero {
+    padding: 20px 16px;
+  }
 
-        flex-direction:column;
+  .leadership-overview
+  .leadership-welcome-content h1 {
+    font-size: 1.6rem;
+  }
 
-        align-items:flex-start;
+  .leadership-profile-header h3 {
+    font-size: 0.9rem;
+  }
 
-        gap:25px;
-    }
+  .leadership-profile-score strong {
+    font-size: 2.25rem;
+  }
 
-    .leadership-summary{
-
-        grid-template-columns:1fr;
-    }
-
-    .leadership-completion{
-
-        width:100%;
-    }
-
-    .leadership-hero h1{
-
-        font-size:1.6rem;
-    }
-
+  .leadership-summary {
+    grid-template-columns: 1fr;
+  }
 }
 
-@media (max-width:480px){
+/* =====================================================
+   REDUCED MOTION
+===================================================== */
 
-    .leadership-hero{
+@media (prefers-reduced-motion: reduce) {
+  .summary-card,
+  .leadership-profile-progress-fill {
+    transition: none;
+  }
 
-        padding:25px;
-    }
-
-    .summary-card{
-
-        padding:20px;
-    }
-
+  .summary-card:hover {
+    transform: none;
+  }
 }

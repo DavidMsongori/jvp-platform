@@ -34,19 +34,6 @@ import {
  *
  * This definition is shared with the Admin Dashboard.
  */
-const genuineMemberFilter = {
-  $or: [
-    {
-      source: "imported",
-      accountActivated: true,
-    },
-    {
-      source: "new",
-      membershipStatus: "active",
-      membershipFeePaid: true,
-    },
-  ],
-};
 
 
 /* ==========================================================
@@ -91,78 +78,67 @@ export const getMembers = async (query = {}) => {
       emailVerified === "true";
   }
 
-  /* ======================================================
+   /* ======================================================
      MEMBER FILTERS
   ====================================================== */
 
-  const memberFilters = {
-    ...genuineMemberFilter,
-  };
+  const memberFilters = {};
 
   if (county) {
     memberFilters.county = county;
   }
 
   if (membershipStatus) {
-    memberFilters.membershipStatus =
-      membershipStatus;
+    memberFilters.membershipStatus = membershipStatus;
   }
 
   if (membershipType) {
-    memberFilters.membershipType =
-      membershipType;
+    memberFilters.membershipType = membershipType;
   }
 
-  /* ======================================================
+    /* ======================================================
      SEARCH
   ====================================================== */
 
   if (search.trim()) {
-    memberFilters.$and = [
-      genuineMemberFilter,
+    memberFilters.$or = [
       {
-        $or: [
-          {
-            firstName: {
-              $regex: search.trim(),
-              $options: "i",
-            },
-          },
-          {
-            middleName: {
-              $regex: search.trim(),
-              $options: "i",
-            },
-          },
-          {
-            lastName: {
-              $regex: search.trim(),
-              $options: "i",
-            },
-          },
-          {
-            memberNumber: {
-              $regex: search.trim(),
-              $options: "i",
-            },
-          },
-          {
-            nationalId: {
-              $regex: search.trim(),
-              $options: "i",
-            },
-          },
-          {
-            phone: {
-              $regex: search.trim(),
-              $options: "i",
-            },
-          },
-        ],
+        firstName: {
+          $regex: search.trim(),
+          $options: "i",
+        },
+      },
+      {
+        middleName: {
+          $regex: search.trim(),
+          $options: "i",
+        },
+      },
+      {
+        lastName: {
+          $regex: search.trim(),
+          $options: "i",
+        },
+      },
+      {
+        memberNumber: {
+          $regex: search.trim(),
+          $options: "i",
+        },
+      },
+      {
+        nationalId: {
+          $regex: search.trim(),
+          $options: "i",
+        },
+      },
+      {
+        phone: {
+          $regex: search.trim(),
+          $options: "i",
+        },
       },
     ];
-
-    delete memberFilters.$or;
   }
 
   /* ======================================================
@@ -210,64 +186,118 @@ export const getMembers = async (query = {}) => {
       .limit(pageSize)
       .lean();
 
-  const filteredMembers =
-    members.filter(
-      (member) => member.user
-    );
+  const hasUserFilters =
+    Object.keys(userFilters).length > 0;
 
-  /* ======================================================
+  const filteredMembers = hasUserFilters
+    ? members.filter((member) => member.user)
+    : members;
+
+    /* ======================================================
      SUMMARY
   ====================================================== */
+const [
+  totalMembers,
+  activatedMembers,
+  importedMembers,
+  newMembers,
+  expiredMembers,
+  activatedByCounty,
+  totalByCounty,
+] = await Promise.all([
+  Member.countDocuments({}),
 
-  const [
-    activatedMembers,
-    importedMembers,
-    newMembers,
-    expiredMembers,
-  ] = await Promise.all([
-    Member.countDocuments({
-      source: "imported",
-      accountActivated: true,
-    }),
+  Member.countDocuments({
+    accountActivated: true,
+  }),
 
-    Member.countDocuments({
-      source: "imported",
-      accountActivated: false,
-    }),
+  Member.countDocuments({
+    source: "imported",
+    accountActivated: false,
+  }),
 
-    Member.countDocuments({
-      source: "new",
-      membershipStatus: "active",
-      membershipFeePaid: true,
-    }),
+  Member.countDocuments({
+    source: "new",
+  }),
 
-    Member.countDocuments({
-      membershipStatus: "expired",
-    }),
-  ]);
+  Member.countDocuments({
+    membershipStatus: "expired",
+  }),
 
-  const totalMembers =
-    activatedMembers +
-    newMembers;
+  // Activated members grouped by county
+  Member.aggregate([
+    {
+      $match: {
+        accountActivated: true,
+      },
+    },
+    {
+      $group: {
+        _id: {
+          $ifNull: [
+            { $cond: [{ $eq: ["$county", ""] }, null, "$county"] },
+            "Not Specified",
+          ],
+        },
+        count: { $sum: 1 },
+      },
+    },
+    {
+      $sort: {
+        count: -1,
+        _id: 1,
+      },
+    },
+  ]),
 
-  const summary = {
-    totalMembers,
-    activatedMembers,
-    importedMembers,
-    newMembers,
-    expiredMembers,
-  };
+  // All members grouped by county
+  Member.aggregate([
+    {
+      $group: {
+        _id: {
+          $ifNull: [
+            { $cond: [{ $eq: ["$county", ""] }, null, "$county"] },
+            "Not Specified",
+          ],
+        },
+        count: { $sum: 1 },
+      },
+    },
+    {
+      $sort: {
+        count: -1,
+        _id: 1,
+      },
+    },
+  ]),
+]);
+
+const summary = {
+  totalMembers,
+  activatedMembers,
+  importedMembers,
+  newMembers,
+  expiredMembers,
+};
+
 
   /* ======================================================
      RESPONSE
   ====================================================== */
 
-  return {
-    summary,
+  
+return {
+  summary,
 
-    members: filteredMembers,
+  distribution: {
+    activatedByCounty,
+    totalByCounty,
+  },
 
-    pagination: {
+  members: filteredMembers,
+
+  pagination: {
+
       page: pageNumber,
       limit: pageSize,
       total,

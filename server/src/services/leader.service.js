@@ -35,12 +35,15 @@ const MEMBER_POPULATE = {
     "middleName",
     "lastName",
     "profilePhoto",
+    "phone",
     "county",
     "constituency",
     "ward",
     "gender",
     "membershipStatus",
     "membershipType",
+    "profileCompletion",
+    "accountActivated",
     "user",
   ].join(" "),
 };
@@ -892,196 +895,1067 @@ async getPublicLeaders(filters = {}) {
   |--------------------------------------------------------------------------
   */
 
-  async getLeadershipMembers(userOrId, filters = {}) {
-    const userId = getCurrentUserId(userOrId);
+  
 
-    if (!userId || !toObjectId(userId)) {
-      throw new AppError(
-        "A valid authenticated user is required.",
-        401
+
+async getLeadershipMembers(userOrId, filters = {}) {
+  const userId = getCurrentUserId(userOrId);
+
+  if (!userId || !toObjectId(userId)) {
+    throw new AppError(
+      "A valid authenticated user is required.",
+      401
+    );
+  }
+
+  /* ==========================================================
+     1. RESOLVE MEMBER AND ACTIVE LEADERSHIP
+  ========================================================== */
+
+  const member = await Member.findOne({ user: userId });
+
+  if (!member) {
+    throw new AppError(
+      "No JVP membership record is linked to this user.",
+      404
+    );
+  }
+
+  const leader = await Leader.findOne({
+    member: member._id,
+    status: ACTIVE_STATUS,
+    isActive: true,
+  }).populate(MEMBER_POPULATE);
+
+  if (!leader) {
+    throw new AppError(
+      "You do not currently hold an active JVP leadership position.",
+      403
+    );
+  }
+
+  const position = leader.position;
+
+  const scope = String(
+    leader.scope || ""
+  ).toLowerCase();
+
+  const level = String(
+    leader.level || ""
+  ).toLowerCase();
+
+  const isRegionalCabinet =
+    scope === "regional_cabinet" ||
+    level === LEADERSHIP_LEVELS.REGIONAL_CABINET;
+
+  const isRegionalSpeaker =
+    position === LEADERSHIP_OFFICES.REGIONAL_SPEAKER;
+
+  const isRegionalMP = [
+    LEADERSHIP_OFFICES.ELECTED_MP,
+    LEADERSHIP_OFFICES.NOMINATED_MP,
+  ].includes(position);
+
+  const isCountyCabinet =
+    scope === "county_cabinet" ||
+    level === LEADERSHIP_LEVELS.COUNTY_CABINET;
+
+  const isCountySpeaker =
+    position === LEADERSHIP_OFFICES.COUNTY_SPEAKER;
+
+  const isElectedMCA =
+    position === LEADERSHIP_OFFICES.ELECTED_MCA;
+
+  const isNominatedMCA =
+    position === LEADERSHIP_OFFICES.NOMINATED_MCA;
+
+  const isCouncilGovernor =
+    position === LEADERSHIP_OFFICES.COUNCIL_GOVERNOR ||
+    level === LEADERSHIP_LEVELS.COUNCIL_OF_GOVERNORS;
+
+  /* ==========================================================
+     2. PAGINATION
+  ========================================================== */
+
+  const page = Math.max(
+    1,
+    Number.parseInt(filters.page, 10) || 1
+  );
+
+  const limit = Math.min(
+    100,
+    Math.max(
+      1,
+      Number.parseInt(filters.limit, 10) || 20
+    )
+  );
+
+  const skip = (page - 1) * limit;
+
+  /* ==========================================================
+     3. SHARED HELPERS
+  ========================================================== */
+
+  const makeView = ({
+    pageTitle,
+    pageDescription,
+    countLabel,
+    directoryTitle,
+    directoryDescription,
+    distributionTitle,
+    distributionDescription,
+    groupLabel,
+    showLeadershipPosition = false,
+    hideMembershipFilters = false,
+  }) => ({
+    pageTitle,
+    pageDescription,
+    countLabel,
+    directoryTitle,
+    directoryDescription,
+    distributionTitle,
+    distributionDescription,
+    groupLabel,
+    showLeadershipPosition,
+    hideMembershipFilters,
+  });
+
+  const normalizeForComparison = (value) =>
+    String(value || "")
+      .trim()
+      .toLowerCase();
+
+  const validateFixedJurisdiction = (jurisdiction) => {
+    for (const field of [
+      "county",
+      "constituency",
+      "ward",
+    ]) {
+      if (!hasValue(filters[field])) continue;
+
+      const requested = normalizeLocation(
+        filters[field]
       );
-    }
 
-    const member = await Member.findOne({ user: userId });
+      const permitted = jurisdiction[field];
 
-    if (!member) {
-      throw new AppError(
-        "No JVP membership record is linked to this user.",
-        404
-      );
-    }
-
-    const leader = await Leader.findOne({
-      member: member._id,
-      status: ACTIVE_STATUS,
-      isActive: true,
-    }).populate(MEMBER_POPULATE);
-
-    if (!leader) {
-      throw new AppError(
-        "You do not currently hold an active JVP leadership position.",
-        403
-      );
-    }
-
-    const jurisdiction = {};
-
-    if (leader.scope === "county_cabinet" ||
-        leader.scope === "county_youth_assembly" ||
-        leader.position === LEADERSHIP_OFFICES.COUNCIL_GOVERNOR) {
-      jurisdiction.county = leader.county;
-    }
-
-    if (leader.reportVisibility === "constituency") {
-      jurisdiction.county = leader.county;
-      jurisdiction.constituency = leader.constituency;
-    }
-
-    if (leader.reportVisibility === "ward") {
-      jurisdiction.county = leader.county;
-      jurisdiction.constituency = leader.constituency;
-      jurisdiction.ward = leader.ward;
-    }
-
-    const memberFilter = {};
-
-    for (const field of ["county", "constituency", "ward"]) {
-      if (jurisdiction[field]) {
-        memberFilter[field] = jurisdiction[field];
+      if (
+        permitted &&
+        normalizeForComparison(requested) !==
+          normalizeForComparison(permitted)
+      ) {
+        throw new AppError(
+          `You cannot view records outside your ${field} jurisdiction.`,
+          403
+        );
       }
     }
+  };
 
-    if (hasValue(filters.county) &&
-        jurisdiction.county &&
-        normalizeLocation(filters.county).toLowerCase() !==
-          String(jurisdiction.county).toLowerCase()) {
-      throw new AppError(
-        "You cannot view membership data outside your county jurisdiction.",
-        403
+  const addOptionalLocationFilters = (
+    memberFilter,
+    jurisdiction,
+    allowedFields = []
+  ) => {
+    for (const field of [
+      "county",
+      "constituency",
+      "ward",
+    ]) {
+      // Fixed jurisdiction always takes precedence.
+      if (jurisdiction[field]) {
+        memberFilter[field] = jurisdiction[field];
+        continue;
+      }
+
+      // Only explicitly permitted optional filters
+      // can narrow the directory.
+      if (
+        hasValue(filters[field]) &&
+        allowedFields.includes(field)
+      ) {
+        memberFilter[field] = normalizeLocation(
+          filters[field]
+        );
+      }
+    }
+  };
+
+  const makeSearchExpression = () => {
+    if (!hasValue(filters.search)) return null;
+
+    return new RegExp(
+      escapeRegex(String(filters.search).trim()),
+      "i"
+    );
+  };
+
+  const buildPagination = (total) => ({
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
+    hasNextPage: page * limit < total,
+    hasPreviousPage: page > 1,
+  });
+
+  const makeDistribution = (primary = []) => ({
+    primary,
+    byCounty: [],
+    byConstituency: [],
+    byWard: [],
+    byMembershipType: [],
+  });
+
+  /**
+   * Search populated leadership appointment records.
+   */
+  const filterLeadershipRecords = (records) => {
+    const search = makeSearchExpression();
+
+    if (!search) return records;
+
+    return records.filter((item) =>
+      [
+        item.firstName,
+        item.middleName,
+        item.lastName,
+        item.fullName,
+        item.memberNumber,
+        item.phone,
+        item.county,
+        item.constituency,
+        item.ward,
+        item.leadershipPosition,
+        item.appointmentType,
+      ].some((value) =>
+        search.test(String(value || ""))
+      )
+    );
+  };
+
+  /**
+   * Build a distribution from the actual displayed
+   * leadership records.
+   *
+   * This ensures records without a populated member
+   * are never counted in the distribution.
+   */
+  const groupLeadershipRecords = (
+    records,
+    field
+  ) => {
+    const groups = new Map();
+
+    for (const record of records) {
+      const value = record[field] || "Unassigned";
+
+      groups.set(
+        value,
+        (groups.get(value) || 0) + 1
       );
     }
 
-    if (hasValue(filters.constituency) &&
-        jurisdiction.constituency &&
-        normalizeLocation(filters.constituency).toLowerCase() !==
-          String(jurisdiction.constituency).toLowerCase()) {
-      throw new AppError(
-        "You cannot view membership data outside your constituency jurisdiction.",
-        403
-      );
-    }
+    return Array.from(groups.entries())
+      .map(([name, count]) => ({
+        _id: name,
+        count,
+      }))
+      .sort((a, b) => {
+        if (b.count !== a.count) {
+          return b.count - a.count;
+        }
 
-    if (hasValue(filters.ward) &&
-        jurisdiction.ward &&
-        normalizeLocation(filters.ward).toLowerCase() !==
-          String(jurisdiction.ward).toLowerCase()) {
-      throw new AppError(
-        "You cannot view membership data outside your ward jurisdiction.",
-        403
-      );
-    }
+        return String(a._id).localeCompare(
+          String(b._id)
+        );
+      });
+  };
 
-    if (hasValue(filters.county) && !jurisdiction.county) {
-      memberFilter.county = normalizeLocation(filters.county);
-    }
+  /**
+   * Fetch active appointments and attach their
+   * linked member details.
+   */
+  const getLeadershipDirectory = async (
+    leadershipFilter,
+    sort = { createdAt: -1 }
+  ) => {
+    const appointments = await Leader.find({
+      ...leadershipFilter,
+      member: { $ne: null },
+    })
+      .populate(MEMBER_POPULATE)
+      .sort(sort)
+      .lean();
 
-    if (hasValue(filters.constituency) && !jurisdiction.constituency) {
-      memberFilter.constituency =
-        normalizeLocation(filters.constituency);
-    }
+    return appointments
+      .filter((appointment) => appointment.member)
+      .map((appointment) => ({
+        ...appointment.member,
 
-    if (hasValue(filters.ward) && !jurisdiction.ward) {
-      memberFilter.ward = normalizeLocation(filters.ward);
-    }
+        leadershipPosition: appointment.position,
 
-    if (hasValue(filters.membershipStatus)) {
-      memberFilter.membershipStatus = filters.membershipStatus;
-    }
+        appointmentType: appointment.appointmentType,
 
-    if (hasValue(filters.membershipType)) {
-      memberFilter.membershipType = filters.membershipType;
-    }
+        leadershipAppointmentId: appointment._id,
 
-    if (hasValue(filters.search)) {
-      const expression = new RegExp(
-        escapeRegex(filters.search.trim()),
-        "i"
-      );
-
-      memberFilter.$or = [
-        { firstName: expression },
-        { middleName: expression },
-        { lastName: expression },
-        { memberNumber: expression },
-        { county: expression },
-        { constituency: expression },
-        { ward: expression },
-      ];
-    }
+        fullName: getMemberName(appointment.member),
+      }));
+  };
 
 
-    const [members, total, countyDistribution, membershipDistribution] =
-      await Promise.all([
-        Member.find(memberFilter)
-  .select(
-    "memberNumber firstName middleName lastName profilePhoto county constituency ward gender membershipStatus membershipType createdAt"
-  )
-  .sort({ createdAt: -1 })
-  .lean(),
+  /* ==========================================================
+     5. REGIONAL YOUTH ASSEMBLY SPEAKER
 
-        Member.countDocuments(memberFilter),
+     Only active elected and nominated Regional Youth MPs.
 
-        Member.aggregate([
-          { $match: memberFilter },
-          {
-            $group: {
-              _id: "$county",
-              count: { $sum: 1 },
-            },
-          },
-          { $sort: { count: -1, _id: 1 } },
-        ]),
+     The level is explicitly enforced. We do not copy the
+     speaker's scope or level into the query.
+  ========================================================== */
 
-        Member.aggregate([
-          { $match: memberFilter },
-          {
-            $group: {
-              _id: "$membershipType",
-              count: { $sum: 1 },
-            },
-          },
-          { $sort: { count: -1, _id: 1 } },
-        ]),
-      ]);
+  if (isRegionalSpeaker) {
+    const leadershipFilter = {
+      level: LEADERSHIP_LEVELS.REGIONAL_YOUTH_ASSEMBLY,
+
+      position: {
+        $in: [
+          LEADERSHIP_OFFICES.ELECTED_MP,
+          LEADERSHIP_OFFICES.NOMINATED_MP,
+        ],
+      },
+
+      status: ACTIVE_STATUS,
+      isActive: true,
+    };
+
+    let records = await getLeadershipDirectory(
+      leadershipFilter,
+      {
+        county: 1,
+        constituency: 1,
+        createdAt: -1,
+      }
+    );
+
+    records = filterLeadershipRecords(records);
+
+    const total = records.length;
+
+    const distribution = makeDistribution(
+      groupLeadershipRecords(records, "county")
+    );
 
     return {
       leadership: serializeLeader(leader),
-      jurisdiction,
-     summary: {
-  totalMembers: total,
-  activeMembers: await Member.countDocuments({
-    ...memberFilter,
-    membershipStatus: "active",
-  }),
-},
-      distribution: {
-        byCounty: countyDistribution,
-        byMembershipType: membershipDistribution,
+
+      jurisdiction: {
+        scope: "regional",
       },
-      members: members.map((item) => ({
-        ...item,
-        fullName: getMemberName(item),
-      })),
-      pagination: {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(total / limit),
-        hasNextPage: page * limit < total,
-        hasPreviousPage: page > 1,
+
+      view: makeView({
+        pageTitle: "Regional Youth Assembly",
+
+        pageDescription:
+          "View elected and nominated Youth Members of Parliament across the Coast Region.",
+
+        countLabel: "Youth MPs",
+
+        directoryTitle:
+          "Regional Youth Assembly Members",
+
+        directoryDescription:
+          "Elected and nominated Youth MPs serving across the region.",
+
+        distributionTitle:
+          "Youth MPs by County",
+
+        distributionDescription:
+          "Distribution of elected and nominated Youth MPs across the counties.",
+
+        groupLabel: "County",
+
+        showLeadershipPosition: true,
+
+        hideMembershipFilters: true,
+      }),
+
+      summary: {
+        totalMembers: total,
+        activeMembers: total,
       },
+
+      distribution,
+
+      members: records.slice(
+        skip,
+        skip + limit
+      ),
+
+      pagination: buildPagination(total),
     };
   }
+
+  /* ==========================================================
+     6. COUNTY YOUTH ASSEMBLY SPEAKER
+
+     Only elected and nominated MCAs from the Speaker's
+     assigned county.
+
+     County is enforced using the authenticated Leader
+     appointment, never a request parameter.
+  ========================================================== */
+
+  if (isCountySpeaker) {
+    if (!leader.county) {
+      throw new AppError(
+        "Your County Youth Assembly Speaker appointment has no assigned county.",
+        403
+      );
+    }
+
+    const jurisdiction = {
+      county: leader.county,
+    };
+
+    validateFixedJurisdiction(jurisdiction);
+
+    const leadershipFilter = {
+      level: LEADERSHIP_LEVELS.COUNTY_YOUTH_ASSEMBLY,
+
+      county: leader.county,
+
+      position: {
+        $in: [
+          LEADERSHIP_OFFICES.ELECTED_MCA,
+          LEADERSHIP_OFFICES.NOMINATED_MCA,
+        ],
+      },
+
+      status: ACTIVE_STATUS,
+      isActive: true,
+    };
+
+    // A constituency filter can only narrow the
+    // Speaker's own county.
+    if (hasValue(filters.constituency)) {
+      leadershipFilter.constituency =
+        normalizeLocation(filters.constituency);
+    }
+
+    let records = await getLeadershipDirectory(
+      leadershipFilter,
+      {
+        constituency: 1,
+        createdAt: -1,
+      }
+    );
+
+    records = filterLeadershipRecords(records);
+
+    const total = records.length;
+
+    const distribution = makeDistribution(
+      groupLeadershipRecords(
+        records,
+        "constituency"
+      )
+    );
+
+    return {
+      leadership: serializeLeader(leader),
+
+      jurisdiction,
+
+      view: makeView({
+        pageTitle: "County Youth Assembly",
+
+        pageDescription:
+          `View elected and nominated MCAs serving in ${leader.county}.`,
+
+        countLabel: "County MCAs",
+
+        directoryTitle:
+          "County Youth Assembly Members",
+
+        directoryDescription:
+          `Only elected and nominated MCAs from ${leader.county}.`,
+
+        distributionTitle:
+          "MCAs by Constituency",
+
+        distributionDescription:
+          `Distribution of elected and nominated MCAs within ${leader.county}.`,
+
+        groupLabel: "Constituency",
+
+        showLeadershipPosition: true,
+
+        hideMembershipFilters: true,
+      }),
+
+      summary: {
+        totalMembers: total,
+        activeMembers: total,
+      },
+
+      distribution,
+
+      members: records.slice(
+        skip,
+        skip + limit
+      ),
+
+      pagination: buildPagination(total),
+    };
+  }
+
+  /* ==========================================================
+     7. GENERAL MEMBERSHIP VIEWS
+  ========================================================== */
+
+  const jurisdiction = {};
+
+  let allowedLocationFilters = [];
+
+  let distributionField = "county";
+
+  let view = null;
+
+  /* ----------------------------------------------------------
+     REGIONAL CABINET
+     All activated JVP members across the Coast Region.
+     Optional filters can narrow the directory.
+  ---------------------------------------------------------- */
+
+  if (isRegionalCabinet) {
+    allowedLocationFilters = [
+      "county",
+      "constituency",
+      "ward",
+    ];
+
+    distributionField = "county";
+
+    view = makeView({
+      pageTitle: "Regional Membership",
+
+      pageDescription:
+        "View JVP membership across all Coast counties.",
+
+      countLabel: "Total Members",
+
+      directoryTitle:
+        "Regional Membership Directory",
+
+      directoryDescription:
+        "Activated JVP members across the Coast Region.",
+
+      distributionTitle:
+        "Members by County",
+
+      distributionDescription:
+        "Distribution of activated JVP members across the counties.",
+
+      groupLabel: "County",
+    });
+  }
+
+  /* ----------------------------------------------------------
+     REGIONAL YOUTH MP
+     General membership within assigned constituency.
+     Distribution by ward.
+  ---------------------------------------------------------- */
+
+  else if (isRegionalMP) {
+    jurisdiction.county = leader.county;
+
+    jurisdiction.constituency =
+      leader.constituency;
+
+    distributionField = "ward";
+
+    view = makeView({
+      pageTitle: "Constituency Membership",
+
+      pageDescription:
+        "View general JVP membership within your assigned constituency.",
+
+      countLabel: "Total Members",
+
+      directoryTitle:
+        "Constituency Membership Directory",
+
+      directoryDescription:
+        "Activated JVP members within your assigned constituency.",
+
+      distributionTitle:
+        "Members by Ward",
+
+      distributionDescription:
+        "Distribution of members across wards in your constituency.",
+
+      groupLabel: "Ward",
+    });
+  }
+
+  /* ----------------------------------------------------------
+     COUNTY CABINET
+     General membership within assigned county.
+     Distribution by constituency.
+  ---------------------------------------------------------- */
+
+  else if (isCountyCabinet || isCouncilGovernor) {
+  jurisdiction.county = leader.county;
+
+  allowedLocationFilters = [
+    "constituency",
+    "ward",
+  ];
+
+  distributionField = "constituency";
+
+  const isGovernor = isCouncilGovernor;
+
+  view = makeView({
+    pageTitle: isGovernor
+      ? "County Membership"
+      : "County Membership",
+
+    pageDescription: isGovernor
+      ? `View general JVP membership within ${leader.county} County.`
+      : "View general JVP membership within your assigned county.",
+
+    countLabel: "Total Members",
+
+    directoryTitle: "County Membership Directory",
+
+    directoryDescription: isGovernor
+      ? `Activated JVP members within ${leader.county} County.`
+      : "Activated JVP members within your county.",
+
+    distributionTitle: "Members by Constituency",
+
+    distributionDescription: isGovernor
+      ? `Distribution of members across constituencies in ${leader.county} County.`
+      : "Distribution of members across constituencies in your county.",
+
+    groupLabel: "Constituency",
+  });
+}
+
+  /* ----------------------------------------------------------
+     ELECTED MCA
+     General membership within assigned ward.
+  ---------------------------------------------------------- */
+
+  else if (isElectedMCA) {
+    jurisdiction.county = leader.county;
+
+    jurisdiction.constituency =
+      leader.constituency;
+
+    jurisdiction.ward = leader.ward;
+
+    distributionField = "membershipType";
+
+    view = makeView({
+      pageTitle: "Ward Membership",
+
+      pageDescription:
+        "View general JVP membership within your elected ward.",
+
+      countLabel: "Total Members",
+
+      directoryTitle:
+        "Ward Membership Directory",
+
+      directoryDescription:
+        "Activated JVP members within your assigned ward.",
+
+      distributionTitle:
+        "Ward Membership by Type",
+
+      distributionDescription:
+        "Membership composition within your assigned ward.",
+
+      groupLabel: "Membership Type",
+    });
+  }
+
+  /* ----------------------------------------------------------
+     NOMINATED MCA
+     General membership within assigned county.
+     Distribution by constituency.
+  ---------------------------------------------------------- */
+
+  else if (isNominatedMCA) {
+    jurisdiction.county = leader.county;
+
+    allowedLocationFilters = [
+      "constituency",
+      "ward",
+    ];
+
+    distributionField = "constituency";
+
+    view = makeView({
+      pageTitle: "County Membership",
+
+      pageDescription:
+        "View general JVP membership within your assigned county.",
+
+      countLabel: "Total Members",
+
+      directoryTitle:
+        "County Membership Directory",
+
+      directoryDescription:
+        "Activated JVP members within your county.",
+
+      distributionTitle:
+        "Members by Constituency",
+
+      distributionDescription:
+        "Distribution of members across constituencies in your county.",
+
+      groupLabel: "Constituency",
+    });
+  }
+
+  /* ----------------------------------------------------------
+     OTHER WARD-LEVEL LEADERS
+  ---------------------------------------------------------- */
+
+  else if (
+    leader.reportVisibility === "ward" &&
+    leader.county &&
+    leader.constituency &&
+    leader.ward
+  ) {
+    jurisdiction.county = leader.county;
+
+    jurisdiction.constituency =
+      leader.constituency;
+
+    jurisdiction.ward = leader.ward;
+
+    distributionField = "membershipType";
+
+    view = makeView({
+      pageTitle: "Ward Membership",
+
+      pageDescription:
+        "View general JVP membership within your assigned ward.",
+
+      countLabel: "Total Members",
+
+      directoryTitle:
+        "Ward Membership Directory",
+
+      directoryDescription:
+        "Activated JVP members within your assigned ward.",
+
+      distributionTitle:
+        "Ward Membership by Type",
+
+      distributionDescription:
+        "Membership composition within your assigned ward.",
+
+      groupLabel: "Membership Type",
+    });
+  }
+
+  /* ----------------------------------------------------------
+     OTHER CONSTITUENCY-LEVEL LEADERS
+  ---------------------------------------------------------- */
+
+  else if (
+    leader.reportVisibility === "constituency" &&
+    leader.county &&
+    leader.constituency
+  ) {
+    jurisdiction.county = leader.county;
+
+    jurisdiction.constituency =
+      leader.constituency;
+
+    distributionField = "ward";
+
+    view = makeView({
+      pageTitle: "Constituency Membership",
+
+      pageDescription:
+        "View general JVP membership within your assigned constituency.",
+
+      countLabel: "Total Members",
+
+      directoryTitle:
+        "Constituency Membership Directory",
+
+      directoryDescription:
+        "Activated JVP members within your assigned constituency.",
+
+      distributionTitle:
+        "Members by Ward",
+
+      distributionDescription:
+        "Distribution of members across wards in your constituency.",
+
+      groupLabel: "Ward",
+    });
+  }
+
+  /* ----------------------------------------------------------
+     UNSUPPORTED LEADERSHIP OFFICE
+  ---------------------------------------------------------- */
+
+  else {
+    throw new AppError(
+      "Your leadership office does not have a configured membership reporting view.",
+      403
+    );
+  }
+
+  /* ==========================================================
+     8. VALIDATE REQUIRED JURISDICTION
+  ========================================================== */
+
+  if (
+  (
+    isCountyCabinet ||
+    isCouncilGovernor ||
+    isNominatedMCA
+  ) &&
+  !jurisdiction.county
+) {
+  throw new AppError(
+    "Your appointment has no assigned county jurisdiction.",
+    403
+  );
+}
+
+  if (
+    isRegionalMP &&
+    (
+      !jurisdiction.county ||
+      !jurisdiction.constituency
+    )
+  ) {
+    throw new AppError(
+      "Your appointment has incomplete constituency reporting details.",
+      403
+    );
+  }
+
+  if (
+    isElectedMCA &&
+    (
+      !jurisdiction.county ||
+      !jurisdiction.constituency ||
+      !jurisdiction.ward
+    )
+  ) {
+    throw new AppError(
+      "Your appointment has incomplete ward reporting details.",
+      403
+    );
+  }
+
+  validateFixedJurisdiction(jurisdiction);
+
+  /* ==========================================================
+     9. BUILD ACTIVATED MEMBER QUERY
+  ========================================================== */
+
+  const memberFilter = {
+    accountActivated: true,
+  };
+
+  addOptionalLocationFilters(
+    memberFilter,
+    jurisdiction,
+    allowedLocationFilters
+  );
+
+  if (hasValue(filters.membershipStatus)) {
+    memberFilter.membershipStatus = String(
+      filters.membershipStatus
+    )
+      .trim()
+      .toLowerCase();
+  }
+
+  if (hasValue(filters.membershipType)) {
+    memberFilter.membershipType = String(
+      filters.membershipType
+    )
+      .trim()
+      .toLowerCase();
+  }
+
+  const search = makeSearchExpression();
+
+  if (search) {
+    memberFilter.$or = [
+      { firstName: search },
+      { middleName: search },
+      { lastName: search },
+      { memberNumber: search },
+      { county: search },
+      { constituency: search },
+      { ward: search },
+    ];
+  }
+
+  /* ==========================================================
+     10. DISTRIBUTION FIELD
+  ========================================================== */
+
+  const distributionGroupField =
+    distributionField === "membershipType"
+      ? "$membershipType"
+      : `$${distributionField}`;
+
+  /* ==========================================================
+     11. FETCH MEMBERS AND STATISTICS
+  ========================================================== */
+
+  const [
+    members,
+    total,
+    activeMembers,
+    primaryDistribution,
+    countyDistribution,
+    constituencyDistribution,
+    wardDistribution,
+    membershipDistribution,
+  ] = await Promise.all([
+    Member.find(memberFilter)
+      .select(
+        [
+          "memberNumber",
+          "firstName",
+          "middleName",
+          "lastName",
+          "phone",
+          "profilePhoto",
+          "county",
+          "constituency",
+          "ward",
+          "gender",
+          "membershipStatus",
+          "membershipType",
+          "createdAt",
+          "profileCompletion",
+        ].join(" ")
+      )
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+
+    Member.countDocuments(memberFilter),
+
+    Member.countDocuments({
+      ...memberFilter,
+      membershipStatus: "active",
+    }),
+
+    Member.aggregate([
+      { $match: memberFilter },
+      {
+        $group: {
+          _id: distributionGroupField,
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1, _id: 1 } },
+    ]),
+
+    Member.aggregate([
+      { $match: memberFilter },
+      {
+        $group: {
+          _id: "$county",
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1, _id: 1 } },
+    ]),
+
+    Member.aggregate([
+      { $match: memberFilter },
+      {
+        $group: {
+          _id: "$constituency",
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1, _id: 1 } },
+    ]),
+
+    Member.aggregate([
+      { $match: memberFilter },
+      {
+        $group: {
+          _id: "$ward",
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1, _id: 1 } },
+    ]),
+
+    Member.aggregate([
+      { $match: memberFilter },
+      {
+        $group: {
+          _id: "$membershipType",
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1, _id: 1 } },
+    ]),
+  ]);
+
+  /* ==========================================================
+     12. RESPONSE
+  ========================================================== */
+
+  return {
+    leadership: serializeLeader(leader),
+
+    jurisdiction,
+
+    view,
+
+    summary: {
+      totalMembers: total,
+      activeMembers,
+    },
+
+    distribution: {
+      primary: primaryDistribution,
+
+      byCounty: countyDistribution,
+
+      byConstituency: constituencyDistribution,
+
+      byWard: wardDistribution,
+
+      byMembershipType: membershipDistribution,
+    },
+
+    members: members.map((item) => ({
+      ...item,
+      fullName: getMemberName(item),
+    })),
+
+    pagination: buildPagination(total),
+  };
+}
+
+
+
 
   /*
   |--------------------------------------------------------------------------

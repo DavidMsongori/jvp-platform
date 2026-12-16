@@ -386,8 +386,7 @@ export const register = async (
 
             membershipType,
 
-            membershipStatus:
-              "pending_payment",
+            membershipStatus: "inactive",
 
             membershipFeePaid:
               false,

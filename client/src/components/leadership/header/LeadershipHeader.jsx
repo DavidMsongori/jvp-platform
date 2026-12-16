@@ -1,3 +1,4 @@
+
 import {
   FaBell,
   FaBars,
@@ -38,85 +39,127 @@ function LeadershipHeader({
         .replace(/\b\w/g, (letter) => letter.toUpperCase())
     : "Leadership";
 
+  const fullName = [
+    member?.firstName,
+    member?.lastName,
+  ]
+    .filter(Boolean)
+    .join(" ") || "Leadership Member";
+
+  const profilePhoto =
+    member?.profilePhoto || "/default-avatar.png";
+
   return (
     <header className="leadership-header">
-      {/* ==========================================
-          LEFT
-      ========================================== */}
 
+      {/* LEFT SECTION */}
       <div className="leadership-header-left">
+
         <button
+          type="button"
           className="sidebar-toggle-button"
           onClick={() => setCollapsed(!collapsed)}
           aria-label={
             collapsed
-              ? "Expand Sidebar"
-              : "Collapse Sidebar"
+              ? "Expand sidebar"
+              : "Collapse sidebar"
+          }
+          title={
+            collapsed
+              ? "Expand sidebar"
+              : "Collapse sidebar"
           }
         >
-          {collapsed ? (
-            <FaBars />
-          ) : (
-            <FaChevronLeft />
-          )}
+          {collapsed ? <FaBars /> : <FaChevronLeft />}
         </button>
 
         <div className="leadership-header-title">
+
+          <span className="leadership-header-eyebrow">
+            LEADERSHIP WORKSPACE
+          </span>
+
           <h1>
             {greeting()}
-            {member?.firstName ? `, ${member.firstName}` : ""}
+            {member?.firstName
+              ? `, ${member.firstName}`
+              : ""}
           </h1>
 
-          <p>
-            {position || "Leader"}
-            {" • "}
-            {formattedCategory}
-          </p>
+          <div className="leadership-header-subtitle">
+            <span className="header-position">
+              {position || "Leader"}
+            </span>
+
+            <span className="header-separator">•</span>
+
+            <span className="header-category">
+              {formattedCategory}
+            </span>
+          </div>
+
         </div>
+
       </div>
 
-      {/* ==========================================
-          RIGHT
-      ========================================== */}
-
+      {/* RIGHT SECTION */}
       <div className="leadership-header-right">
+
+        {/* NOTIFICATIONS */}
         <button
+          type="button"
           className="leadership-notification-button"
-          aria-label="Notifications"
+          aria-label={
+            unreadNotifications > 0
+              ? `${unreadNotifications} unread notifications`
+              : "Notifications"
+          }
+          title="Notifications"
         >
           <FaBell />
 
           {unreadNotifications > 0 && (
             <span className="notification-badge">
-              {unreadNotifications}
+              {unreadNotifications > 99
+                ? "99+"
+                : unreadNotifications}
             </span>
           )}
         </button>
 
+        {/* USER PROFILE */}
         <div className="leadership-user">
-          <img
-            src={
-              member?.profilePhoto ||
-              "/default-avatar.png"
-            }
-            alt={
-              member?.firstName || "Member"
-            }
-          />
+
+          <div className="leadership-user-avatar">
+            <img
+              src={profilePhoto}
+              alt={fullName}
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src = "/default-avatar.png";
+              }}
+            />
+
+            <span className="leadership-user-online" />
+          </div>
 
           <div className="leadership-user-info">
-            <strong>
-              {[member?.firstName, member?.lastName]
-                .filter(Boolean)
-                .join(" ")}
+
+            <strong title={fullName}>
+              {fullName}
             </strong>
 
-            <small>
-              {position || "Leader"}
-            </small>
+            <div className="leadership-user-role">
+              <span className="leadership-user-role-dot" />
+              <small>{position || "Leader"}</small>
+            </div>
+
           </div>
+
         </div>
+
       </div>
+
     </header>
   );
 }

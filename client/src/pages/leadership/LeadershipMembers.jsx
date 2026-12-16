@@ -1,3 +1,4 @@
+
 import { useLeadershipDashboard } from "../../context/LeadershipDashboardContext";
 
 import LeadershipDistributionChart from "../../components/leadership/LeadershipDistributionChart";
@@ -12,138 +13,100 @@ function LeadershipMembers() {
     members,
     pagination,
     filters,
+    view,
     loading,
+    error,
     updateFilters,
   } = useLeadershipDashboard();
 
   return (
     <div className="leadership-members-page">
-
-      {/* =====================================
-          PAGE HEADER
-      ===================================== */}
-
       <div className="page-header">
-
         <div>
-          <h1>Leadership Members</h1>
-
+          <h1>{view?.pageTitle || "Leadership Members"}</h1>
           <p>
-            Manage members within your leadership
-            jurisdiction.
+            {view?.pageDescription ||
+              "View records within your leadership jurisdiction."}
           </p>
         </div>
 
         <div className="member-count">
-
-          <span>Total Members</span>
-
-          <h2>{summary?.totalMembers ?? 0}</h2>
-
+          <span>{view?.countLabel || "Total Records"}</span>
+          <h2>
+            {(summary?.totalMembers ?? 0).toLocaleString()}
+          </h2>
         </div>
-
       </div>
 
-      {/* =====================================
-          FILTERS
-      ===================================== */}
+      {error && (
+        <div className="members-error">
+          {error}
+        </div>
+      )}
 
       <div className="members-toolbar">
-
         <input
           type="text"
-          placeholder="Search member..."
+          placeholder="Search..."
           value={filters.search}
-          onChange={(e) =>
+          onChange={(event) =>
             updateFilters({
               page: 1,
-              search: e.target.value,
+              search: event.target.value,
             })
           }
         />
 
-        <select
-          value={filters.membershipStatus}
-          onChange={(e) =>
-            updateFilters({
-              page: 1,
-              membershipStatus: e.target.value,
-            })
-          }
-        >
-          <option value="">
-            All Status
-          </option>
+        {!view?.hideMembershipFilters && (
+          <>
+            <select
+              value={filters.membershipStatus}
+              onChange={(event) =>
+                updateFilters({
+                  page: 1,
+                  membershipStatus: event.target.value,
+                })
+              }
+            >
+              <option value="">All Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="pending_payment">Pending Payment</option>
+              <option value="expired">Expired</option>
+            </select>
 
-          <option value="active">
-            Active
-          </option>
-
-          <option value="inactive">
-            Inactive
-          </option>
-
-          <option value="pending_payment">
-            Pending Payment
-          </option>
-
-          <option value="expired">
-            Expired
-          </option>
-
-        </select>
-
-        <select
-          value={filters.membershipType}
-          onChange={(e) =>
-            updateFilters({
-              page: 1,
-              membershipType: e.target.value,
-            })
-          }
-        >
-          <option value="">
-            All Types
-          </option>
-
-          <option value="member">
-            Member
-          </option>
-
-          <option value="leadership">
-            Leadership
-          </option>
-
-        </select>
-
+            <select
+              value={filters.membershipType}
+              onChange={(event) =>
+                updateFilters({
+                  page: 1,
+                  membershipType: event.target.value,
+                })
+              }
+            >
+              <option value="">All Types</option>
+              <option value="member">Member</option>
+              <option value="leadership">Leadership</option>
+            </select>
+          </>
+        )}
       </div>
-
-      {/* =====================================
-          CHART
-      ===================================== */}
 
       {distribution && (
         <LeadershipDistributionChart
           distribution={distribution}
+          view={view}
         />
       )}
-
-      {/* =====================================
-          TABLE
-      ===================================== */}
 
       <LeadershipMembersTable
         members={members}
         loading={loading}
+        view={view}
       />
 
-      {/* =====================================
-          PAGINATION
-      ===================================== */}
-
-      {pagination && (
+      {pagination && pagination.totalPages > 1 && (
         <div className="pagination">
-
           <button
             disabled={!pagination.hasPreviousPage}
             onClick={() =>
@@ -156,8 +119,7 @@ function LeadershipMembers() {
           </button>
 
           <span>
-            Page {pagination.page} of{" "}
-            {pagination.totalPages}
+            Page {pagination.page} of {pagination.totalPages}
           </span>
 
           <button
@@ -170,10 +132,8 @@ function LeadershipMembers() {
           >
             Next
           </button>
-
         </div>
       )}
-
     </div>
   );
 }

@@ -1,8 +1,11 @@
+
 import {
   Shield,
   BadgeCheck,
   CreditCard,
   CalendarClock,
+  CheckCircle2,
+  ArrowUpRight,
 } from "lucide-react";
 
 import { useDashboard } from "../../context/DashboardContext";
@@ -10,190 +13,151 @@ import { useDashboard } from "../../context/DashboardContext";
 import "./LeadershipOverview.css";
 
 function LeadershipOverview() {
-  const {
-    leadership,
-  } = useDashboard();
+  const { leadership } = useDashboard();
 
   if (!leadership?.isLeader) {
     return null;
   }
 
   const appointed =
-    leadership.appointedAt ||
-    leadership.createdAt;
+    leadership.appointedAt || leadership.createdAt;
+
+  const appointmentDate = appointed
+    ? new Date(appointed).toLocaleDateString("en-KE", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "Not set";
+
+  const overviewItems = [
+    {
+      label: "Leadership Position",
+      value: leadership.position || "Not specified",
+      icon: Shield,
+      className: "role",
+    },
+    {
+      label: "Leadership Category",
+      value: leadership.category || "Not specified",
+      icon: BadgeCheck,
+      className: "category",
+    },
+    {
+      label: "Leadership Card",
+      value: leadership.hasLeadershipCard
+        ? "Available"
+        : "Pending",
+      icon: CreditCard,
+      className: "card",
+      status: leadership.hasLeadershipCard
+        ? "success"
+        : "pending",
+    },
+    {
+      label: "Appointment Date",
+      value: appointmentDate,
+      icon: CalendarClock,
+      className: "appointment",
+    },
+  ];
 
   return (
     <section className="leadership-overview">
-
-      {/* =====================================
-          HEADER
-      ====================================== */}
-
+      {/* HEADER */}
       <div className="leadership-overview-header">
+        <div className="leadership-header-content">
+          <div className="leadership-heading-icon">
+            <Shield size={19} />
+          </div>
 
-        <h3>
+          <div>
+            <div className="leadership-title-row">
+              <h3>Leadership Overview</h3>
 
-          Leadership Overview
+              <span className="leadership-active-badge">
+                <span className="leadership-active-dot" />
+                Active
+              </span>
+            </div>
 
-        </h3>
+            <p>
+              Your leadership appointment, credentials and
+              workspace access at a glance.
+            </p>
+          </div>
+        </div>
 
-        <p>
-
-          A quick summary of your
-          current leadership status.
-
-        </p>
-
+        <div className="leadership-header-decoration">
+          <ArrowUpRight size={20} />
+        </div>
       </div>
 
-      {/* =====================================
-          GRID
-      ====================================== */}
-
+      {/* OVERVIEW CARDS */}
       <div className="leadership-overview-grid">
+        {overviewItems.map((item) => {
+          const Icon = item.icon;
 
-        <div className="overview-card">
+          return (
+            <div
+              className={`overview-card overview-card-${item.className}`}
+              key={item.label}
+            >
+              <div className="overview-card-top">
+                <div className="overview-icon">
+                  <Icon size={20} strokeWidth={2} />
+                </div>
 
-          <div className="overview-icon">
+                {item.status && (
+                  <span
+                    className={`overview-status overview-status-${item.status}`}
+                  >
+                    {item.status === "success"
+                      ? "Issued"
+                      : "Awaiting"}
+                  </span>
+                )}
+              </div>
 
-            <Shield size={24} />
+              <div className="overview-card-content">
+                <span className="overview-card-label">
+                  {item.label}
+                </span>
 
-          </div>
-
-          <span>
-
-            Leadership Role
-
-          </span>
-
-          <strong>
-
-            {leadership.position}
-
-          </strong>
-
-        </div>
-
-        <div className="overview-card">
-
-          <div className="overview-icon">
-
-            <BadgeCheck size={24} />
-
-          </div>
-
-          <span>
-
-            Category
-
-          </span>
-
-          <strong>
-
-            {leadership.category}
-
-          </strong>
-
-        </div>
-
-        <div className="overview-card">
-
-          <div className="overview-icon">
-
-            <CreditCard size={24} />
-
-          </div>
-
-          <span>
-
-            Leadership Card
-
-          </span>
-
-          <strong>
-
-            {leadership.hasLeadershipCard
-              ? "Available"
-              : "Pending"}
-
-          </strong>
-
-        </div>
-
-        <div className="overview-card">
-
-          <div className="overview-icon">
-
-            <CalendarClock size={24} />
-
-          </div>
-
-          <span>
-
-            Appointment
-
-          </span>
-
-          <strong>
-
-            {appointed
-              ? new Date(
-                  appointed
-                ).toLocaleDateString(
-                  "en-KE",
-                  {
-                    month: "short",
-                    year: "numeric",
-                  }
-                )
-              : "Not Set"}
-
-          </strong>
-
-        </div>
-
+                <strong className="overview-card-value">
+                  {item.value}
+                </strong>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      {/* =====================================
-          FOOTER
-      ====================================== */}
-
+      {/* FOOTER STATUS */}
       <div className="leadership-overview-footer">
-
-        <div>
-
-          <span>
-
-            Leadership Status
-
+        <div className="leadership-footer-heading">
+          <span className="leadership-footer-indicator">
+            <CheckCircle2 size={17} />
           </span>
 
-          <strong>
-
-            Active
-
-          </strong>
-
+          <div>
+            <strong>Leadership standing</strong>
+            <span>Your leadership access information</span>
+          </div>
         </div>
 
-        <div>
+        <div className="leadership-footer-statuses">
+          <div className="leadership-footer-item">
+            <span className="footer-status-dot success" />
+            <span>Leadership Active</span>
+          </div>
 
-          <span>
-
-            Workspace Access
-
-          </span>
-
-          <strong>
-
-            Enabled
-
-          </strong>
-
+          <div className="leadership-footer-item">
+            <span className="footer-status-dot success" />
+            <span>Workspace Enabled</span>
+          </div>
         </div>
-
       </div>
-
     </section>
   );
 }

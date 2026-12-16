@@ -1,3 +1,4 @@
+
 import {
   useEffect,
   useState,
@@ -28,15 +29,8 @@ function LeadershipLayout() {
     category,
   } = useDashboard();
 
-  const [
-    collapsed,
-    setCollapsed,
-  ] = useState(false);
-
-  const [
-    mobileOpen,
-    setMobileOpen,
-  ] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   /* ==========================================
      CLOSE MOBILE SIDEBAR AFTER NAVIGATION
@@ -66,15 +60,11 @@ function LeadershipLayout() {
 
   /* ==========================================
      SIDEBAR TOGGLE
-
-     Mobile: open/close drawer
-     Desktop: collapse/expand sidebar
   ========================================== */
 
   const handleSidebarToggle = () => {
     if (window.innerWidth <= 768) {
       setMobileOpen((current) => !current);
-
       return;
     }
 
@@ -98,12 +88,7 @@ function LeadershipLayout() {
   ========================================== */
 
   if (!isLeader) {
-    return (
-      <Navigate
-        to="/dashboard"
-        replace
-      />
-    );
+    return <Navigate to="/dashboard" replace />;
   }
 
   /* ==========================================
@@ -113,52 +98,39 @@ function LeadershipLayout() {
   return (
     <div
       className={`leadership-layout ${
-        collapsed
-          ? "collapsed"
-          : ""
+        collapsed ? "collapsed" : ""
       }`}
     >
-      {/* ======================================
-          MOBILE OVERLAY
-      ====================================== */}
+      {/* MOBILE OVERLAY */}
 
       {mobileOpen && (
         <button
           type="button"
           className="leadership-sidebar-overlay"
-          onClick={() =>
-            setMobileOpen(false)
-          }
+          onClick={() => setMobileOpen(false)}
           aria-label="Close leadership navigation"
         />
       )}
 
-      {/* ======================================
-          SIDEBAR
-      ====================================== */}
+      {/* SIDEBAR */}
 
       <LeadershipSidebar
         collapsed={collapsed}
         mobileOpen={mobileOpen}
-        onClose={() =>
-          setMobileOpen(false)
-        }
+        onClose={() => setMobileOpen(false)}
         leadership={leadership}
         leaderId={leaderId}
         position={position}
         category={category}
       />
 
-      {/* ======================================
-          MAIN
-      ====================================== */}
+      {/* MAIN WORKSPACE */}
 
       <div className="leadership-main">
+
         <LeadershipHeader
           collapsed={collapsed}
-          setCollapsed={
-            handleSidebarToggle
-          }
+          setCollapsed={handleSidebarToggle}
           leadership={leadership}
           leaderId={leaderId}
           position={position}
@@ -168,6 +140,7 @@ function LeadershipLayout() {
         <main className="leadership-content">
           <Outlet />
         </main>
+
       </div>
     </div>
   );

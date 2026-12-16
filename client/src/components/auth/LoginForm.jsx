@@ -1,7 +1,10 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/AuthContext";
+
+import leadershipCardService from "../../services/leadershipCard.service";
 
 import "./LoginForm.css";
 
@@ -18,44 +21,119 @@ function LoginForm() {
   const [error, setError] = useState("");
 
   /* ==========================================
+     CHECK LEADERSHIP STATUS
+  ========================================== */
+
+  const checkLeadershipStatus = async () => {
+    try {
+      const response =
+        await leadershipCardService.getMyLeadershipCard();
+
+      // Controller response:
+      // {
+      //   success: true,
+      //   data: {
+      //     leader: {...},
+      //     card: {...}
+      //   }
+      // }
+
+      const leadershipData = response?.data;
+
+      const leader = leadershipData?.leader;
+      const card = leadershipData?.card;
+
+      return Boolean(
+        leader?.id &&
+        card?.status === "active"
+      );
+
+    } catch (err) {
+      // A member without an active leadership
+      // record receives 404 or 403.
+
+      if (
+        err?.response?.status === 404 ||
+        err?.response?.status === 403
+      ) {
+        return false;
+      }
+
+      // Other errors may indicate a temporary
+      // server or network problem.
+
+      console.error(
+        "Unable to verify leadership status:",
+        err
+      );
+
+      return false;
+    }
+  };
+
+  /* ==========================================
      ROLE-BASED REDIRECT
   ========================================== */
 
-  const redirectUserByRole = (user) => {
-    const role = String(user?.role || "").toLowerCase();
+  const redirectUserByRole = async (user) => {
+    const role = String(
+      user?.role || "member"
+    ).toLowerCase();
 
-    switch (role) {
-      case "super_admin":
-        navigate("/admin", {
-          replace: true,
-        });
-        break;
+    // Superadmin and admin
+    // retain priority access.
 
-      case "admin":
-        navigate("/admin", {
-          replace: true,
-        });
-        break;
+    if (
+      role === "super_admin" ||
+      role === "admin"
+    ) {
+      navigate("/admin", {
+        replace: true,
+      });
 
-      case "finance":
-        navigate("/finance", {
-          replace: true,
-        });
-        break;
-
-      case "events":
-        navigate("/events", {
-          replace: true,
-        });
-        break;
-
-      case "member":
-      default:
-        navigate("/dashboard", {
-          replace: true,
-        });
-        break;
+      return;
     }
+
+    // Finance accounts.
+
+    if (role === "finance") {
+      navigate("/finance", {
+        replace: true,
+      });
+
+      return;
+    }
+
+    // Events accounts retain their existing destination.
+
+    if (role === "events") {
+      navigate("/events", {
+        replace: true,
+      });
+
+      return;
+    }
+
+    // Check whether the account holder
+    // has an active leadership appointment.
+
+    const isActiveLeader =
+      await checkLeadershipStatus();
+
+    if (isActiveLeader) {
+      navigate("/workspace/leadership", {
+        replace: true,
+      });
+
+      return;
+    }
+
+    // Ordinary members and users without
+    // an active leadership record.
+
+    navigate("/dashboard", {
+      replace: true,
+    });
   };
 
   /* ==========================================
@@ -95,7 +173,8 @@ function LoginForm() {
         );
       }
 
-      redirectUserByRole(user);
+      await redirectUserByRole(user);
+
     } catch (err) {
       console.error("Login error:", err);
 
@@ -104,6 +183,7 @@ function LoginForm() {
           err?.message ||
           "Invalid email/phone number or password."
       );
+
     } finally {
       setLoading(false);
     }

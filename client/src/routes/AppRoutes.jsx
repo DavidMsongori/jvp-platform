@@ -42,6 +42,7 @@ import ExecutiveTeam from "../pages/leadership/ExecutiveTeam";
 import YouthAssembly from "../pages/leadership/YouthAssembly";
 import CountyLeadership from "../pages/leadership/CountyLeadership";
 import ProgramDetails from "../pages/programs/ProgramDetails";
+import Programmes2027 from "../pages/programs/Programmes2027";
 
 import JVPAtOne from "../pages/JVPAtOne";
 import JVPAtOneReister from "../pages/JVPAtOneRegister";
@@ -324,6 +325,11 @@ function AppRoutes() {
           path="/elections/:electionId"
           element={<ElectionDetails />}
         />
+
+        <Route
+  path="/2027-programmes"
+  element={<Programmes2027 />}
+/>
 
         {/* =====================================
             SUMMIT

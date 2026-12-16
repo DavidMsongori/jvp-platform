@@ -11,6 +11,7 @@ import { getMembers } from "../../services/admin.service";
 import MemberSummary from "../../components/admin/members/MemberSummary";
 import MemberFilters from "../../components/admin/members/MemberFilters";
 import MembersTable from "../../components/admin/members/MembersTable";
+import CountyDistribution from "../../components/admin/members/CountyDistribution";
 
 import "./Members.css";
 
@@ -20,51 +21,51 @@ function Members() {
   const [pagination, setPagination] = useState({});
   const [loading, setLoading] = useState(true);
 
-  const [filters, setFilters] = useState({
-    search: "",
-    county: "",
-    membershipStatus: "",
-    membershipType: "",
-    page: 1,
-    limit: 10,
-  });
+ const [filters, setFilters] = useState({
+  search: "",
+  county: "",
+  accountActivated: "",
+  membershipStatus: "",
+  membershipType: "",
+  source: "",
+  page: 1,
+  limit: 10,
+});
+
+  const [distribution, setDistribution] = useState({
+  activatedByCounty: [],
+  totalByCounty: [],
+});
 
   /* ==========================================================
      LOAD MEMBERS
   ========================================================== */
 
   const loadMembers = async () => {
-    try {
-      setLoading(true);
+  try {
+    setLoading(true);
 
-      const response = await getMembers(filters);
+    const response = await getMembers(filters);
 
-      const data = response?.data || {};
+    const data = response?.data || {};
 
-      setMembers(
-        Array.isArray(data.members)
-          ? data.members
-          : []
-      );
+    setMembers(data.members || []);
+    setSummary(data.summary || {});
+    setDistribution(data.distribution || {
+      activatedByCounty: [],
+      totalByCounty: [],
+    });
+    setPagination(data.pagination || {});
+  } catch (error) {
+    console.error("Failed to load members:", error);
 
-      setSummary(
-        data.summary || {}
-      );
-
-      setPagination(
-        data.pagination || {}
-      );
-    } catch (error) {
-      console.error(
-        "Failed to load members:",
-        error
-      );
-
-      setMembers([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+    setMembers([]);
+    setSummary({});
+    setPagination({});
+  } finally {
+    setLoading(false);
+  }
+};
 
   /* ==========================================================
      LOAD ON FILTER CHANGE
@@ -197,6 +198,11 @@ function Members() {
           />
 
         </section>
+
+        <CountyDistribution
+  activatedByCounty={distribution.activatedByCounty}
+  totalByCounty={distribution.totalByCounty}
+/>
 
         {/* ====================================================
             MANAGEMENT WORKSPACE

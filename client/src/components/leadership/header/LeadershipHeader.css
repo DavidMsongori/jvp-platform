@@ -1,251 +1,384 @@
-/* =====================================================
-   HEADER
-===================================================== */
-
-.leadership-header {
-    height: 80px;
-
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    padding: 0 30px;
-
-    background: #ffffff;
-
-    border-bottom: 1px solid #e5e7eb;
-
-    position: sticky;
-    top: 0;
-
-    z-index: 900;
-
-    box-shadow: 0 1px 8px rgba(15, 23, 42, 0.05);
-}
 
 /* =====================================================
-   LEFT
+   LEADERSHIP HEADER — CORRECTED TOPBAR
 ===================================================== */
 
-.leadership-header-left {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
+header.leadership-header {
+  position: sticky !important;
+  position: -webkit-sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
 
-.leadership-header-title {
-    display: flex;
-    flex-direction: column;
-}
+  width: 100% !important;
+  height: 82px !important;
+  min-height: 82px !important;
+  max-height: 82px !important;
 
-.leadership-header-title h1 {
-    margin: 0;
+  padding: 0 28px !important;
+  margin: 0 !important;
 
-    color: #0f172a;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
 
-    font-size: 1.6rem;
-    font-weight: 700;
-}
+  box-sizing: border-box !important;
 
-.leadership-header-title p {
-    margin: 6px 0 0;
+  background: #ffffff !important;
+  background-image: none !important;
 
-    color: #64748b;
+  border: none !important;
+  border-bottom: 1px solid #e5eaf0 !important;
+  border-radius: 0 !important;
 
-    font-size: 0.95rem;
+  box-shadow: 0 3px 14px rgba(15, 23, 42, 0.055) !important;
+
+  color: #172b43 !important;
+
+  backdrop-filter: none !important;
 }
 
 /* =====================================================
-   SIDEBAR TOGGLE
+   LEFT SECTION
 ===================================================== */
 
-.sidebar-toggle-button {
-    width: 42px;
-    height: 42px;
+header.leadership-header .leadership-header-left {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 16px !important;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    border: none;
-    border-radius: 10px;
-
-    background: #f8fafc;
-
-    cursor: pointer;
-
-    font-size: 1.1rem;
-
-    color: #334155;
-
-    transition: all 0.25s ease;
+  min-width: 0 !important;
+  flex: 1 !important;
 }
 
-.sidebar-toggle-button:hover {
-    background: #eff6ff;
-    color: #2563eb;
+header.leadership-header .sidebar-toggle-button {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
 
-    transform: translateY(-1px);
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  padding: 0 !important;
+
+  color: #032f5e !important;
+  background: #f1f5f9 !important;
+
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+
+  font-size: 15px !important;
+  cursor: pointer;
+  flex-shrink: 0 !important;
 }
 
-.sidebar-toggle-button:active {
-    transform: scale(0.96);
+header.leadership-header .sidebar-toggle-button:hover {
+  color: #ffffff !important;
+  background: #032f5e !important;
 }
 
 /* =====================================================
-   RIGHT
+   TITLE AND GREETING
 ===================================================== */
 
-.leadership-header-right {
-    display: flex;
-    align-items: center;
-    gap: 20px;
+header.leadership-header .leadership-header-title {
+  min-width: 0 !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+}
+
+header.leadership-header .leadership-header-eyebrow {
+  display: block !important;
+
+  margin: 0 0 3px !important;
+
+  color: #94a3b8 !important;
+
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.2px !important;
+  line-height: 1.3 !important;
+}
+
+header.leadership-header .leadership-header-title h1 {
+  margin: 0 !important;
+  padding: 0 !important;
+
+  color: #10243b !important;
+
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -0.4px !important;
+}
+
+header.leadership-header .leadership-header-subtitle {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+
+  gap: 7px !important;
+  margin: 3px 0 0 !important;
+
+  color: #64748b !important;
+
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+}
+
+header.leadership-header .header-position {
+  color: #032f5e !important;
+  font-weight: 750 !important;
+}
+
+header.leadership-header .header-separator {
+  color: #cbd5e1 !important;
+}
+
+header.leadership-header .header-category {
+  color: #64748b !important;
+  font-weight: 600 !important;
+}
+
+/* =====================================================
+   RIGHT SECTION
+===================================================== */
+
+header.leadership-header .leadership-header-right {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+
+  flex-shrink: 0 !important;
+  gap: 20px !important;
 }
 
 /* =====================================================
    NOTIFICATIONS
 ===================================================== */
 
-.leadership-notification-button {
-    width: 46px;
-    height: 46px;
+header.leadership-header .leadership-notification-button {
+  position: relative !important;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  width: 41px !important;
+  height: 41px !important;
+  min-width: 41px !important;
 
-    position: relative;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 
-    border: none;
-    border-radius: 50%;
+  padding: 0 !important;
 
-    background: #f8fafc;
+  color: #475569 !important;
+  background: #f8fafc !important;
 
-    cursor: pointer;
+  border: 1px solid #e8edf3 !important;
+  border-radius: 11px !important;
 
-    font-size: 1.1rem;
-
-    color: #334155;
-
-    transition: all 0.25s ease;
+  font-size: 16px !important;
+  cursor: pointer;
 }
 
-.leadership-notification-button:hover {
-    background: #eff6ff;
-
-    color: #2563eb;
-
-    transform: translateY(-1px);
+header.leadership-header .leadership-notification-button:hover {
+  color: #032f5e !important;
+  background: #eff6ff !important;
 }
 
-.notification-badge {
-    position: absolute;
+header.leadership-header .notification-badge {
+  position: absolute !important;
+  top: -5px !important;
+  right: -5px !important;
 
-    top: 2px;
-    right: 2px;
+  min-width: 18px !important;
+  height: 18px !important;
+  padding: 0 4px !important;
 
-    min-width: 20px;
-    height: 20px;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 
-    padding: 0 5px;
+  color: #ffffff !important;
+  background: #dc3545 !important;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  border: 2px solid #ffffff !important;
+  border-radius: 20px !important;
 
-    border-radius: 999px;
-
-    background: #ef4444;
-
-    color: #ffffff;
-
-    font-size: 0.7rem;
-    font-weight: 700;
+  font-size: 10px !important;
+  font-weight: 800 !important;
 }
 
 /* =====================================================
-   USER
+   USER PROFILE
 ===================================================== */
 
-.leadership-user {
-    display: flex;
-    align-items: center;
+header.leadership-header .leadership-user {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
 
-    gap: 12px;
+  min-width: 0 !important;
+  padding-left: 18px !important;
+
+  border-left: 1px solid #e5eaf0 !important;
 }
 
-.leadership-user img {
-    width: 48px;
-    height: 48px;
+header.leadership-header .leadership-user-avatar {
+  position: relative !important;
 
-    object-fit: cover;
-
-    border-radius: 50%;
-
-    border: 2px solid #e2e8f0;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
 }
 
-.leadership-user-info {
-    display: flex;
-    flex-direction: column;
+header.leadership-header .leadership-user-avatar img {
+  display: block !important;
+
+  width: 100% !important;
+  height: 100% !important;
+
+  object-fit: cover !important;
+
+  border: 2px solid #e2e8f0 !important;
+  border-radius: 50% !important;
 }
 
-.leadership-user strong {
-    color: #0f172a;
+header.leadership-header .leadership-user-online {
+  position: absolute !important;
+  right: 0 !important;
+  bottom: 0 !important;
 
-    font-size: 0.95rem;
-    font-weight: 600;
+  width: 9px !important;
+  height: 9px !important;
+
+  background: #22c55e !important;
+  border: 2px solid #ffffff !important;
+  border-radius: 50% !important;
 }
 
-.leadership-user small {
-    margin-top: 3px;
+header.leadership-header .leadership-user-info {
+  min-width: 0 !important;
 
-    color: #64748b;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
 
-    font-size: 0.8rem;
+header.leadership-header .leadership-user-info strong {
+  display: block !important;
+
+  max-width: 180px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+
+  color: #172b43 !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+}
+
+header.leadership-header .leadership-user-role {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+header.leadership-header .leadership-user-role-dot {
+  width: 7px !important;
+  height: 7px !important;
+  background: #d5a928 !important;
+  border-radius: 50% !important;
+}
+
+header.leadership-header .leadership-user-info small {
+  color: #64748b !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
 }
 
 /* =====================================================
-   RESPONSIVE
+   TABLET
 ===================================================== */
 
-@media (max-width: 992px) {
+@media (max-width: 900px) {
+  header.leadership-header {
+    padding: 0 18px !important;
+  }
 
-    .leadership-header {
-        padding: 0 20px;
-    }
+  header.leadership-header .leadership-header-right {
+    gap: 12px !important;
+  }
 
+  header.leadership-header .leadership-user {
+    padding-left: 12px !important;
+  }
 }
 
-@media (max-width: 768px) {
+/* =====================================================
+   MOBILE
+===================================================== */
 
-    .leadership-header {
-        height: auto;
+@media (max-width: 600px) {
+  header.leadership-header {
+    height: 70px !important;
+    min-height: 70px !important;
+    max-height: 70px !important;
 
-        padding: 16px 20px;
+    padding: 0 12px !important;
+    gap: 8px !important;
+  }
 
-        flex-direction: column;
-        align-items: flex-start;
+  header.leadership-header .leadership-header-left {
+    gap: 9px !important;
+  }
 
-        gap: 18px;
-    }
+  header.leadership-header .sidebar-toggle-button {
+    width: 35px !important;
+    height: 35px !important;
+    min-width: 35px !important;
+  }
 
-    .leadership-header-left {
-        width: 100%;
-    }
+  header.leadership-header .leadership-header-eyebrow {
+    display: none !important;
+  }
 
-    .leadership-header-right {
-        width: 100%;
+  header.leadership-header .leadership-header-title h1 {
+    font-size: 14px !important;
+  }
 
-        justify-content: space-between;
-    }
+  header.leadership-header .leadership-header-subtitle {
+    font-size: 10px !important;
+  }
 
-    .leadership-header-title h1 {
-        font-size: 1.3rem;
-    }
+  header.leadership-header .leadership-header-right {
+    gap: 9px !important;
+  }
 
-    .leadership-header-title p {
-        font-size: 0.85rem;
-    }
+  header.leadership-header .leadership-notification-button {
+    width: 35px !important;
+    height: 35px !important;
+    min-width: 35px !important;
+  }
 
+  header.leadership-header .leadership-user {
+    padding-left: 9px !important;
+  }
+
+  header.leadership-header .leadership-user-avatar {
+    width: 35px !important;
+    height: 35px !important;
+    min-width: 35px !important;
+  }
+
+  header.leadership-header .leadership-user-info {
+    display: none !important;
+  }
 }

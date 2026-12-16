@@ -6,7 +6,11 @@ import Event from "../models/Event.js";
 import ActivityLog from "../models/ActivityLog.js";
 import User from "../models/User.js";
 import AppError from "../utils/AppError.js";
-import { logActivity } from "../utils/activity.js";
+import {
+  logActivity,
+  ACTIVITY_MODULES,
+  TARGET_TYPES,
+} from "../utils/activity.js";
 
 /* ==========================================================
    ADMIN DASHBOARD
@@ -15,6 +19,7 @@ import { logActivity } from "../utils/activity.js";
 export const getDashboard = async () => {
   const now = new Date();
 
+ 
   /*
    * ==========================================
    * MEMBER STATISTICS
@@ -22,29 +27,28 @@ export const getDashboard = async () => {
    */
 
   const [
-    activatedImportedMembers,
-    importedMembers,
+    totalMembers,
+    activatedMembers,
     newMembers,
+    importedMembers,
     expiredMembers,
   ] = await Promise.all([
-    // Old/imported members who have activated their JVP Connect accounts
+    // All records in the Members collection
+    Member.countDocuments(),
+
+    // All members who have activated their accounts
     Member.countDocuments({
-      source: "imported",
       accountActivated: true,
     }),
 
-    // Imported members who have NOT activated their accounts
-    Member.countDocuments({
-      source: "imported",
-      accountActivated: false,
-    }),
-
-    // New members who have successfully completed payment
-    // and whose membership is active
+    // All new member records
     Member.countDocuments({
       source: "new",
-      membershipStatus: "active",
-      membershipFeePaid: true,
+    }),
+
+    // All imported member records
+    Member.countDocuments({
+      source: "imported",
     }),
 
     // Expired memberships
@@ -53,15 +57,6 @@ export const getDashboard = async () => {
     }),
   ]);
 
-  /*
-   * Total Members
-   *
-   * Only count:
-   * 1. Imported members who activated their accounts
-   * 2. New members who completed payment and are active
-   */
-  const totalMembers =
-    activatedImportedMembers + newMembers;
 
   /*
    * ==========================================
@@ -173,16 +168,18 @@ export const getDashboard = async () => {
    */
 
   return {
-    statistics: {
-      totalMembers,
-      activatedMembers: activatedImportedMembers,
-      importedMembers,
-      newMembers,
-      expiredMembers,
-      totalPayments,
-      totalRevenue,
-      totalEvents,
-    },
+    
+statistics: {
+  totalMembers,
+  activatedMembers,
+  importedMembers,
+  newMembers,
+  expiredMembers,
+  totalPayments,
+  totalRevenue,
+  totalEvents,
+},
+
 
     recentMembers,
     recentPayments,
@@ -197,36 +194,24 @@ export const getDashboard = async () => {
 ========================================================== */
 
 export const getMembers = async (query = {}) => {
-
   const {
-
     page = 1,
-
     limit = 10,
-
     search = "",
-
     county,
-
+    accountActivated,
     membershipStatus,
-
     membershipType,
-
+    source,
     role,
-
     isActive,
-
     emailVerified,
-
     sortBy = "createdAt",
-
     order = "desc",
-
   } = query;
 
-  const pageNumber = Math.max(Number(page), 1);
-
-  const pageSize = Math.max(Number(limit), 1);
+  const pageNumber = Math.max(Number(page) || 1, 1);
+  const pageSize = Math.max(Number(limit) || 10, 1);
 
   /* ----------------------------------------
      USER FILTERS
@@ -235,23 +220,15 @@ export const getMembers = async (query = {}) => {
   const userFilters = {};
 
   if (role) {
-
     userFilters.role = role;
-
   }
 
-  if (isActive !== undefined) {
-
-    userFilters.isActive =
-      isActive === "true";
-
+  if (isActive !== undefined && isActive !== "") {
+    userFilters.isActive = isActive === "true";
   }
 
-  if (emailVerified !== undefined) {
-
-    userFilters.emailVerified =
-      emailVerified === "true";
-
+  if (emailVerified !== undefined && emailVerified !== "") {
+    userFilters.emailVerified = emailVerified === "true";
   }
 
   /* ----------------------------------------
@@ -261,23 +238,23 @@ export const getMembers = async (query = {}) => {
   const memberFilters = {};
 
   if (county) {
-
     memberFilters.county = county;
+  }
 
+  if (accountActivated !== undefined && accountActivated !== "") {
+    memberFilters.accountActivated = accountActivated === "true";
   }
 
   if (membershipStatus) {
-
-    memberFilters.membershipStatus =
-      membershipStatus;
-
+    memberFilters.membershipStatus = membershipStatus;
   }
 
   if (membershipType) {
+    memberFilters.membershipType = membershipType;
+  }
 
-    memberFilters.membershipType =
-      membershipType;
-
+  if (source) {
+    memberFilters.source = source;
   }
 
   /* ----------------------------------------
@@ -285,155 +262,132 @@ export const getMembers = async (query = {}) => {
   ---------------------------------------- */
 
   if (search.trim()) {
-
     memberFilters.$or = [
-
       {
         firstName: {
-          $regex: search,
+          $regex: search.trim(),
           $options: "i",
         },
       },
-
       {
         middleName: {
-          $regex: search,
+          $regex: search.trim(),
           $options: "i",
         },
       },
-
       {
         lastName: {
-          $regex: search,
+          $regex: search.trim(),
           $options: "i",
         },
       },
-
       {
         memberNumber: {
-          $regex: search,
+          $regex: search.trim(),
           $options: "i",
         },
       },
-
       {
         nationalId: {
-          $regex: search,
+          $regex: search.trim(),
           $options: "i",
         },
       },
-
       {
         phone: {
-          $regex: search,
+          $regex: search.trim(),
           $options: "i",
         },
       },
-
     ];
-
   }
 
   /* ----------------------------------------
      SORT
   ---------------------------------------- */
 
+  const allowedSortFields = [
+    "createdAt",
+    "firstName",
+    "lastName",
+    "county",
+    "memberNumber",
+    "membershipStatus",
+    "membershipType",
+  ];
+
+  const safeSortBy = allowedSortFields.includes(sortBy)
+    ? sortBy
+    : "createdAt";
+
   const sort = {
-
-    [sortBy]:
-      order === "asc"
-        ? 1
-        : -1,
-
+    [safeSortBy]: order === "asc" ? 1 : -1,
   };
 
   /* ----------------------------------------
      QUERY
   ---------------------------------------- */
 
-  const members = await Member.find(
-    memberFilters
-  )
-
+  const members = await Member.find(memberFilters)
     .populate({
-
       path: "user",
-
-      select:
-        "email role isActive emailVerified createdAt",
-
+      select: "email role isActive emailVerified createdAt",
       match: userFilters,
-
     })
-
     .sort(sort)
-
     .skip((pageNumber - 1) * pageSize)
-
     .limit(pageSize);
 
   /* ----------------------------------------
      REMOVE MEMBERS THAT DIDN'T MATCH USER FILTERS
   ---------------------------------------- */
 
-  const filteredMembers =
-    members.filter(
-      (member) => member.user
-    );
+  const filteredMembers = members.filter(
+    (member) => member.user
+  );
 
   /* ----------------------------------------
      TOTAL
   ---------------------------------------- */
 
-  const total =
-    filteredMembers.length;
+  const total = await Member.countDocuments(memberFilters);
 
-   /* ----------------------------------------
+  /* ----------------------------------------
      SUMMARY
   ---------------------------------------- */
 
   const [
+    totalMembers,
     activatedMembers,
     importedMembers,
     newMembers,
+    expiredMembers,
   ] = await Promise.all([
+    Member.countDocuments(),
 
     Member.countDocuments({
-      source: "imported",
       accountActivated: true,
     }),
 
     Member.countDocuments({
       source: "imported",
-      accountActivated: {
-        $ne: true,
-      },
     }),
 
     Member.countDocuments({
       source: "new",
-      membershipStatus: "active",
-      membershipFeePaid: true,
     }),
 
+    Member.countDocuments({
+      membershipStatus: "expired",
+    }),
   ]);
 
   const summary = {
-
-    totalMembers:
-      activatedMembers + newMembers,
-
+    totalMembers,
     activatedMembers,
-
     importedMembers,
-
     newMembers,
-
-    expiredMembers:
-      await Member.countDocuments({
-        membershipStatus: "expired",
-      }),
-
+    expiredMembers,
   };
 
   /* ----------------------------------------
@@ -441,34 +395,19 @@ export const getMembers = async (query = {}) => {
   ---------------------------------------- */
 
   return {
-
     summary,
 
     members: filteredMembers,
 
     pagination: {
-
       page: pageNumber,
-
       limit: pageSize,
-
       total,
-
-      totalPages: Math.ceil(
-        total / pageSize
-      ),
-
-      hasNextPage:
-        pageNumber <
-        Math.ceil(total / pageSize),
-
-      hasPreviousPage:
-        pageNumber > 1,
-
+      totalPages: Math.ceil(total / pageSize),
+      hasNextPage: pageNumber < Math.ceil(total / pageSize),
+      hasPreviousPage: pageNumber > 1,
     },
-
   };
-
 };
 
 /**
@@ -523,11 +462,16 @@ export const updateMember = async (
 
     await member.save({ session });
 
-    await logActivity(
-      adminId,
-      `Updated member ${member.memberNumber}`,
-      session
-    );
+    await logActivity({
+  user: adminId,
+  action: "MEMBER_UPDATED",
+  module: ACTIVITY_MODULES.MEMBERS,
+  targetType: TARGET_TYPES.MEMBER,
+  targetId: member._id,
+  title: "Member Updated",
+  description: `Updated member ${member.memberNumber}.`,
+  session,
+});
 
     await session.commitTransaction();
 
@@ -578,11 +522,16 @@ export const activateMember = async (
 
     await member.save({ session });
 
-    await logActivity(
-      adminId,
-      `Activated member ${member.memberNumber}`,
-      session
-    );
+    await logActivity({
+  user: adminId,
+  action: "MEMBER_ACTIVATED",
+  module: ACTIVITY_MODULES.MEMBERS,
+  targetType: TARGET_TYPES.MEMBER,
+  targetId: member._id,
+  title: "Member Activated",
+  description: `Activated member ${member.memberNumber}.`,
+  session,
+});
 
     await session.commitTransaction();
 
@@ -633,11 +582,16 @@ export const deactivateMember = async (
 
     await member.save({ session });
 
-    await logActivity(
-      adminId,
-      `Deactivated member ${member.memberNumber}`,
-      session
-    );
+    await logActivity({
+  user: adminId,
+  action: "MEMBER_DEACTIVATED",
+  module: ACTIVITY_MODULES.MEMBERS,
+  targetType: TARGET_TYPES.MEMBER,
+  targetId: member._id,
+  title: "Member Deactivated",
+  description: `Deactivated member ${member.memberNumber}.`,
+  session,
+});
 
     await session.commitTransaction();
 
@@ -722,11 +676,22 @@ export const deleteMember = async (
       { session }
     );
 
-    await logActivity(
-      adminId,
-      `Deleted member ${member.memberNumber}`,
-      session
-    );
+   await logActivity({
+  user: adminId,
+  action: "MEMBER_DELETED",
+  module: ACTIVITY_MODULES.MEMBERS,
+  targetType: TARGET_TYPES.MEMBER,
+  targetId: member._id,
+  title: "Member Deleted",
+  description: `Deleted member ${member.memberNumber}.`,
+  metadata: {
+    memberNumber: member.memberNumber,
+    county: member.county,
+    source: member.source,
+  },
+  status: "success",
+  session,
+});
 
     await session.commitTransaction();
 

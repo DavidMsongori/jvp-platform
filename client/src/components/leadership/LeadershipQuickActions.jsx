@@ -1,9 +1,11 @@
+
 import { Link } from "react-router-dom";
 
 import {
   CalendarPlus,
   FileText,
   Users,
+  UsersRound,
   ClipboardList,
   ArrowRight,
   Lock,
@@ -26,7 +28,7 @@ function LeadershipQuickActions() {
       description:
         "View your leadership profile and appointment details.",
       icon: <Users size={22} />,
-      to: "/dashboard/profile",
+      to: "/workspace/leadership/settings",
       available: true,
     },
     {
@@ -34,7 +36,15 @@ function LeadershipQuickActions() {
       description:
         "Access your official leadership identification card.",
       icon: <ClipboardList size={22} />,
-      to: "/dashboard/membership-card",
+      to: "/workspace/leadership/card",
+      available: true,
+    },
+    {
+      title: "Members",
+      description:
+        "View and access members within your leadership jurisdiction.",
+      icon: <UsersRound size={22} />,
+      to: "/workspace/leadership/members",
       available: true,
     },
     {
@@ -42,6 +52,7 @@ function LeadershipQuickActions() {
       description:
         "Create and manage leadership activities.",
       icon: <CalendarPlus size={22} />,
+      to: null,
       available: false,
     },
     {
@@ -49,6 +60,7 @@ function LeadershipQuickActions() {
       description:
         "Prepare and submit leadership reports.",
       icon: <FileText size={22} />,
+      to: null,
       available: false,
     },
   ];
@@ -56,118 +68,64 @@ function LeadershipQuickActions() {
   return (
     <section className="leadership-actions">
 
-      {/* =====================================
-          HEADER
-      ====================================== */}
+      {/* HEADER */}
 
       <div className="leadership-actions-header">
-
-        <h3>
-
-          Quick Actions
-
-        </h3>
+        <h3>Quick Actions</h3>
 
         <p>
-
-          Frequently used leadership
-          tools and shortcuts.
-
+          Frequently used leadership tools and shortcuts.
         </p>
-
       </div>
 
-      {/* =====================================
-          ACTIONS
-      ====================================== */}
+      {/* ACTIONS */}
 
       <div className="leadership-actions-list">
-
-        {actions.map((action) => (
-
+        {actions.map((action) =>
           action.available ? (
-
             <Link
               key={action.title}
               to={action.to}
               className="leadership-action-card"
             >
-
               <div className="action-icon">
-
                 {action.icon}
-
               </div>
 
               <div className="action-content">
+                <h4>{action.title}</h4>
 
-                <h4>
-
-                  {action.title}
-
-                </h4>
-
-                <p>
-
-                  {action.description}
-
-                </p>
-
+                <p>{action.description}</p>
               </div>
 
-              <ArrowRight size={20} />
-
+              <ArrowRight
+                size={20}
+                className="action-arrow"
+              />
             </Link>
-
           ) : (
-
             <div
               key={action.title}
               className="leadership-action-card disabled"
             >
-
               <div className="action-icon">
-
                 {action.icon}
-
               </div>
 
               <div className="action-content">
+                <h4>{action.title}</h4>
 
-                <h4>
-
-                  {action.title}
-
-                </h4>
-
-                <p>
-
-                  {action.description}
-
-                </p>
-
+                <p>{action.description}</p>
               </div>
 
               <div className="coming-soon">
-
                 <Lock size={14} />
-
-                <span>
-
-                  Coming Soon
-
-                </span>
-
+                <span>Coming Soon</span>
               </div>
-
             </div>
-
           )
-
-        ))}
-
+        )}
       </div>
-
     </section>
   );
 }

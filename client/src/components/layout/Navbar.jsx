@@ -154,6 +154,13 @@ function Navbar() {
             Leadership
           </Link>
 
+          <Link
+            to="/2027-programmes"
+            onClick={closeMenu}
+          >
+            2027
+          </Link>
+
           {/* CONTACT */}
 
           <Link

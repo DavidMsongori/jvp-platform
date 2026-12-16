@@ -1,137 +1,214 @@
+
 /* =====================================================
-   CARD
+   LEADERSHIP OVERVIEW
 ===================================================== */
 
 .leadership-overview {
-
-  background: #ffffff;
-
-  border-radius: 22px;
-
-  padding: 28px;
-
-  border: 1px solid #e5e7eb;
-
-  box-shadow: 0 10px 30px rgba(15, 23, 42, .06);
-
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
   display: flex;
-
   flex-direction: column;
-
-  gap: 24px;
-
+  gap: 22px;
+  background: #ffffff;
+  border: 1px solid #e8edf3;
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.035);
+  box-sizing: border-box;
 }
 
 /* =====================================================
    HEADER
 ===================================================== */
 
+.leadership-overview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.leadership-header-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  min-width: 0;
+}
+
+.leadership-heading-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: #032f5e;
+  border-radius: 12px;
+}
+
+.leadership-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .leadership-overview-header h3 {
-
   margin: 0;
-
-  font-size: 1.3rem;
-
-  font-weight: 700;
-
-  color: #0f172a;
-
+  color: #142238;
+  font-size: 1.08rem;
+  font-weight: 750;
+  letter-spacing: -0.35px;
 }
 
 .leadership-overview-header p {
+  margin: 6px 0 0;
+  color: #7b8798;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
 
-  margin-top: 8px;
+.leadership-active-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #dcfce7;
+  border-radius: 20px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
 
-  color: #64748b;
+.leadership-active-dot {
+  width: 6px;
+  height: 6px;
+  background: #22c55e;
+  border-radius: 50%;
+}
 
-  line-height: 1.6;
-
+.leadership-header-decoration {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  background: #f8fafc;
+  border: 1px solid #edf1f5;
+  border-radius: 10px;
 }
 
 /* =====================================================
-   GRID
+   OVERVIEW GRID
 ===================================================== */
 
 .leadership-overview-grid {
-
   display: grid;
-
-  grid-template-columns: repeat(2, 1fr);
-
-  gap: 18px;
-
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
 }
 
 .overview-card {
-
-  padding: 22px;
-
-  border-radius: 18px;
-
-  border: 1px solid #e2e8f0;
-
-  background: #f8fafc;
-
-  transition: .25s;
-
+  min-width: 0;
+  padding: 17px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  background: #f9fbfd;
+  border: 1px solid #edf1f5;
+  border-radius: 13px;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+  box-sizing: border-box;
 }
 
 .overview-card:hover {
+  transform: translateY(-2px);
+  border-color: #d8e2ed;
+  box-shadow: 0 7px 18px rgba(15, 23, 42, 0.045);
+}
 
-  transform: translateY(-3px);
-
-  box-shadow: 0 8px 24px rgba(15,23,42,.08);
-
+.overview-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 }
 
 .overview-icon {
-
-  width: 52px;
-
-  height: 52px;
-
-  border-radius: 14px;
-
-  background: linear-gradient(
-    135deg,
-    #0f766e,
-    #155e75
-  );
-
-  color: white;
-
+  width: 39px;
+  height: 39px;
   display: flex;
-
   align-items: center;
-
   justify-content: center;
-
-  margin-bottom: 16px;
-
+  border-radius: 11px;
 }
 
-.overview-card span {
-
-  display: block;
-
-  font-size: .82rem;
-
-  color: #64748b;
-
-  margin-bottom: 8px;
-
+.overview-card-role .overview-icon {
+  color: #155eaa;
+  background: #eaf3ff;
 }
 
-.overview-card strong {
+.overview-card-category .overview-icon {
+  color: #0f766e;
+  background: #e6f7f4;
+}
 
-  color: #0f172a;
+.overview-card-card .overview-icon {
+  color: #8b5cf6;
+  background: #f2edff;
+}
 
-  font-size: 1rem;
+.overview-card-appointment .overview-icon {
+  color: #b7791f;
+  background: #fff6df;
+}
 
+.overview-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.overview-card-label {
+  color: #8390a2;
+  font-size: 0.73rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.overview-card-value {
+  color: #17263b;
+  font-size: 0.91rem;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.overview-status {
+  padding: 4px 7px;
+  border-radius: 20px;
+  font-size: 0.63rem;
   font-weight: 700;
+  white-space: nowrap;
+}
 
-  line-height: 1.5;
+.overview-status-success {
+  color: #15803d;
+  background: #dcfce7;
+}
 
+.overview-status-pending {
+  color: #a16207;
+  background: #fef3c7;
 }
 
 /* =====================================================
@@ -139,65 +216,145 @@
 ===================================================== */
 
 .leadership-overview-footer {
-
   display: flex;
-
   justify-content: space-between;
-
   align-items: center;
-
-  padding-top: 20px;
-
-  border-top: 1px solid #eef2f7;
-
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 17px;
+  border-top: 1px solid #edf1f5;
 }
 
-.leadership-overview-footer span {
+.leadership-footer-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
-  display: block;
+.leadership-footer-indicator {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #15803d;
+  background: #f0fdf4;
+  border-radius: 10px;
+}
 
+.leadership-footer-heading div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.leadership-footer-heading strong {
+  color: #26364b;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.leadership-footer-heading div > span {
+  color: #94a0af;
+  font-size: 0.69rem;
+}
+
+.leadership-footer-statuses {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.leadership-footer-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   color: #64748b;
-
-  font-size: .82rem;
-
-  margin-bottom: 4px;
-
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 
-.leadership-overview-footer strong {
+.footer-status-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
 
-  color: #0f172a;
-
-  font-size: .95rem;
-
+.footer-status-dot.success {
+  background: #22c55e;
 }
 
 /* =====================================================
-   RESPONSIVE
+   TABLET
 ===================================================== */
 
-@media (max-width: 768px) {
+@media (max-width: 1050px) {
+  .leadership-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
   .leadership-overview {
+    padding: 17px;
+    gap: 18px;
+    border-radius: 15px;
+  }
 
-    padding: 22px;
+  .leadership-heading-icon {
+    width: 37px;
+    height: 37px;
+  }
 
+  .leadership-overview-header h3 {
+    font-size: 0.98rem;
+  }
+
+  .leadership-overview-header p {
+    font-size: 0.75rem;
   }
 
   .leadership-overview-grid {
+    gap: 10px;
+  }
 
-    grid-template-columns: 1fr;
+  .overview-card {
+    padding: 13px;
+    gap: 14px;
+  }
 
+  .overview-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .overview-card-value {
+    font-size: 0.82rem;
+  }
+
+  .overview-card-label {
+    font-size: 0.68rem;
   }
 
   .leadership-overview-footer {
-
-    flex-direction: column;
-
     align-items: flex-start;
-
-    gap: 18px;
-
+    flex-direction: column;
   }
 
+  .leadership-footer-statuses {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .leadership-overview-grid {
+    grid-template-columns: 1fr;
+  }
 }

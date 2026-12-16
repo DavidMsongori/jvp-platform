@@ -1,90 +1,152 @@
+
 /* =====================================================
-   LAYOUT
+   LEADERSHIP WORKSPACE LAYOUT
 ===================================================== */
 
 .leadership-layout {
+  position: relative;
+
   width: 100%;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+
+  min-height: 0;
 
   display: flex;
 
   background: #f8fafc;
 
   overflow: hidden;
+  isolation: isolate;
 }
 
 /* =====================================================
-   MAIN AREA
+   MAIN WORKSPACE
 ===================================================== */
 
 .leadership-main {
+  position: relative;
+
+  width: calc(100% - 280px);
+  height: 100%;
   min-width: 0;
-  min-height: 100vh;
+  min-height: 0;
 
   margin-left: 280px;
 
-  flex: 1;
+  flex: 1 1 auto;
 
   display: flex;
   flex-direction: column;
 
+  background: #f8fafc;
+
   overflow: hidden;
 
   transition:
-    margin-left 0.3s ease;
+    margin-left 0.3s ease,
+    width 0.3s ease;
 }
 
 /* =====================================================
-   COLLAPSED MAIN
+   COLLAPSED SIDEBAR
 ===================================================== */
 
-.leadership-layout.collapsed
-.leadership-main {
+.leadership-layout.collapsed .leadership-main {
+  width: calc(100% - 80px);
   margin-left: 80px;
 }
 
 /* =====================================================
-   HEADER
+   FIXED WORKSPACE HEADER
 ===================================================== */
 
-.leadership-header {
-  position: sticky;
+.leadership-main > .leadership-header {
+  position: sticky !important;
+  position: -webkit-sticky !important;
 
-  top: 0;
+  top: 0 !important;
 
-  flex-shrink: 0;
+  z-index: 1200 !important;
 
-  background: #ffffff;
+  width: 100% !important;
 
-  border-bottom:
-    1px solid #e5e7eb;
+  height: 82px !important;
+  min-height: 82px !important;
+  max-height: 82px !important;
+
+  flex: 0 0 82px !important;
+  flex-shrink: 0 !important;
+
+  display: flex !important;
+  align-items: center !important;
+
+  background: #ffffff !important;
+
+  border: none !important;
+  border-bottom: 1px solid #e5eaf0 !important;
+
+  border-radius: 0 !important;
 
   box-shadow:
-    0 1px 8px
-    rgba(15, 23, 42, 0.05);
+    0 3px 14px rgba(15, 23, 42, 0.045) !important;
 
-  z-index: 900;
+  box-sizing: border-box !important;
 }
 
 /* =====================================================
-   CONTENT
+   SCROLLABLE CONTENT AREA
 ===================================================== */
 
 .leadership-content {
+  position: relative;
+
+  width: 100%;
+
+  flex: 1 1 auto;
+
   min-width: 0;
+  min-height: 0;
 
-  flex: 1;
+  padding: 28px 30px;
 
-  padding: 30px;
+  box-sizing: border-box;
 
   background: #f8fafc;
 
-  overflow-y: auto;
   overflow-x: hidden;
+  overflow-y: auto;
+
+  overscroll-behavior-y: contain;
+
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-gutter: stable;
 }
 
 /* =====================================================
-   MOBILE OVERLAY
+   CONTENT SCROLLBAR
+===================================================== */
+
+.leadership-content::-webkit-scrollbar {
+  width: 7px;
+}
+
+.leadership-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.leadership-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 20px;
+}
+
+.leadership-content::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* =====================================================
+   MOBILE SIDEBAR OVERLAY
 ===================================================== */
 
 .leadership-sidebar-overlay {
@@ -92,10 +154,11 @@
 }
 
 /* =====================================================
-   LOADING
+   LOADING SCREEN
 ===================================================== */
 
 .leadership-loading {
+  width: 100%;
   min-height: 100vh;
 
   display: flex;
@@ -104,61 +167,95 @@
 
   padding: 24px;
 
+  box-sizing: border-box;
+
   background: #f8fafc;
 
-  color: #334155;
+  color: #032f5e;
 
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* =====================================================
-   SCROLLBAR
-===================================================== */
-
-.leadership-content::-webkit-scrollbar {
-  width: 8px;
-}
-
-.leadership-content::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-
-  border-radius: 999px;
-}
-
-.leadership-content::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/* =====================================================
-   TABLETS
+   TABLET
 ===================================================== */
 
 @media (max-width: 992px) and (min-width: 769px) {
-
-  .leadership-main {
+  .leadership-main,
+  .leadership-layout.collapsed .leadership-main {
+    width: calc(100% - 80px);
     margin-left: 80px;
   }
 
+  .leadership-content {
+    padding: 24px;
+  }
 }
 
 /* =====================================================
-   MOBILE
+   MOBILE LAYOUT
 ===================================================== */
 
 @media (max-width: 768px) {
-
   .leadership-layout {
-    display: block;
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+
+    overflow: hidden;
   }
 
   .leadership-main,
-  .leadership-layout.collapsed
-  .leadership-main {
+  .leadership-layout.collapsed .leadership-main {
     width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
 
     margin-left: 0;
+
+    flex: 1 1 auto;
   }
+
+  /* KEEP HEADER VISIBLE */
+
+  .leadership-main > .leadership-header {
+    position: sticky !important;
+
+    top: 0 !important;
+
+    height: 70px !important;
+    min-height: 70px !important;
+    max-height: 70px !important;
+
+    flex: 0 0 70px !important;
+
+    z-index: 1200 !important;
+  }
+
+  /* MOBILE CONTENT SCROLL */
+
+  .leadership-content {
+    width: 100%;
+
+    min-height: 0;
+
+    flex: 1 1 auto;
+
+    padding: 20px 16px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+  }
+
+  /* SIDEBAR OVERLAY */
 
   .leadership-sidebar-overlay {
     display: block;
@@ -171,22 +268,16 @@
 
     padding: 0;
 
-    border: 0;
+    background: rgba(15, 23, 42, 0.58);
 
-    background:
-      rgba(15, 23, 42, 0.58);
+    border: none;
 
-    backdrop-filter: blur(2px);
+    backdrop-filter: blur(3px);
 
     cursor: pointer;
 
     z-index: 1350;
   }
-
-  .leadership-content {
-    padding: 20px 16px;
-  }
-
 }
 
 /* =====================================================
@@ -194,9 +285,17 @@
 ===================================================== */
 
 @media (max-width: 480px) {
-
   .leadership-content {
     padding: 16px 12px;
   }
+}
 
+/* =====================================================
+   ACCESSIBILITY
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .leadership-main {
+    transition: none;
+  }
 }

@@ -77,3 +77,33 @@
 }
 
 }
+
+
+.distribution-toolbar {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+
+.distribution-toolbar button {
+  padding: 9px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.distribution-toolbar button.active {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fff;
+}
+
+.distribution-empty {
+  padding: 50px 20px;
+  text-align: center;
+  color: #64748b;
+}

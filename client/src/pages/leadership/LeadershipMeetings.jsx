@@ -1093,28 +1093,24 @@ const LeadershipMeeting = () => {
 
         <div className="leadership-meeting-hero__actions">
           <button
-            type="button"
-            className="leadership-meeting-button leadership-meeting-button--light"
-            onClick={() => {
-              loadMeetings();
-              loadStatistics();
-            }}
-            disabled={loading}
-          >
-            {loading
-              ? "Refreshing..."
-              : "Refresh"}
-          </button>
+  type="button"
+  className="leadership-meeting-button leadership-meeting-button--light"
+  onClick={() => {
+    loadMeetings();
+    loadStatistics();
+  }}
+  disabled={loading}
+>
+  {loading ? "Refreshing..." : "Refresh Meetings"}
+</button>
 
-          <button
-            type="button"
-            className="leadership-meeting-button leadership-meeting-button--hero"
-            onClick={
-              openCreateModal
-            }
-          >
-            + Create Meeting
-          </button>
+<button
+  type="button"
+  className="leadership-meeting-button leadership-meeting-button--hero"
+  onClick={openCreateModal}
+>
+  + Create New Meeting
+</button>
         </div>
       </section>
 
@@ -1397,30 +1393,35 @@ const LeadershipMeeting = () => {
         ) : meetings.length ===
           0 ? (
           <div className="leadership-meeting-empty">
-            <div className="leadership-meeting-empty__icon">
-              JM
-            </div>
+  <div className="leadership-meeting-empty__icon">
+    JM
+  </div>
 
-            <h3>
-              No meetings found
-            </h3>
+  <h3>No meetings found</h3>
 
-            <p>
-              Create a meeting or
-              adjust your current
-              filters.
-            </p>
+  <p>
+    There are no meetings matching your current filters.
+    Create a new meeting or adjust your search criteria.
+  </p>
 
-            <button
-              type="button"
-              className="leadership-meeting-button leadership-meeting-button--primary"
-              onClick={
-                openCreateModal
-              }
-            >
-              Create First Meeting
-            </button>
-          </div>
+  <div className="leadership-meeting-actions">
+    <button
+      type="button"
+      className="leadership-meeting-button leadership-meeting-button--secondary"
+      onClick={resetFilters}
+    >
+      Clear Filters
+    </button>
+
+    <button
+      type="button"
+      className="leadership-meeting-button leadership-meeting-button--primary"
+      onClick={openCreateModal}
+    >
+      Create Meeting
+    </button>
+  </div>
+</div>
         ) : (
           <>
             <div className="leadership-meeting-table-wrapper">
