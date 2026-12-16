@@ -1,5 +1,9 @@
+
+import { useState } from "react";
+
 import {
   NavLink,
+  useNavigate,
 } from "react-router-dom";
 
 import {
@@ -14,7 +18,10 @@ import {
   FaChartBar,
   FaCog,
   FaTimes,
+  FaSignOutAlt,
 } from "react-icons/fa";
+
+import { useAuth } from "../../../context/AuthContext";
 
 import "./LeadershipSidebar.css";
 
@@ -25,6 +32,11 @@ function LeadershipSidebar({
   position,
   category,
 }) {
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+
+  const [loggingOut, setLoggingOut] = useState(false);
+
   const menuItems = [
     {
       name: "Overview",
@@ -79,16 +91,34 @@ function LeadershipSidebar({
     },
   ];
 
+  /* ==========================================
+     LOGOUT
+  ========================================== */
+
+  const handleLogout = async () => {
+    if (loggingOut) return;
+
+    try {
+      setLoggingOut(true);
+
+      await logout();
+
+      onClose?.();
+
+      navigate("/login", {
+        replace: true,
+      });
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
   return (
     <aside
       className={[
         "leadership-sidebar",
-        collapsed
-          ? "collapsed"
-          : "",
-        mobileOpen
-          ? "mobile-open"
-          : "",
+        collapsed ? "collapsed" : "",
+        mobileOpen ? "mobile-open" : "",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -115,10 +145,7 @@ function LeadershipSidebar({
         {!collapsed ? (
           <>
             <h2>Leadership</h2>
-
-            <span>
-              Workspace
-            </span>
+            <span>Workspace</span>
           </>
         ) : (
           <h2>LW</h2>
@@ -131,24 +158,18 @@ function LeadershipSidebar({
 
       <div className="leadership-profile">
         <div className="leadership-avatar">
-          {position
-            ?.charAt(0)
-            ?.toUpperCase() || "L"}
+          {position?.charAt(0)?.toUpperCase() || "L"}
         </div>
 
         {!collapsed && (
           <div className="leadership-profile-info">
-            <h4>
-              {position || "Leader"}
-            </h4>
+            <h4>{position || "Leader"}</h4>
 
             <p>
               {category
                 ?.replace(/_/g, " ")
-                ?.replace(
-                  /\b\w/g,
-                  (character) =>
-                    character.toUpperCase()
+                ?.replace(/\b\w/g, (character) =>
+                  character.toUpperCase()
                 ) || "Leadership"}
             </p>
           </div>
@@ -166,9 +187,7 @@ function LeadershipSidebar({
             to={item.path}
             end={item.end}
             onClick={onClose}
-            className={({
-              isActive,
-            }) =>
+            className={({ isActive }) =>
               isActive
                 ? "leadership-nav-link active"
                 : "leadership-nav-link"
@@ -179,13 +198,35 @@ function LeadershipSidebar({
             </span>
 
             {!collapsed && (
-              <span>
-                {item.name}
-              </span>
+              <span>{item.name}</span>
             )}
           </NavLink>
         ))}
       </nav>
+
+      {/* ======================================
+          LOGOUT
+      ====================================== */}
+
+      <div className="leadership-sidebar-footer">
+        <button
+          type="button"
+          className="leadership-logout-button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          title={collapsed ? "Log Out" : undefined}
+        >
+          <span className="leadership-nav-icon">
+            <FaSignOutAlt />
+          </span>
+
+          {!collapsed && (
+            <span>
+              {loggingOut ? "Logging Out..." : "Log Out"}
+            </span>
+          )}
+        </button>
+      </div>
     </aside>
   );
 }
