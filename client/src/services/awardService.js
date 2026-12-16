@@ -3,28 +3,184 @@ import api from "./api";
 
 /**
  * JVP Coastal Youth Excellence Awards API service.
- * Reuses the existing Axios instance and authentication.
+ *
+ * Uses the existing Axios instance for API requests.
+ * Member voting requests use the dedicated Awards Voting JWT.
  */
 
 // =======================================================
-// PUBLIC — AWARD CATEGORIES
+// HELPERS
 // =======================================================
 
-// Fetch active award categories.
-export const getAwardCategories = async () => {
+const votingConfig = (token) => {
+  if (!token) {
+    throw new Error("A verified voting session is required.");
+  }
+
+  return {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+};
+
+// =======================================================
+// PUBLIC — AWARDS
+// =======================================================
+
+/**
+ * Fetch published awards.
+ */
+export const getPublicAwards = async () => {
   const response = await api.get("/awards");
   return response.data;
 };
 
+/**
+ * Fetch a published award and its active categories/contestants.
+ */
+export const getPublicAwardById = async (awardId) => {
+  const response = await api.get(`/awards/${awardId}`);
+  return response.data;
+};
+
 // =======================================================
-// PUBLIC — NOMINATIONS
+// PUBLIC — MEMBER VOTER VERIFICATION
 // =======================================================
 
-// Submit a public award nomination.
-export const submitAwardNomination = async (nominationData) => {
+/**
+ * Verify a JVP member using registered phone number and password.
+ * Returns a dedicated Awards Voting JWT.
+ */
+export const verifyAwardVoter = async ({ phone, password }) => {
+  const response = await api.post("/awards/voter/verify", {
+    phone,
+    password,
+  });
+
+  return response.data;
+};
+
+// =======================================================
+// MEMBER — VOTING
+// =======================================================
+
+/**
+ * Cast one vote for a contestant in a category.
+ *
+ * The voter identity is obtained from the voting token,
+ * never supplied in the request body.
+ */
+export const castAwardVote = async (
+  awardId,
+  categoryId,
+  contestantId,
+  votingToken
+) => {
   const response = await api.post(
-    "/awards/nominations",
-    nominationData
+    `/awards/${awardId}/categories/${categoryId}/vote`,
+    { contestantId },
+    votingConfig(votingToken)
+  );
+
+  return response.data;
+};
+
+/**
+ * Retrieve the verified member's voting history for an award.
+ */
+export const getMyAwardVotingHistory = async (
+  awardId,
+  votingToken
+) => {
+  const response = await api.get(
+    `/awards/${awardId}/my-votes`,
+    votingConfig(votingToken)
+  );
+
+  return response.data;
+};
+
+// =======================================================
+// PUBLIC — AWARD RESULTS
+// =======================================================
+
+/**
+ * Fetch results when they have been published.
+ */
+export const getAwardResults = async (awardId) => {
+  const response = await api.get(`/awards/${awardId}/results`);
+  return response.data;
+};
+
+/* =========================================================
+   PUBLIC — LIVE AWARD RESULTS
+========================================================= */
+
+export const getPublicLiveAwardResults = async (awardId) => {
+  const response = await api.get(
+    `/awards/${awardId}/results/live`
+  );
+
+  return response.data;
+};
+
+
+export const getAdminLiveAwardResults = async (awardId) => {
+  const response = await api.get(
+    `/awards/admin/${awardId}/results/live`
+  );
+
+  return response.data;
+};
+
+// =======================================================
+// ADMIN / SECRETARIAT — AWARD MANAGEMENT
+// =======================================================
+
+/**
+ * Fetch all awards, including drafts.
+ */
+export const getAdminAwards = async () => {
+  const response = await api.get("/awards/admin");
+  return response.data;
+};
+
+/**
+ * Fetch one award for administration.
+ */
+export const getAdminAwardById = async (awardId) => {
+  const response = await api.get(`/awards/admin/${awardId}`);
+  return response.data;
+};
+
+/**
+ * Create an award.
+ */
+export const createAward = async (awardData) => {
+  const response = await api.post("/awards/admin", awardData);
+  return response.data;
+};
+
+/**
+ * Update award title and description.
+ */
+export const updateAward = async (awardId, awardData) => {
+  const response = await api.patch(
+    `/awards/admin/${awardId}`,
+    awardData
+  );
+
+  return response.data;
+};
+
+/**
+ * Change award status.
+ */
+export const updateAwardStatus = async (awardId, status) => {
+  const response = await api.patch(
+    `/awards/admin/${awardId}/status`,
+    { status }
   );
 
   return response.data;
@@ -34,43 +190,110 @@ export const submitAwardNomination = async (nominationData) => {
 // ADMIN / SECRETARIAT — CATEGORY MANAGEMENT
 // =======================================================
 
-// Fetch all categories, including drafts.
-export const getAdminAwardCategories = async () => {
-  const response = await api.get("/awards/admin/categories");
-  return response.data;
-};
-
-// Create a category.
-// New categories are created as drafts by the backend.
-export const createAwardCategory = async (categoryData) => {
+/**
+ * Create a category within an award.
+ */
+export const createAwardCategory = async (awardId, categoryData) => {
   const response = await api.post(
-    "/awards/admin/categories",
+    `/awards/admin/${awardId}/categories`,
     categoryData
   );
 
   return response.data;
 };
 
-// Activate or deactivate an award category.
-export const updateAwardCategoryStatus = async (
+/**
+ * Update a category.
+ */
+export const updateAwardCategory = async (
+  awardId,
   categoryId,
-  status
+  categoryData
 ) => {
   const response = await api.patch(
-    `/awards/admin/categories/${categoryId}/status`,
-    { status }
+    `/awards/admin/${awardId}/categories/${categoryId}`,
+    categoryData
   );
 
   return response.data;
 };
 
-// Update category nomination settings.
-export const updateAwardCategoryNominationSettings = async (
+/**
+ * Delete a category.
+ */
+export const deleteAwardCategory = async (awardId, categoryId) => {
+  const response = await api.delete(
+    `/awards/admin/${awardId}/categories/${categoryId}`
+  );
+
+  return response.data;
+};
+
+// =======================================================
+// ADMIN / SECRETARIAT — CONTESTANT MANAGEMENT
+// =======================================================
+
+/**
+ * Manually add a contestant to a category.
+ */
+export const addAwardContestant = async (
+  awardId,
   categoryId,
+  contestantData
+) => {
+  const response = await api.post(
+    `/awards/admin/${awardId}/categories/${categoryId}/contestants`,
+    contestantData
+  );
+
+  return response.data;
+};
+
+/**
+ * Update contestant information or status.
+ */
+export const updateAwardContestant = async (
+  awardId,
+  categoryId,
+  contestantId,
+  contestantData
+) => {
+  const response = await api.patch(
+    `/awards/admin/${awardId}/categories/${categoryId}/contestants/${contestantId}`,
+    contestantData
+  );
+
+  return response.data;
+};
+
+/**
+ * Remove a contestant from a category.
+ */
+export const removeAwardContestant = async (
+  awardId,
+  categoryId,
+  contestantId
+) => {
+  const response = await api.delete(
+    `/awards/admin/${awardId}/categories/${categoryId}/contestants/${contestantId}`
+  );
+
+  return response.data;
+};
+
+// =======================================================
+// ADMIN / SECRETARIAT — VOTING SETTINGS
+// =======================================================
+
+/**
+ * Configure voting availability and voting window.
+ */
+export const updateAwardVotingSettings = async (
+  awardId,
   settings
 ) => {
   const response = await api.patch(
-    `/awards/admin/categories/${categoryId}/nomination-settings`,
+    `/awards/admin/${awardId}/voting`,
     settings
   );
 
@@ -78,47 +301,19 @@ export const updateAwardCategoryNominationSettings = async (
 };
 
 // =======================================================
-// ADMIN / SECRETARIAT — NOMINATION REVIEW
+// ADMIN / SECRETARIAT — RESULTS
 // =======================================================
 
-// Fetch nominations with optional filters and pagination.
-export const getAdminAwardNominations = async ({
-  status,
-  categoryId,
-  page = 1,
-  limit = 20,
-} = {}) => {
-  const response = await api.get(
-    "/awards/admin/nominations",
-    {
-      params: {
-        ...(status && { status }),
-        ...(categoryId && { categoryId }),
-        page,
-        limit,
-      },
-    }
-  );
-
-  return response.data;
-};
-
-// Move a nomination to review, approve it, or reject it.
-export const reviewAwardNomination = async (
-  nominationId,
-  {
-    decision,
-    reviewNotes = "",
-    rejectionReason = "",
-  }
+/**
+ * Publish or unpublish award results.
+ */
+export const publishAwardResults = async (
+  awardId,
+  published
 ) => {
   const response = await api.patch(
-    `/awards/admin/nominations/${nominationId}/review`,
-    {
-      decision,
-      reviewNotes,
-      rejectionReason,
-    }
+    `/awards/admin/${awardId}/results/publish`,
+    { published }
   );
 
   return response.data;
@@ -129,14 +324,29 @@ export const reviewAwardNomination = async (
 // =======================================================
 
 const awardService = {
-  getAwardCategories,
-  submitAwardNomination,
-  getAdminAwardCategories,
+  getPublicAwards,
+  getPublicAwardById,
+  verifyAwardVoter,
+  castAwardVote,
+  getMyAwardVotingHistory,
+  getAwardResults,
+
+  getAdminAwards,
+  getAdminAwardById,
+  createAward,
+  updateAward,
+  updateAwardStatus,
+
   createAwardCategory,
-  updateAwardCategoryStatus,
-  updateAwardCategoryNominationSettings,
-  getAdminAwardNominations,
-  reviewAwardNomination,
+  updateAwardCategory,
+  deleteAwardCategory,
+
+  addAwardContestant,
+  updateAwardContestant,
+  removeAwardContestant,
+
+  updateAwardVotingSettings,
+  publishAwardResults,
 };
 
 export default awardService;

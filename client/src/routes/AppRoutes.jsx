@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 /* ==========================================
    ROUTE GUARDS
@@ -50,7 +50,8 @@ import JVPAtOneLeadersRegister from "../pages/JVPAtOneLeadersRegister";
 import JVPAtOneGallery from "../pages/JVPAtOneGallery";
 
 import Awards from "../pages/awards/Awards";
-import PublicAwardNomination from "../pages/awards/PublicAwardNomination";
+import AwardVoting from "../pages/awards/AwardVoting";
+import PublicAwardResults from "../pages/awards/PublicAwardResults";
 
 /* ==========================================
    PUBLIC ELECTIONS
@@ -132,14 +133,10 @@ import LeadershipSettings from "../pages/leadership/LeadershipSettings";
 import LeadershipMeetingDetails from "../pages/LeadershipMeetingDetails";
 
 /* ==========================================
-   ADMIN LAYOUT
+   ADMIN LAYOUT & PAGES
 ========================================== */
 
 import AdminLayout from "../layouts/AdminLayout";
-
-/* ==========================================
-   ADMIN PAGES
-========================================== */
 
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import Members from "../pages/admin/Members";
@@ -149,10 +146,6 @@ import LeadershipPage from "../pages/admin/leadership/LeadershipPage";
 import NewsAdmin from "../pages/admin/news/NewsAdmin";
 import NewsEditor from "../pages/admin/news/NewsEditor";
 import ContactInbox from "../pages/admin/contact/ContactInbox";
-
-/* ==========================================
-   ADMIN EVENTS
-========================================== */
 
 import AdminEvents from "../pages/admin/events/Events";
 import CreateEvent from "../pages/admin/events/CreateEvent";
@@ -165,10 +158,12 @@ import JVPAtOneLeadersAdmin from "../pages/admin/JVPAtOneLeadersAdmin";
 import JVPAtOnePhotosAdmin from "../pages/admin/JVPAtOnePhotosAdmin";
 
 import AwardsAdmin from "../pages/awards/admin/AwardsAdmin";
+import AwardManagement from "../pages/awards/admin/AwardManagement";
+import AwardCategoryForm from "../pages/awards/admin/AwardCategoryForm";
+import AwardContestantManagement from "../pages/awards/admin/AwardContestantManagement";
+import AwardVotingManagement from "../pages/awards/admin/AwardVotingManagement";
+import AwardResults from "../pages/awards/admin/AwardResults";
 
-/* ==========================================
-   ADMIN SUMMIT
-========================================== */
 
 import SummitDashboard from "../pages/admin/summit/SummitDashboard";
 import SummitRegistrations from "../pages/admin/summit/SummitRegistrations";
@@ -176,10 +171,6 @@ import SummitRegistrationDetails from "../pages/admin/summit/SummitRegistrationD
 import SummitCheckIn from "../pages/admin/summit/SummitCheckIn";
 import AdminExhibitors from "../pages/admin/summit/AdminExhibitors";
 import AdminSummitPosters from "../pages/admin/AdminSummitPosters";
-
-/* ==========================================
-   ADMIN ELECTIONS
-========================================== */
 
 import AdminElections from "../pages/admin/elections/AdminElections";
 import CreateElection from "../pages/admin/elections/CreateElection";
@@ -302,15 +293,30 @@ function AppRoutes() {
           element={<JVPAtOneGallery />}
         />  
 
-        <Route
-          path="/awards"
-          element={<Awards />}
-        />  
+        {/* =====================================
+    PUBLIC JVP AWARDS
+====================================== */}
 
-        <Route
-          path="/awards/nominate"
-          element={<PublicAwardNomination />}
-        />  
+<Route
+  path="/awards"
+  element={<Awards />}
+/>
+
+<Route
+  path="/awards/:awardId"
+  element={<AwardVoting />}
+/>
+
+{/* Retain compatibility with old nomination links */}
+<Route
+  path="/awards/nominate"
+  element={<Navigate to="/awards" replace />}
+/>  
+
+<Route
+  path="/awards/:awardId/results"
+  element={<PublicAwardResults />}
+/>
 
         {/* =====================================
             PUBLIC ELECTIONS
@@ -910,6 +916,60 @@ function AppRoutes() {
       permission={PERMISSIONS.VIEW_EVENTS}
     >
       <AwardsAdmin />
+    </PermissionRoute>
+  }
+/>
+
+<Route
+  path="awards/:awardId"
+  element={
+    <PermissionRoute permission={PERMISSIONS.VIEW_EVENTS}>
+      <AwardManagement />
+    </PermissionRoute>
+  }
+/>
+
+<Route
+  path="awards/:awardId/categories/new"
+  element={
+    <PermissionRoute permission={PERMISSIONS.VIEW_EVENTS}>
+      <AwardCategoryForm />
+    </PermissionRoute>
+  }
+/>
+
+<Route
+  path="awards/:awardId/categories/:categoryId"
+  element={
+    <PermissionRoute permission={PERMISSIONS.VIEW_EVENTS}>
+      <AwardCategoryForm />
+    </PermissionRoute>
+  }
+/>
+
+<Route
+  path="awards/:awardId/categories/:categoryId/contestants"
+  element={
+    <PermissionRoute permission={PERMISSIONS.VIEW_EVENTS}>
+      <AwardContestantManagement />
+    </PermissionRoute>
+  }
+/>
+
+<Route
+  path="awards/:awardId/voting"
+  element={
+    <PermissionRoute permission={PERMISSIONS.VIEW_EVENTS}>
+      <AwardVotingManagement />
+    </PermissionRoute>
+  }
+/>
+
+<Route
+  path="awards/:awardId/results"
+  element={
+    <PermissionRoute permission={PERMISSIONS.VIEW_EVENTS}>
+      <AwardResults />
     </PermissionRoute>
   }
 />

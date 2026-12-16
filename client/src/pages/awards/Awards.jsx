@@ -1,28 +1,42 @@
+
 import { useEffect, useState } from "react";
-import { getAwardCategories } from "../../services/awardService";
+import { Link } from "react-router-dom";
+
+import { getPublicAwards } from "../../services/awardService";
+
+import Navbar from "../../components/layout/Navbar";
+import Footer from "../../components/layout/Footer";
+
+import AwardsHero from "./AwardsHero";
+
 import "./Awards.css";
 
 export default function Awards() {
-  const [categories, setCategories] = useState([]);
+  const [awards, setAwards] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let isMounted = true;
 
-    const loadCategories = async () => {
+    const loadAwards = async () => {
       try {
-        const response = await getAwardCategories();
+        const response = await getPublicAwards();
 
         if (!isMounted) return;
 
-        const data = response?.data;
-        setCategories(Array.isArray(data) ? data : []);
+        const data =
+          response?.data?.awards ??
+          response?.data ??
+          response?.awards ??
+          [];
+
+        setAwards(Array.isArray(data) ? data : []);
       } catch (err) {
         if (isMounted) {
           setError(
             err.response?.data?.message ||
-              "Unable to load award categories. Please try again later."
+              "Unable to load published awards. Please try again later."
           );
         }
       } finally {
@@ -32,115 +46,131 @@ export default function Awards() {
       }
     };
 
-    loadCategories();
+    loadAwards();
 
     return () => {
       isMounted = false;
     };
   }, []);
 
-  const getNominationLink = (category) => {
-    const categoryId = category?._id || "";
-    const categoryName = category?.name || "";
-
-    return `/awards/nominate?categoryId=${encodeURIComponent(
-      categoryId
-    )}&category=${encodeURIComponent(categoryName)}`;
-  };
-
   return (
-    <main className="awards-page">
-      <section className="awards-hero">
-        <p className="awards-eyebrow">
-          JVP Coastal Youth Excellence Awards
-        </p>
+    <>
+      <Navbar />
 
-        <h1>Celebrating Leadership. Recognising Impact.</h1>
+      <main className="awards-page">
+        {/* =========================================
+            AWARDS HERO
+        ========================================= */}
 
-        <p>
-          Inspiring the next generation by recognising young people
-          making a difference across Kenya's six coastal counties.
-        </p>
+        <AwardsHero />
 
-        <p className="awards-event">
-          JVP @ 1 Anniversary · 22 December 2026 · Lamu County
-        </p>
+        {/* =========================================
+            PUBLISHED AWARDS
+        ========================================= */}
 
-        <div className="awards-hero-actions">
-          <a href="#award-categories" className="awards-secondary-btn">
-            Explore Categories
-          </a>
+        <section
+          className="awards-content"
+          id="published-awards"
+        >
+          <h2>Published Awards</h2>
 
-          <a
-            href="/awards/nominate"
-            className="awards-nominate-btn"
-          >
-            Nominate Yourself
-          </a>
-        </div>
-
-        <p className="awards-nomination-note">
-          Have you made a difference in your community? Put yourself
-          forward for recognition through the JVP Coastal Youth
-          Excellence Awards.
-        </p>
-      </section>
-
-      <section className="awards-content" id="award-categories">
-        <h2>Award Categories</h2>
-
-        <p>
-          Explore the official categories published by the JVP Awards
-          Secretariat and select the category that best reflects your
-          achievements and impact.
-        </p>
-
-        {loading && <p>Loading award categories...</p>}
-
-        {!loading && error && (
-          <p role="alert" className="awards-error">
-            {error}
+          <p>
+            Explore the published award editions and their
+            categories. Eligible JVP members can verify their
+            membership and participate in voting.
           </p>
-        )}
 
-        {!loading && !error && categories.length === 0 && (
-          <div className="awards-empty">
-            <h3>Categories are being prepared</h3>
-            <p>
-              The Awards Secretariat has not published any active
-              categories yet. Please check back for official updates.
+          {/* LOADING */}
+
+          {loading && (
+            <p>Loading published awards...</p>
+          )}
+
+          {/* ERROR */}
+
+          {!loading && error && (
+            <p
+              role="alert"
+              className="awards-error"
+            >
+              {error}
             </p>
-          </div>
-        )}
+          )}
 
-        {!loading && !error && categories.length > 0 && (
-          <div className="awards-category-grid">
-            {categories.map((category) => (
-              <article
-                className="awards-category-card"
-                key={category._id || category.slug}
-              >
-                <h3>
-                  {category.icon ? `${category.icon} ` : ""}
-                  {category.name}
-                </h3>
+          {/* EMPTY STATE */}
 
-                <p>
-                  {category.description ||
-                    "Official award category."}
-                </p>
+          {!loading && !error && awards.length === 0 && (
+            <div className="awards-empty">
+              <h3>No published awards yet</h3>
 
-                <a
-                  href={getNominationLink(category)}
-                  className="awards-category-nominate-btn"
-                >
-                  Nominate Yourself →
-                </a>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-    </main>
+              <p>
+                The JVP Awards Secretariat is preparing
+                the official awards. Please check back
+                for updates.
+              </p>
+            </div>
+          )}
+
+          {/* AWARD CARDS */}
+
+          {!loading && !error && awards.length > 0 && (
+            <div className="awards-category-grid">
+              {awards.map((award) => {
+                const categories = Array.isArray(
+                  award.categories
+                )
+                  ? award.categories.filter(
+                      (category) =>
+                        category.status === "active"
+                    )
+                  : [];
+
+                const votingEnabled =
+                  award.voting?.enabled === true &&
+                  award.status === "published";
+
+                return (
+                  <article
+                    className="awards-category-card"
+                    key={award._id}
+                  >
+                    <h3>
+                      {award.title ||
+                        `JVP Awards ${award.year}`}
+                    </h3>
+
+                    <p>
+                      {award.description ||
+                        "Celebrating outstanding youth leadership and community impact."}
+                    </p>
+
+                    <p>
+                      <strong>Year:</strong>{" "}
+                      {award.year}
+                    </p>
+
+                    <p>
+                      <strong>Categories:</strong>{" "}
+                      {categories.length}
+                    </p>
+
+                    <Link
+                      to={`/awards/${award._id}`}
+                      className="awards-category-nominate-btn"
+                    >
+                      {votingEnabled
+                        ? "Explore & Vote →"
+                        : "View Award →"}
+                    </Link>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </main>
+
+      <Footer />
+    </>
   );
 }

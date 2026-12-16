@@ -1,0 +1,484 @@
+/* =====================================================
+   JVP AWARDS HERO
+===================================================== */
+
+.awards-hero {
+  position: relative;
+  width: 100%;
+  min-height: auto;
+
+  margin-top: 86px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+  isolation: isolate;
+
+  box-sizing: border-box;
+
+  background: #e5e7eb;
+  color: #17251e;
+}
+
+/* =====================================================
+   COAST REGION MAP WATERMARK
+===================================================== */
+
+.awards-hero .coast-map {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  width: min(48vw, 560px);
+  height: min(100%, 540px);
+
+  transform: translate(-50%, -50%);
+
+  z-index: 1;
+
+  opacity: 0.25;
+  pointer-events: none;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.awards-hero .coast-map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+  overflow: hidden;
+}
+
+.awards-hero .coast-map-county {
+  fill: #16834a;
+  fill-opacity: 0.65;
+
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-opacity: 0.85;
+
+  stroke-linejoin: round;
+  stroke-linecap: round;
+
+  vector-effect: non-scaling-stroke;
+}
+
+/* =====================================================
+   HERO CONTAINER
+===================================================== */
+
+.awards-hero__container {
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  max-width: 1200px;
+
+  margin: 0 auto;
+  padding: 54px 20px 46px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   HERO CONTENT
+===================================================== */
+
+.awards-hero__content {
+  position: relative;
+  z-index: 3;
+
+  width: 100%;
+  max-width: 950px;
+
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  text-align: center;
+}
+
+/* =====================================================
+   EYEBROW
+===================================================== */
+
+.awards-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 15px;
+
+  color: #16834a;
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  line-height: 1.5;
+}
+
+/* =====================================================
+   MAIN HEADING
+===================================================== */
+
+.awards-hero__content h1 {
+  width: 100%;
+
+  margin: 0 0 15px;
+
+  color: #173c2b;
+
+  font-size: clamp(1.8rem, 5vw, 3.65rem);
+  line-height: 1.12;
+
+  font-weight: 800;
+  letter-spacing: -1.5px;
+
+  text-align: center;
+}
+
+.awards-hero__content h1 span {
+  color: #16834a;
+}
+
+/* =====================================================
+   DESCRIPTION
+===================================================== */
+
+.awards-hero__lead {
+  max-width: 720px;
+
+  margin: 0 auto 20px;
+
+  color: #46534b;
+
+  font-size: 0.95rem;
+  line-height: 1.7;
+
+  text-align: center;
+}
+
+/* =====================================================
+   EVENT INFORMATION
+===================================================== */
+
+.awards-hero__event {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  gap: 9px;
+
+  margin: 0 auto 22px;
+
+  color: #173c2b;
+
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.awards-hero__event-dot {
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: #16834a;
+
+  box-shadow: 0 0 0 4px rgba(22, 131, 74, 0.12);
+}
+
+.awards-hero__event-divider {
+  color: #16834a;
+  font-weight: 900;
+}
+
+/* =====================================================
+   ACTION BUTTONS
+===================================================== */
+
+.awards-hero__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  gap: 11px;
+
+  margin: 0 auto 24px;
+}
+
+.awards-hero__primary,
+.awards-hero__secondary {
+  min-height: 40px;
+
+  padding: 0 17px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  border-radius: 6px;
+
+  font-size: 11px;
+  font-weight: 800;
+
+  text-decoration: none;
+
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Primary */
+
+.awards-hero__primary {
+  background: #16834a;
+  color: #ffffff;
+
+  border: 1px solid #16834a;
+}
+
+.awards-hero__primary:hover {
+  background: #11683a;
+  border-color: #11683a;
+
+  color: #ffffff;
+
+  transform: translateY(-2px);
+}
+
+/* Secondary */
+
+.awards-hero__secondary {
+  background: rgba(22, 131, 74, 0.07);
+
+  color: #16834a;
+
+  border: 1px solid rgba(22, 131, 74, 0.3);
+}
+
+.awards-hero__secondary:hover {
+  background: #16834a;
+  border-color: #16834a;
+
+  color: #ffffff;
+
+  transform: translateY(-2px);
+}
+
+/* =====================================================
+   RECOGNITION STATEMENT
+===================================================== */
+
+.awards-hero__statement {
+  width: 100%;
+  max-width: 650px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 13px;
+}
+
+.awards-hero__statement p {
+  margin: 0;
+
+  color: #59645d;
+
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.6;
+
+  text-align: center;
+}
+
+.awards-hero__statement-line {
+  flex: 1;
+
+  max-width: 65px;
+  height: 1px;
+
+  background: rgba(22, 131, 74, 0.3);
+}
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 992px) {
+  .awards-hero {
+    margin-top: 78px;
+  }
+
+  .awards-hero__container {
+    padding: 48px 20px 40px;
+  }
+}
+
+@media (max-width: 900px) {
+  .awards-hero__content {
+    max-width: 760px;
+  }
+
+  .awards-hero__content h1 {
+    font-size: clamp(1.8rem, 5.5vw, 3rem);
+  }
+
+  .awards-hero__lead {
+    font-size: 0.9rem;
+  }
+
+  .awards-hero .coast-map {
+    width: 55vw;
+    height: min(100%, 420px);
+    opacity: 0.23;
+  }
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 680px) {
+  .awards-hero {
+    margin-top: 72px;
+  }
+
+  .awards-hero__container {
+    padding: 39px 16px 32px;
+  }
+
+  .awards-hero__eyebrow {
+    font-size: 8px;
+    letter-spacing: 1.8px;
+    margin-bottom: 12px;
+  }
+
+  .awards-hero__content h1 {
+    font-size: clamp(1.65rem, 6vw, 2.5rem);
+    letter-spacing: -1px;
+
+    margin-bottom: 12px;
+  }
+
+  .awards-hero__lead {
+    max-width: 520px;
+
+    margin-bottom: 17px;
+
+    font-size: 0.86rem;
+    line-height: 1.65;
+  }
+
+  .awards-hero__event {
+    gap: 7px;
+
+    margin-bottom: 19px;
+
+    font-size: 0.7rem;
+  }
+
+  .awards-hero__actions {
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .awards-hero__primary,
+  .awards-hero__secondary {
+    min-height: 37px;
+    padding: 0 12px;
+
+    font-size: 9px;
+  }
+
+  .awards-hero__statement p {
+    font-size: 0.7rem;
+  }
+
+  .awards-hero .coast-map {
+    width: 78vw;
+    height: min(100%, 360px);
+    opacity: 0.22;
+  }
+
+  .awards-hero .coast-map-county {
+    stroke-width: 1.5;
+  }
+}
+
+/* =====================================================
+   SMALL PHONES
+===================================================== */
+
+@media (max-width: 420px) {
+  .awards-hero__container {
+    padding: 33px 12px 28px;
+  }
+
+  .awards-hero__content h1 {
+    font-size: clamp(1.45rem, 6vw, 1.9rem);
+    letter-spacing: -0.8px;
+  }
+
+  .awards-hero__lead {
+    font-size: 0.8rem;
+  }
+
+  .awards-hero__event {
+    font-size: 0.65rem;
+    gap: 5px;
+  }
+
+  .awards-hero__primary,
+  .awards-hero__secondary {
+    min-height: 35px;
+    padding: 0 10px;
+
+    font-size: 8px;
+  }
+
+  .awards-hero__statement {
+    gap: 7px;
+  }
+
+  .awards-hero__statement p {
+    font-size: 0.65rem;
+  }
+
+  .awards-hero .coast-map {
+    width: 88vw;
+    height: min(100%, 320px);
+    opacity: 0.2;
+  }
+}
+
+/* =====================================================
+   ACCESSIBILITY
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .awards-hero__primary,
+  .awards-hero__secondary {
+    transition: none;
+  }
+}

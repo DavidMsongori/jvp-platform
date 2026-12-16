@@ -1,3 +1,4 @@
+
 import jwt from "jsonwebtoken";
 
 /* ==========================================
@@ -12,20 +13,32 @@ const JWT_EXPIRES_IN =
 const PASSWORD_SETUP_EXPIRES_IN =
   process.env.PASSWORD_SETUP_EXPIRES_IN || "15m";
 
+const AWARD_VOTING_JWT_SECRET =
+  process.env.AWARD_VOTING_JWT_SECRET;
+
+const AWARD_VOTING_EXPIRES_IN =
+  process.env.AWARD_VOTING_EXPIRES_IN || "15m";
+
 /* ==========================================
    VALIDATE JWT CONFIG
 ========================================== */
 
 const ensureJwtSecret = () => {
   if (!JWT_SECRET) {
+    throw new Error("JWT_SECRET is not configured.");
+  }
+};
+
+const ensureAwardVotingSecret = () => {
+  if (!AWARD_VOTING_JWT_SECRET) {
     throw new Error(
-      "JWT_SECRET is not configured."
+      "AWARD_VOTING_JWT_SECRET is not configured."
     );
   }
 };
 
 /* ==========================================
-   GENERATE ACCESS TOKEN
+   GENERATE NORMAL ACCESS TOKEN
 ========================================== */
 
 export const generateToken = (userId) => {
@@ -34,6 +47,7 @@ export const generateToken = (userId) => {
   return jwt.sign(
     {
       id: userId,
+      tokenType: "ACCESS",
     },
     JWT_SECRET,
     {
@@ -43,25 +57,20 @@ export const generateToken = (userId) => {
 };
 
 /* ==========================================
-   VERIFY ACCESS TOKEN
+   VERIFY NORMAL ACCESS TOKEN
 ========================================== */
 
 export const verifyToken = (token) => {
   ensureJwtSecret();
 
-  return jwt.verify(
-    token,
-    JWT_SECRET
-  );
+  return jwt.verify(token, JWT_SECRET);
 };
 
 /* ==========================================
    GENERATE PASSWORD SETUP TOKEN
 ========================================== */
 
-export const generatePasswordSetupToken = (
-  memberId
-) => {
+export const generatePasswordSetupToken = (memberId) => {
   ensureJwtSecret();
 
   return jwt.sign(
@@ -71,8 +80,7 @@ export const generatePasswordSetupToken = (
     },
     JWT_SECRET,
     {
-      expiresIn:
-        PASSWORD_SETUP_EXPIRES_IN,
+      expiresIn: PASSWORD_SETUP_EXPIRES_IN,
     }
   );
 };
@@ -81,28 +89,72 @@ export const generatePasswordSetupToken = (
    VERIFY PASSWORD SETUP TOKEN
 ========================================== */
 
-export const verifyPasswordSetupToken = (
-  token
-) => {
+export const verifyPasswordSetupToken = (token) => {
   ensureJwtSecret();
 
-  const decoded = jwt.verify(
-    token,
-    JWT_SECRET
-  );
+  const decoded = jwt.verify(token, JWT_SECRET);
 
-  if (
-    decoded.purpose !==
-    "PASSWORD_SETUP"
-  ) {
-    throw new Error(
-      "Invalid password setup token."
-    );
+  if (decoded.purpose !== "PASSWORD_SETUP") {
+    throw new Error("Invalid password setup token.");
   }
 
   if (!decoded.memberId) {
     throw new Error(
       "Password setup token is missing member information."
+    );
+  }
+
+  return decoded;
+};
+
+/* ==========================================
+   GENERATE AWARDS VOTING TOKEN
+========================================== */
+
+export const generateAwardVotingToken = ({
+  userId,
+  memberId,
+}) => {
+  ensureAwardVotingSecret();
+
+  if (!userId || !memberId) {
+    throw new Error(
+      "User and member IDs are required for voting authentication."
+    );
+  }
+
+  return jwt.sign(
+    {
+      id: userId,
+      memberId,
+      tokenType: "AWARD_VOTE",
+    },
+    AWARD_VOTING_JWT_SECRET,
+    {
+      expiresIn: AWARD_VOTING_EXPIRES_IN,
+    }
+  );
+};
+
+/* ==========================================
+   VERIFY AWARDS VOTING TOKEN
+========================================== */
+
+export const verifyAwardVotingToken = (token) => {
+  ensureAwardVotingSecret();
+
+  const decoded = jwt.verify(
+    token,
+    AWARD_VOTING_JWT_SECRET
+  );
+
+  if (decoded.tokenType !== "AWARD_VOTE") {
+    throw new Error("Invalid awards voting token.");
+  }
+
+  if (!decoded.id || !decoded.memberId) {
+    throw new Error(
+      "Voting token is missing member information."
     );
   }
 

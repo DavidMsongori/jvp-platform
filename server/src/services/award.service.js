@@ -1,7 +1,13 @@
 
-import AwardCategory from "../models/AwardCategory.js";
-import AwardAuditLog from "../models/AwardAuditLog.js";
-import AwardNomination from "../models/AwardNomination.js";
+import mongoose from "mongoose";
+
+import Award from "../models/Award.js";
+import AwardVote from "../models/AwardVote.js";
+import Member from "../models/Member.js";
+
+/* =========================================================
+   HELPERS
+========================================================= */
 
 const createHttpError = (message, statusCode) => {
   const error = new Error(message);
@@ -9,207 +15,883 @@ const createHttpError = (message, statusCode) => {
   return error;
 };
 
-const createSlug = (name) =>
-  name
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+const isValidId = (id) =>
+  mongoose.Types.ObjectId.isValid(id);
 
-export const getAwardCategories = async ({
-  includeInactive = false,
-} = {}) => {
-  const filter = includeInactive
-    ? {}
-    : { status: "active" };
+const COASTAL_COUNTIES = [
+  "Mombasa",
+  "Kwale",
+  "Kilifi",
+  "Tana River",
+  "Lamu",
+  "Taita Taveta",
+];
 
-  return AwardCategory.find(filter)
-    .sort({ displayOrder: 1, createdAt: 1 })
-    .lean();
-};
-
-export const createAwardCategory = async ({
-  name,
-  description = "",
-  icon,
-  categoryType = "open",
-  eligibility,
-  nominationSettings,
-  votingSettings,
-  displayOrder = 0,
-  createdBy,
-}) => {
-  if (!name?.trim()) {
-    throw createHttpError(
-      "Award category name is required.",
-      400
-    );
+const getAwardById = async (awardId) => {
+  if (!isValidId(awardId)) {
+    throw createHttpError("Invalid award ID.", 400);
   }
 
-  if (!createdBy) {
+  const award = await Award.findById(awardId);
+
+  if (!award) {
+    throw createHttpError("Award event not found.", 404);
+  }
+
+  return award;
+};
+
+const getCategory = (award, categoryId) => {
+  if (!isValidId(categoryId)) {
+    throw createHttpError("Invalid category ID.", 400);
+  }
+
+  const category = award.categories.id(categoryId);
+
+  if (!category) {
+    throw createHttpError("Award category not found.", 404);
+  }
+
+  return category;
+};
+
+const getContestant = (category, contestantId) => {
+  if (!isValidId(contestantId)) {
+    throw createHttpError("Invalid contestant ID.", 400);
+  }
+
+  const contestant = category.contestants.id(contestantId);
+
+  if (!contestant) {
+    throw createHttpError("Contestant not found.", 404);
+  }
+
+  return contestant;
+};
+
+const ensureAwardIsNotClosed = (award) => {
+  if (award.status === "closed") {
     throw createHttpError(
-      "The authenticated creator is required.",
+      "A closed awards event cannot be modified.",
+      409
+    );
+  }
+};
+
+const ensureAdministrator = (userId) => {
+  if (!userId) {
+    throw createHttpError(
+      "Authenticated administrator is required.",
       401
     );
   }
+};
 
-  const categoryName = name.trim();
-  const slug = createSlug(categoryName);
+const normalizeName = (value = "") =>
+  String(value).trim().toLowerCase();
 
-  if (!slug) {
+const validateVotingWindow = (award) => {
+  if (award.status !== "published") {
     throw createHttpError(
-      "A valid category name is required.",
+      "Voting is not available for this awards event.",
+      403
+    );
+  }
+
+  if (!award.voting?.enabled) {
+    throw createHttpError(
+      "Voting is currently closed.",
+      403
+    );
+  }
+
+  const now = new Date();
+  const opensAt = award.voting.opensAt;
+  const closesAt = award.voting.closesAt;
+
+  if (!opensAt || !closesAt) {
+    throw createHttpError(
+      "The voting schedule has not been configured.",
+      403
+    );
+  }
+
+  if (now < new Date(opensAt)) {
+    throw createHttpError(
+      "Voting has not opened yet.",
+      403
+    );
+  }
+
+  if (now >= new Date(closesAt)) {
+    throw createHttpError(
+      "Voting has closed.",
+      403
+    );
+  }
+};
+
+const validateCounty = (county) => {
+  if (county && !COASTAL_COUNTIES.includes(county)) {
+    throw createHttpError("Invalid coastal county.", 400);
+  }
+};
+
+const validateDisplayOrder = (value) => {
+  const number = Number(value);
+
+  if (!Number.isInteger(number) || number < 0) {
+    throw createHttpError(
+      "Display order must be a non-negative integer.",
       400
     );
   }
 
-  const existingCategory = await AwardCategory.findOne({
-    $or: [
-      {
-        name: {
-          $regex: `^${categoryName.replace(
-            /[.*+?^${}()|[\]\\]/g,
-            "\\$&"
-          )}$`,
-          $options: "i",
-        },
-      },
-      { slug },
-    ],
+  return number;
+};
+
+/* =========================================================
+   ADMIN — CREATE AWARD EVENT
+========================================================= */
+
+export const createAward = async ({
+  year,
+  title,
+  description = "",
+  createdBy,
+}) => {
+  ensureAdministrator(createdBy);
+
+  const awardYear = Number(year);
+
+  if (
+    !Number.isInteger(awardYear) ||
+    awardYear < 2020 ||
+    awardYear > 2100
+  ) {
+    throw createHttpError(
+      "Please provide a valid award year.",
+      400
+    );
+  }
+
+  const existing = await Award.findOne({
+    year: awardYear,
   });
 
-  if (existingCategory) {
+  if (existing) {
     throw createHttpError(
-      "An award category with this name already exists.",
+      `An awards event for ${awardYear} already exists.`,
       409
     );
   }
 
-  const category = await AwardCategory.create({
-    name: categoryName,
-    slug,
-    description,
-    ...(icon ? { icon } : {}),
-    categoryType,
-    ...(eligibility ? { eligibility } : {}),
-    ...(nominationSettings ? { nominationSettings } : {}),
-    ...(votingSettings ? { votingSettings } : {}),
-    displayOrder,
-    status: "draft",
-    createdBy,
-  });
+  try {
+    return await Award.create({
+      year: awardYear,
+      title:
+        typeof title === "string" && title.trim()
+          ? title.trim()
+          : `JVP Awards and Recognition ${awardYear}`,
+      description:
+        typeof description === "string"
+          ? description.trim()
+          : "",
+      status: "draft",
+      createdBy,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      throw createHttpError(
+        `An awards event for ${awardYear} already exists.`,
+        409
+      );
+    }
 
-  await AwardAuditLog.create({
-    user: createdBy,
-    action: "category_created",
-    targetType: "category",
-    targetId: category._id,
-    category: category._id,
-    outcome: "success",
-    metadata: {
-      categoryName: category.name,
-      categoryType: category.categoryType,
-      status: category.status,
-    },
-  });
-
-  return category;
+    throw error;
+  }
 };
 
+/* =========================================================
+   PUBLIC — GET PUBLISHED AWARDS
+========================================================= */
 
-export const updateAwardCategoryStatus = async ({
-  categoryId,
-  status,
-  updatedBy,
-}) => {
-  const allowedStatuses = ["active", "inactive"];
+export const getPublicAwards = async () => {
+  const awards = await Award.find({
+    status: "published",
+  })
+    .select(
+      "year title description status voting.opensAt voting.closesAt voting.enabled voting.resultsPublished categories"
+    )
+    .sort({ year: -1 })
+    .lean();
 
-  if (!categoryId) {
+  return awards.map((award) => ({
+    ...award,
+
+    categories: (award.categories || [])
+      .filter(
+        (category) => category.status === "active"
+      )
+      .map((category) => ({
+        ...category,
+
+        contestants: (category.contestants || []).filter(
+          (contestant) => contestant.status === "active"
+        ),
+      })),
+  }));
+};
+
+/* =========================================================
+   PUBLIC — GET AWARD DETAILS
+========================================================= */
+
+export const getPublicAwardById = async (awardId) => {
+  const award = await getAwardById(awardId);
+
+  if (award.status !== "published") {
     throw createHttpError(
-      "Award category ID is required.",
-      400
-    );
-  }
-
-  if (!allowedStatuses.includes(status)) {
-    throw createHttpError(
-      "Status must be active or inactive.",
-      400
-    );
-  }
-
-  if (!updatedBy) {
-    throw createHttpError(
-      "The authenticated administrator is required.",
-      401
-    );
-  }
-
-  const category = await AwardCategory.findById(categoryId);
-
-  if (!category) {
-    throw createHttpError(
-      "Award category not found.",
+      "This awards event is not available.",
       404
     );
   }
 
-  const previousStatus = category.status;
+  const result = award.toObject();
 
-  category.status = status;
-  await category.save();
+  result.categories = (result.categories || [])
+    .filter(
+      (category) => category.status === "active"
+    )
+    .map((category) => ({
+      ...category,
 
-  await AwardAuditLog.create({
-    user: updatedBy,
-    action:
-      status === "active"
-        ? "category_activated"
-        : "category_deactivated",
-    targetType: "category",
-    targetId: category._id,
-    category: category._id,
-    outcome: "success",
-    metadata: {
-      categoryName: category.name,
-      previousStatus,
-      newStatus: status,
-    },
+      contestants: (category.contestants || []).filter(
+        (contestant) => contestant.status === "active"
+      ),
+    }));
+
+  return result;
+};
+
+/* =========================================================
+   ADMIN — GET ALL AWARDS
+========================================================= */
+
+export const getAdminAwards = async () => {
+  return Award.find()
+    .sort({ year: -1 })
+    .lean();
+};
+
+/* =========================================================
+   ADMIN — GET ONE AWARD
+========================================================= */
+
+export const getAdminAwardById = async (awardId) => {
+  return getAwardById(awardId);
+};
+
+/* =========================================================
+   ADMIN — UPDATE AWARD DETAILS
+========================================================= */
+
+export const updateAward = async ({
+  awardId,
+  title,
+  description,
+  updatedBy,
+}) => {
+  ensureAdministrator(updatedBy);
+
+  const award = await getAwardById(awardId);
+
+  ensureAwardIsNotClosed(award);
+
+  if (title !== undefined) {
+    if (
+      typeof title !== "string" ||
+      !title.trim()
+    ) {
+      throw createHttpError(
+        "Award title is required.",
+        400
+      );
+    }
+
+    award.title = title.trim();
+  }
+
+  if (description !== undefined) {
+    if (typeof description !== "string") {
+      throw createHttpError(
+        "Invalid award description.",
+        400
+      );
+    }
+
+    award.description = description.trim();
+  }
+
+  award.updatedBy = updatedBy;
+
+  await award.save();
+
+  return award;
+};
+
+/* =========================================================
+   ADMIN — PUBLISH / CLOSE AWARD
+========================================================= */
+
+export const updateAwardStatus = async ({
+  awardId,
+  status,
+  updatedBy,
+}) => {
+  ensureAdministrator(updatedBy);
+
+  const allowedStatuses = [
+    "draft",
+    "published",
+    "closed",
+  ];
+
+  if (!allowedStatuses.includes(status)) {
+    throw createHttpError(
+      "Invalid awards status.",
+      400
+    );
+  }
+
+  const award = await getAwardById(awardId);
+
+  if (
+    award.status === "closed" &&
+    status !== "closed"
+  ) {
+    throw createHttpError(
+      "A closed awards event cannot be reopened.",
+      409
+    );
+  }
+
+  if (
+    status === "published" &&
+    !award.categories.some(
+      (category) =>
+        category.status === "active" &&
+        category.contestants.some(
+          (contestant) => contestant.status === "active"
+        )
+    )
+  ) {
+    throw createHttpError(
+      "Add at least one active category with an active contestant before publishing.",
+      400
+    );
+  }
+
+  award.status = status;
+
+  // Closing an event also disables voting.
+  if (status === "closed") {
+    award.voting.enabled = false;
+  }
+
+  award.updatedBy = updatedBy;
+
+  await award.save();
+
+  return award;
+};
+
+/* =========================================================
+   ADMIN — ADD CATEGORY
+========================================================= */
+
+export const createAwardCategory = async ({
+  awardId,
+  name,
+  description = "",
+  icon = "🏆",
+  displayOrder = 0,
+  createdBy,
+}) => {
+  ensureAdministrator(createdBy);
+
+  const award = await getAwardById(awardId);
+
+  if (award.status !== "draft") {
+    throw createHttpError(
+      "Categories can only be added while the awards event is in draft status.",
+      409
+    );
+  }
+
+  const cleanName =
+    typeof name === "string" ? name.trim() : "";
+
+  if (!cleanName) {
+    throw createHttpError(
+      "Category name is required.",
+      400
+    );
+  }
+
+  const duplicate = award.categories.some(
+    (category) =>
+      normalizeName(category.name) ===
+      normalizeName(cleanName)
+  );
+
+  if (duplicate) {
+    throw createHttpError(
+      "A category with this name already exists.",
+      409
+    );
+  }
+
+  award.categories.push({
+    name: cleanName,
+    description:
+      typeof description === "string"
+        ? description.trim()
+        : "",
+    icon:
+      typeof icon === "string" && icon.trim()
+        ? icon.trim()
+        : "🏆",
+    displayOrder: validateDisplayOrder(displayOrder),
+    status: "draft",
+    contestants: [],
   });
+
+  award.updatedBy = createdBy;
+
+  await award.save();
+
+  return award.categories[
+    award.categories.length - 1
+  ];
+};
+
+/* =========================================================
+   ADMIN — UPDATE CATEGORY
+========================================================= */
+
+export const updateAwardCategory = async ({
+  awardId,
+  categoryId,
+  name,
+  description,
+  icon,
+  displayOrder,
+  status,
+  updatedBy,
+}) => {
+  ensureAdministrator(updatedBy);
+
+  const award = await getAwardById(awardId);
+
+  ensureAwardIsNotClosed(award);
+
+  const category = getCategory(award, categoryId);
+
+  if (name !== undefined) {
+    const cleanName =
+      typeof name === "string" ? name.trim() : "";
+
+    if (!cleanName) {
+      throw createHttpError(
+        "Category name is required.",
+        400
+      );
+    }
+
+    const duplicate = award.categories.some(
+      (item) =>
+        item._id.toString() !== categoryId.toString() &&
+        normalizeName(item.name) === normalizeName(cleanName)
+    );
+
+    if (duplicate) {
+      throw createHttpError(
+        "Another category already uses this name.",
+        409
+      );
+    }
+
+    category.name = cleanName;
+  }
+
+  if (description !== undefined) {
+    category.description =
+      typeof description === "string"
+        ? description.trim()
+        : "";
+  }
+
+  if (icon !== undefined) {
+    category.icon =
+      typeof icon === "string" ? icon.trim() : "🏆";
+  }
+
+  if (displayOrder !== undefined) {
+    category.displayOrder =
+      validateDisplayOrder(displayOrder);
+  }
+
+  if (status !== undefined) {
+    if (!["draft", "active", "inactive"].includes(status)) {
+      throw createHttpError(
+        "Invalid category status.",
+        400
+      );
+    }
+
+    category.status = status;
+  }
+
+  award.updatedBy = updatedBy;
+
+  await award.save();
 
   return category;
 };
 
+/* =========================================================
+   ADMIN — DELETE CATEGORY
+========================================================= */
 
-export const updateAwardCategoryNominationSettings = async ({
+export const deleteAwardCategory = async ({
+  awardId,
   categoryId,
+}) => {
+  const award = await getAwardById(awardId);
+
+  ensureAwardIsNotClosed(award);
+
+  const category = getCategory(award, categoryId);
+
+  const existingVotes = await AwardVote.exists({
+    award: award._id,
+    category: category._id,
+  });
+
+  if (existingVotes) {
+    throw createHttpError(
+      "This category already has votes and cannot be deleted. Deactivate it instead.",
+      409
+    );
+  }
+
+  award.categories.pull(category._id);
+
+  await award.save();
+
+  return {
+    success: true,
+    message: "Award category deleted successfully.",
+  };
+};
+
+/* =========================================================
+   ADMIN — ADD CONTESTANT
+========================================================= */
+
+export const addAwardContestant = async ({
+  awardId,
+  categoryId,
+  memberId,
+  fullName,
+  position = "",
+  county,
+  profilePhoto = "",
+  description = "",
+  displayOrder = 0,
+  createdBy,
+}) => {
+  ensureAdministrator(createdBy);
+
+  const award = await getAwardById(awardId);
+
+  if (award.status !== "draft") {
+    throw createHttpError(
+      "Contestants can only be added while the awards event is in draft status.",
+      409
+    );
+  }
+
+  const category = getCategory(award, categoryId);
+
+  let member = null;
+
+  if (memberId) {
+    if (!isValidId(memberId)) {
+      throw createHttpError(
+        "Invalid member ID.",
+        400
+      );
+    }
+
+    member = await Member.findById(memberId);
+
+    if (!member) {
+      throw createHttpError(
+        "JVP member not found.",
+        404
+      );
+    }
+
+    const alreadyLinked = category.contestants.some(
+      (item) =>
+        item.member &&
+        item.member.toString() === member._id.toString()
+    );
+
+    if (alreadyLinked) {
+      throw createHttpError(
+        "This member is already listed in this category.",
+        409
+      );
+    }
+  }
+
+  const memberFullName = member
+    ? [
+        member.firstName,
+        member.middleName,
+        member.lastName,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : "";
+
+  const cleanName = (
+    typeof fullName === "string" && fullName.trim()
+      ? fullName.trim()
+      : memberFullName
+  ).trim();
+
+  if (!cleanName) {
+    throw createHttpError(
+      "Contestant full name is required.",
+      400
+    );
+  }
+
+  const duplicateName = category.contestants.some(
+    (item) =>
+      normalizeName(item.fullName) === normalizeName(cleanName)
+  );
+
+  if (duplicateName) {
+    throw createHttpError(
+      "A contestant with this name already exists in this category.",
+      409
+    );
+  }
+
+  const contestantCounty = county || member?.county || undefined;
+
+  validateCounty(contestantCounty);
+
+  category.contestants.push({
+    member: member?._id || null,
+    fullName: cleanName,
+    position:
+      typeof position === "string" ? position.trim() : "",
+    county: contestantCounty,
+    profilePhoto:
+      profilePhoto || member?.profilePhoto || "",
+    description:
+      typeof description === "string"
+        ? description.trim()
+        : "",
+    displayOrder: validateDisplayOrder(displayOrder),
+    status: "active",
+  });
+
+  award.updatedBy = createdBy;
+
+  await award.save();
+
+  return category.contestants[
+    category.contestants.length - 1
+  ];
+};
+
+/* =========================================================
+   ADMIN — UPDATE CONTESTANT
+========================================================= */
+
+export const updateAwardContestant = async ({
+  awardId,
+  categoryId,
+  contestantId,
+  fullName,
+  position,
+  county,
+  profilePhoto,
+  description,
+  displayOrder,
+  status,
+  updatedBy,
+}) => {
+  ensureAdministrator(updatedBy);
+
+  const award = await getAwardById(awardId);
+
+  ensureAwardIsNotClosed(award);
+
+  const category = getCategory(award, categoryId);
+  const contestant = getContestant(category, contestantId);
+
+  if (fullName !== undefined) {
+    if (
+      typeof fullName !== "string" ||
+      !fullName.trim()
+    ) {
+      throw createHttpError(
+        "Contestant name is required.",
+        400
+      );
+    }
+
+    const duplicate = category.contestants.some(
+      (item) =>
+        item._id.toString() !== contestantId.toString() &&
+        normalizeName(item.fullName) === normalizeName(fullName)
+    );
+
+    if (duplicate) {
+      throw createHttpError(
+        "Another contestant already uses this name in this category.",
+        409
+      );
+    }
+
+    contestant.fullName = fullName.trim();
+  }
+
+  if (position !== undefined) {
+    contestant.position =
+      typeof position === "string" ? position.trim() : "";
+  }
+
+  if (county !== undefined) {
+    validateCounty(county);
+    contestant.county = county || undefined;
+  }
+
+  if (profilePhoto !== undefined) {
+    contestant.profilePhoto = profilePhoto;
+  }
+
+  if (description !== undefined) {
+    contestant.description =
+      typeof description === "string"
+        ? description.trim()
+        : "";
+  }
+
+  if (displayOrder !== undefined) {
+    contestant.displayOrder =
+      validateDisplayOrder(displayOrder);
+  }
+
+  if (status !== undefined) {
+    if (!["active", "inactive"].includes(status)) {
+      throw createHttpError(
+        "Contestant status must be active or inactive.",
+        400
+      );
+    }
+
+    contestant.status = status;
+  }
+
+  award.updatedBy = updatedBy;
+
+  await award.save();
+
+  return contestant;
+};
+
+/* =========================================================
+   ADMIN — REMOVE CONTESTANT
+========================================================= */
+
+export const removeAwardContestant = async ({
+  awardId,
+  categoryId,
+  contestantId,
+}) => {
+  const award = await getAwardById(awardId);
+
+  ensureAwardIsNotClosed(award);
+
+  const category = getCategory(award, categoryId);
+  const contestant = getContestant(category, contestantId);
+
+  const existingVotes = await AwardVote.exists({
+    award: award._id,
+    category: category._id,
+    contestant: contestant._id,
+  });
+
+  if (existingVotes) {
+    throw createHttpError(
+      "This contestant already has votes and cannot be removed. Deactivate the contestant instead.",
+      409
+    );
+  }
+
+  category.contestants.pull(contestant._id);
+
+  await award.save();
+
+  return {
+    success: true,
+    message: "Contestant removed successfully.",
+  };
+};
+
+/* =========================================================
+   ADMIN — VOTING SETTINGS
+========================================================= */
+
+export const updateAwardVotingSettings = async ({
+  awardId,
   enabled,
   opensAt,
   closesAt,
   updatedBy,
 }) => {
-  if (!categoryId) {
-    throw createHttpError("Award category ID is required.", 400);
-  }
+  ensureAdministrator(updatedBy);
 
-  if (!updatedBy) {
+  const award = await getAwardById(awardId);
+
+  if (award.status === "closed") {
     throw createHttpError(
-      "The authenticated administrator is required.",
-      401
+      "Voting settings cannot be changed after the awards event is closed.",
+      409
     );
   }
 
   if (typeof enabled !== "boolean") {
     throw createHttpError(
-      "Nomination enabled status must be true or false.",
+      "Voting enabled must be true or false.",
       400
     );
   }
 
-  const category = await AwardCategory.findById(categoryId);
-
-  if (!category) {
-    throw createHttpError("Award category not found.", 404);
+  if (enabled && award.status !== "published") {
+    throw createHttpError(
+      "Publish the awards event before opening voting.",
+      409
+    );
   }
 
   let openingDate = null;
@@ -226,554 +908,450 @@ export const updateAwardCategoryNominationSettings = async ({
       Number.isNaN(closingDate.getTime())
     ) {
       throw createHttpError(
-        "Valid nomination opening and closing dates are required.",
+        "Valid voting opening and closing dates are required.",
         400
       );
     }
 
     if (closingDate <= openingDate) {
       throw createHttpError(
-        "The nomination closing date must be after the opening date.",
+        "Voting must close after it opens.",
+        400
+      );
+    }
+
+    if (closingDate <= new Date()) {
+      throw createHttpError(
+        "The voting closing date must be in the future.",
         400
       );
     }
   }
 
-  const previousSettings = {
-    ...category.nominationSettings?.toObject?.(),
-    enabled: category.nominationSettings?.enabled ?? false,
-    opensAt: category.nominationSettings?.opensAt ?? null,
-    closesAt: category.nominationSettings?.closesAt ?? null,
-  };
+  award.voting.enabled = enabled;
+  award.voting.opensAt = enabled ? openingDate : null;
+  award.voting.closesAt = enabled ? closingDate : null;
+  award.updatedBy = updatedBy;
 
-  category.nominationSettings = {
-    enabled,
-    opensAt: enabled ? openingDate : null,
-    closesAt: enabled ? closingDate : null,
-  };
+  await award.save();
 
-  category.updatedBy = updatedBy;
-  await category.save();
-
-  await AwardAuditLog.create({
-    user: updatedBy,
-    action: "category_updated",
-    targetType: "category",
-    targetId: category._id,
-    category: category._id,
-    outcome: "success",
-    metadata: {
-      categoryName: category.name,
-      change: "nomination_settings_updated",
-      previousSettings,
-      newSettings: {
-        enabled,
-        opensAt: category.nominationSettings.opensAt,
-        closesAt: category.nominationSettings.closesAt,
-      },
-    },
-  });
-
-  return category;
+  return award;
 };
 
+/* =========================================================
+   MEMBER — CAST VOTE
+========================================================= */
 
-const COASTAL_COUNTIES = [
-  "Mombasa",
-  "Kwale",
-  "Kilifi",
-  "Tana River",
-  "Lamu",
-  "Taita Taveta",
-];
-
-const getAgeOnDate = (dateOfBirth, referenceDate = new Date()) => {
-  const birthDate = new Date(dateOfBirth);
-
-  let age = referenceDate.getFullYear() - birthDate.getFullYear();
-
-  const beforeBirthday =
-    referenceDate.getMonth() < birthDate.getMonth() ||
-    (referenceDate.getMonth() === birthDate.getMonth() &&
-      referenceDate.getDate() < birthDate.getDate());
-
-  if (beforeBirthday) age--;
-
-  return age;
-};
-
-export const submitPublicAwardNomination = async ({
+export const castAwardVote = async ({
+  awardId,
   categoryId,
-  fullName,
-  email,
-  phone,
-  county,
-  constituency,
-  ward,
-  dateOfBirth,
-  currentRole,
-  nominationStatement,
-  achievements,
-  evidenceLinks = [],
-  nomineeConsent,
-  ipAddress,
-  userAgent,
+  contestantId,
+  voterId,
 }) => {
-  const cleanName =
-    typeof fullName === "string" ? fullName.trim() : "";
-
-  const cleanStatement =
-    typeof nominationStatement === "string"
-      ? nominationStatement.trim()
-      : "";
-
-  const cleanAchievements =
-    typeof achievements === "string" ? achievements.trim() : "";
-
-  if (!categoryId || !/^[a-f\d]{24}$/i.test(categoryId)) {
-    throw createHttpError("Please select a valid award category.", 400);
-  }
-
-  if (!cleanName || cleanName.length > 150) {
-    throw createHttpError(
-      "Full name is required and must not exceed 150 characters.",
-      400
-    );
-  }
-
   if (
-    !COASTAL_COUNTIES.includes(county)
+    !isValidId(awardId) ||
+    !isValidId(categoryId) ||
+    !isValidId(contestantId) ||
+    !isValidId(voterId)
   ) {
     throw createHttpError(
-      "Please select one of the six coastal counties.",
+      "Invalid voting information.",
       400
     );
   }
 
-  if (cleanStatement.length < 30 || cleanStatement.length > 3000) {
+  // The voter ID must originate from the verified
+  // awardVotingAuth middleware, never from the request body.
+
+  const member = await Member.findOne({
+    _id: voterId,
+    accountActivated: true,
+  }).select("_id");
+
+  if (!member) {
     throw createHttpError(
-      "The nomination statement must contain 30–3000 characters.",
-      400
-    );
-  }
-
-  if (cleanAchievements.length < 30 || cleanAchievements.length > 5000) {
-    throw createHttpError(
-      "The achievements section must contain 30–5000 characters.",
-      400
-    );
-  }
-
-  if (nomineeConsent !== true) {
-    throw createHttpError(
-      "The nominee's consent is required before submission.",
-      400
-    );
-  }
-
-  if (!Array.isArray(evidenceLinks) || evidenceLinks.length > 10) {
-    throw createHttpError(
-      "You may provide up to 10 evidence links.",
-      400
-    );
-  }
-
-  const cleanEvidenceLinks = evidenceLinks.map((link) => {
-    if (typeof link !== "string" || link.length > 1000) {
-      throw createHttpError(
-        "Each evidence link must be a valid text URL of at most 1000 characters.",
-        400
-      );
-    }
-
-    let parsedUrl;
-
-    try {
-      parsedUrl = new URL(link.trim());
-    } catch {
-      throw createHttpError(
-        "One or more evidence links are invalid.",
-        400
-      );
-    }
-
-    if (!["http:", "https:"].includes(parsedUrl.protocol)) {
-      throw createHttpError(
-        "Evidence links must use HTTP or HTTPS.",
-        400
-      );
-    }
-
-    return parsedUrl.toString();
-  });
-
-  const cleanEmail =
-    typeof email === "string" ? email.trim().toLowerCase() : "";
-
-  if (
-    cleanEmail &&
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)
-  ) {
-    throw createHttpError("Please provide a valid email address.", 400);
-  }
-
-  const cleanPhone =
-    typeof phone === "string" ? phone.trim() : "";
-
-  if (cleanPhone && !/^[+()\d\s-]{7,25}$/.test(cleanPhone)) {
-    throw createHttpError("Please provide a valid phone number.", 400);
-  }
-
-  const category = await AwardCategory.findById(categoryId);
-
-  if (!category || category.status !== "active") {
-    throw createHttpError(
-      "This award category is unavailable for nominations.",
-      404
-    );
-  }
-
-  const settings = category.nominationSettings;
-
-  if (!settings?.enabled || !settings.opensAt || !settings.closesAt) {
-    throw createHttpError(
-      "Nominations are not currently enabled for this category.",
+      "Only members with activated accounts can vote.",
       403
     );
   }
 
-  const now = new Date();
+  const award = await getAwardById(awardId);
 
-  if (now < new Date(settings.opensAt)) {
+  validateVotingWindow(award);
+
+  const category = getCategory(award, categoryId);
+
+  if (category.status !== "active") {
     throw createHttpError(
-      "The nomination period has not opened yet.",
+      "This category is not available for voting.",
       403
     );
   }
 
-  if (now > new Date(settings.closesAt)) {
+  const contestant = getContestant(category, contestantId);
+
+  if (contestant.status !== "active") {
     throw createHttpError(
-      "The nomination period for this category has closed.",
+      "This contestant is not available for voting.",
       403
     );
   }
-
-  const eligibility = category.eligibility || {};
-
-  if (
-    Array.isArray(eligibility.eligibleCounties) &&
-    eligibility.eligibleCounties.length > 0 &&
-    !eligibility.eligibleCounties.includes(county)
-  ) {
-    throw createHttpError(
-      "This county is not eligible for the selected award category.",
-      400
-    );
-  }
-
-  if (dateOfBirth) {
-    const birthDate = new Date(dateOfBirth);
-
-    if (
-      Number.isNaN(birthDate.getTime()) ||
-      birthDate > now ||
-      birthDate.getFullYear() < 1900
-    ) {
-      throw createHttpError("Please provide a valid date of birth.", 400);
-    }
-
-    const age = getAgeOnDate(birthDate);
-
-    if (
-      age < (eligibility.minimumAge ?? 18) ||
-      age > (eligibility.maximumAge ?? 35)
-    ) {
-      throw createHttpError(
-        `The nominee must be aged ${eligibility.minimumAge ?? 18}–${eligibility.maximumAge ?? 35}.`,
-        400
-      );
-    }
-  } else if (eligibility.minimumAge || eligibility.maximumAge) {
-    throw createHttpError(
-      "Date of birth is required to check age eligibility.",
-      400
-    );
-  }
-
-  const nomination = await AwardNomination.create({
-    category: category._id,
-    fullName: cleanName,
-    ...(cleanEmail ? { email: cleanEmail } : {}),
-    ...(cleanPhone ? { phone: cleanPhone } : {}),
-    county,
-    ...(typeof constituency === "string" && constituency.trim()
-      ? { constituency: constituency.trim() }
-      : {}),
-    ...(typeof ward === "string" && ward.trim()
-      ? { ward: ward.trim() }
-      : {}),
-    ...(dateOfBirth ? { dateOfBirth: new Date(dateOfBirth) } : {}),
-    ...(typeof currentRole === "string" && currentRole.trim()
-      ? { currentRole: currentRole.trim().slice(0, 150) }
-      : {}),
-    nominationStatement: cleanStatement,
-    achievements: cleanAchievements,
-    evidenceLinks: cleanEvidenceLinks,
-    nomineeConsent: true,
-    nominatedByMember: null,
-    createdByUser: null,
-    status: "submitted",
-  });
 
   try {
-    await AwardAuditLog.create({
-      action: "nomination_submitted",
-      targetType: "nomination",
-      targetId: nomination._id,
+    const vote = await AwardVote.create({
+      award: award._id,
       category: category._id,
-      nomination: nomination._id,
-      outcome: "success",
-      ipAddress,
-      userAgent,
-      metadata: {
-        submissionType: "public",
-        categoryName: category.name,
-        county,
-      },
+      contestant: contestant._id,
+      voter: member._id,
     });
+
+    return {
+      success: true,
+      message: "Your vote has been recorded successfully.",
+      vote: {
+        id: vote._id,
+        category: category.name,
+        contestant: contestant.fullName,
+        castAt: vote.castAt,
+      },
+    };
   } catch (error) {
-    // Do not return a false success if audit logging fails.
-    // Remove the nomination so an unaudited submission is not left behind.
-    await AwardNomination.findByIdAndDelete(nomination._id);
+    if (error.code === 11000) {
+      throw createHttpError(
+        "You have already voted in this category.",
+        409
+      );
+    }
+
     throw error;
+  }
+};
+
+/* =========================================================
+   MEMBER — CHECK VOTING HISTORY
+========================================================= */
+
+export const getMyAwardVotingHistory = async ({
+  voterId,
+  awardId,
+}) => {
+  if (!isValidId(voterId) || !isValidId(awardId)) {
+    throw createHttpError(
+      "Invalid voting request.",
+      400
+    );
+  }
+
+  return AwardVote.find({
+    voter: voterId,
+    award: awardId,
+  })
+    .sort({ castAt: -1 })
+    .lean();
+};
+
+/* =========================================================
+   PUBLIC — GET RESULTS
+========================================================= */
+
+export const getAwardResults = async (awardId) => {
+  const award = await getAwardById(awardId);
+
+  if (
+    award.status !== "published" &&
+    award.status !== "closed"
+  ) {
+    throw createHttpError(
+      "Results are not available.",
+      403
+    );
+  }
+
+  if (!award.voting.resultsPublished) {
+    throw createHttpError(
+      "Award results have not yet been published.",
+      403
+    );
+  }
+
+  const results = await AwardVote.aggregate([
+    {
+      $match: {
+        award: award._id,
+      },
+    },
+    {
+      $group: {
+        _id: {
+          category: "$category",
+          contestant: "$contestant",
+        },
+        votes: {
+          $sum: 1,
+        },
+      },
+    },
+  ]);
+
+  const resultMap = new Map();
+
+  for (const item of results) {
+    resultMap.set(
+      `${item._id.category}_${item._id.contestant}`,
+      item.votes
+    );
   }
 
   return {
-    id: nomination._id,
-    fullName: nomination.fullName,
-    category: category.name,
-    county: nomination.county,
-    status: nomination.status,
-    createdAt: nomination.createdAt,
+    award: {
+      id: award._id,
+      year: award.year,
+      title: award.title,
+    },
+
+    categories: award.categories
+      .filter((category) => category.status === "active")
+      .map((category) => ({
+        id: category._id,
+        name: category.name,
+        icon: category.icon,
+
+        contestants: category.contestants
+          .filter((contestant) => contestant.status === "active")
+          .map((contestant) => ({
+            id: contestant._id,
+            fullName: contestant.fullName,
+            position: contestant.position,
+            county: contestant.county,
+            profilePhoto: contestant.profilePhoto,
+
+            votes:
+              resultMap.get(
+                `${category._id}_${contestant._id}`
+              ) || 0,
+          }))
+          .sort((a, b) => b.votes - a.votes),
+      })),
+  };
+};
+
+/* =========================================================
+   LIVE RESULTS — SHARED CALCULATION
+========================================================= */
+
+const calculateLiveAwardResults = async (award) => {
+  const aggregatedVotes = await AwardVote.aggregate([
+    {
+      $match: {
+        award: award._id,
+      },
+    },
+    {
+      $group: {
+        _id: {
+          category: "$category",
+          contestant: "$contestant",
+        },
+        votes: { $sum: 1 },
+        latestVoteAt: { $max: "$castAt" },
+      },
+    },
+  ]);
+
+  const voteMap = new Map();
+
+  let latestVoteAt = null;
+
+  for (const item of aggregatedVotes) {
+    const key = `${item._id.category}_${item._id.contestant}`;
+
+    voteMap.set(key, item.votes);
+
+    if (
+      item.latestVoteAt &&
+      (!latestVoteAt ||
+        item.latestVoteAt > latestVoteAt)
+    ) {
+      latestVoteAt = item.latestVoteAt;
+    }
+  }
+
+  let totalVotes = 0;
+  let totalContestants = 0;
+
+  const categories = award.categories
+    .filter((category) => category.status === "active")
+    .map((category) => {
+      const contestants = category.contestants
+        .filter((contestant) => contestant.status === "active")
+        .map((contestant) => ({
+          id: contestant._id,
+          fullName: contestant.fullName,
+          position: contestant.position,
+          county: contestant.county,
+          profilePhoto: contestant.profilePhoto,
+          votes:
+            voteMap.get(
+              `${category._id}_${contestant._id}`
+            ) || 0,
+        }))
+        .sort((a, b) => b.votes - a.votes);
+
+      const categoryVotes = contestants.reduce(
+        (sum, contestant) => sum + contestant.votes,
+        0
+      );
+
+      totalVotes += categoryVotes;
+      totalContestants += contestants.length;
+
+      let previousVotes = null;
+      let previousRank = 0;
+
+      const rankedContestants = contestants.map(
+        (contestant, index) => {
+          const rank =
+            previousVotes === contestant.votes
+              ? previousRank
+              : index + 1;
+
+          previousVotes = contestant.votes;
+          previousRank = rank;
+
+          return {
+            ...contestant,
+            rank,
+            voteShare:
+              categoryVotes > 0
+                ? Number(
+                    (
+                      (contestant.votes / categoryVotes) *
+                      100
+                    ).toFixed(2)
+                  )
+                : 0,
+            isLeading:
+              contestants.length > 0 &&
+              contestant.votes === contestants[0].votes,
+          };
+        }
+      );
+
+      return {
+        id: category._id,
+        name: category.name,
+        icon: category.icon,
+        totalVotes: categoryVotes,
+        contestants: rankedContestants,
+      };
+    });
+
+  return {
+    award: {
+      id: award._id,
+      title: award.title,
+      year: award.year,
+      status: award.status,
+    },
+
+    voting: {
+      enabled: award.voting?.enabled || false,
+      opensAt: award.voting?.opensAt || null,
+      closesAt: award.voting?.closesAt || null,
+    },
+
+    summary: {
+      totalVotes,
+      totalCategories: categories.length,
+      totalContestants,
+      lastVoteAt: latestVoteAt,
+    },
+
+    categories,
+
+    lastUpdatedAt: new Date(),
+  };
+};
+
+/* =========================================================
+   PUBLIC — LIVE RESULTS
+========================================================= */
+
+export const getPublicLiveAwardResults = async (awardId) => {
+  const award = await getAwardById(awardId);
+
+  // Draft and unpublished awards must never expose results.
+  if (
+    award.status !== "published" &&
+    award.status !== "closed"
+  ) {
+    throw createHttpError(
+      "Live results are not available for this award.",
+      403
+    );
+  }
+
+  return calculateLiveAwardResults(award);
+};
+
+/* =========================================================
+   ADMIN — LIVE RESULTS
+========================================================= */
+
+export const getAdminLiveAwardResults = async ({
+  awardId,
+  requestedBy,
+}) => {
+  ensureAdministrator(requestedBy);
+
+  const award = await getAwardById(awardId);
+
+  const results = await calculateLiveAwardResults(award);
+
+  return {
+    ...results,
+
+    admin: {
+      resultsPublished:
+        award.voting?.resultsPublished || false,
+      votingEnabled:
+        award.voting?.enabled || false,
+    },
   };
 };
 
 
 /* =========================================================
-   ADMIN / SECRETARIAT — NOMINATION REVIEW
+   ADMIN — PUBLISH RESULTS
 ========================================================= */
 
-export const getAdminAwardNominations = async ({
-  status,
-  categoryId,
-  page = 1,
-  limit = 20,
-} = {}) => {
-  const allowedStatuses = [
-    "submitted",
-    "under_review",
-    "approved",
-    "rejected",
-    "withdrawn",
-  ];
-
-  const filter = {};
-
-  if (status) {
-    if (!allowedStatuses.includes(status)) {
-      throw createHttpError(
-        "Invalid nomination status.",
-        400
-      );
-    }
-
-    filter.status = status;
-  }
-
-  if (categoryId) {
-    if (!/^[a-f\d]{24}$/i.test(categoryId)) {
-      throw createHttpError(
-        "Invalid award category ID.",
-        400
-      );
-    }
-
-    filter.category = categoryId;
-  }
-
-  const safePage = Math.max(1, Number.parseInt(page, 10) || 1);
-  const safeLimit = Math.min(
-    100,
-    Math.max(1, Number.parseInt(limit, 10) || 20)
-  );
-
-  const [nominations, total] = await Promise.all([
-    AwardNomination.find(filter)
-      .populate("category", "name slug categoryType")
-      .populate("reviewedBy", "fullName name email")
-      .sort({ createdAt: -1 })
-      .skip((safePage - 1) * safeLimit)
-      .limit(safeLimit)
-      .lean(),
-
-    AwardNomination.countDocuments(filter),
-  ]);
-
-  return {
-    nominations,
-    pagination: {
-      total,
-      page: safePage,
-      limit: safeLimit,
-      totalPages: Math.ceil(total / safeLimit),
-    },
-  };
-};
-
-export const reviewAwardNomination = async ({
-  nominationId,
-  decision,
-  reviewNotes,
-  rejectionReason,
-  reviewedBy,
+export const publishAwardResults = async ({
+  awardId,
+  published,
+  updatedBy,
 }) => {
-  if (
-    !nominationId ||
-    !/^[a-f\d]{24}$/i.test(nominationId)
-  ) {
+  ensureAdministrator(updatedBy);
+
+  const award = await getAwardById(awardId);
+
+  if (typeof published !== "boolean") {
     throw createHttpError(
-      "A valid nomination ID is required.",
+      "Published must be true or false.",
       400
     );
   }
 
-  if (!reviewedBy) {
+  if (published && award.status !== "closed") {
     throw createHttpError(
-      "The authenticated administrator is required.",
-      401
-    );
-  }
-
-  const allowedDecisions = [
-    "under_review",
-    "approved",
-    "rejected",
-  ];
-
-  if (!allowedDecisions.includes(decision)) {
-    throw createHttpError(
-      "Decision must be under_review, approved, or rejected.",
-      400
-    );
-  }
-
-  const cleanNotes =
-    typeof reviewNotes === "string"
-      ? reviewNotes.trim()
-      : "";
-
-  const cleanRejectionReason =
-    typeof rejectionReason === "string"
-      ? rejectionReason.trim()
-      : "";
-
-  if (cleanNotes.length > 3000) {
-    throw createHttpError(
-      "Review notes must not exceed 3000 characters.",
-      400
-    );
-  }
-
-  if (cleanRejectionReason.length > 2000) {
-    throw createHttpError(
-      "Rejection reason must not exceed 2000 characters.",
-      400
-    );
-  }
-
-  if (
-    decision === "rejected" &&
-    !cleanRejectionReason
-  ) {
-    throw createHttpError(
-      "A reason is required when rejecting a nomination.",
-      400
-    );
-  }
-
-  const nomination =
-    await AwardNomination.findById(nominationId);
-
-  if (!nomination) {
-    throw createHttpError(
-      "Award nomination not found.",
-      404
-    );
-  }
-
-  if (
-    nomination.status === "approved" ||
-    nomination.status === "rejected" ||
-    nomination.status === "withdrawn"
-  ) {
-    throw createHttpError(
-      "This nomination has already reached a final status and cannot be reviewed again.",
+      "Close the awards event before publishing results.",
       409
     );
   }
 
-  const previousStatus = nomination.status;
+  award.voting.resultsPublished = published;
+  award.updatedBy = updatedBy;
 
-  nomination.status = decision;
-  nomination.reviewedBy = reviewedBy;
-  nomination.reviewedAt = new Date();
-  nomination.reviewNotes = cleanNotes || null;
-  nomination.rejectionReason =
-    decision === "rejected"
-      ? cleanRejectionReason
-      : null;
+  await award.save();
 
-  await nomination.save();
-
-  const auditAction = {
-    under_review: "nomination_under_review",
-    approved: "nomination_approved",
-    rejected: "nomination_rejected",
-  }[decision];
-
-  try {
-    await AwardAuditLog.create({
-      user: reviewedBy,
-      action: auditAction,
-      targetType: "nomination",
-      targetId: nomination._id,
-      category: nomination.category,
-      nomination: nomination._id,
-      outcome: "success",
-      metadata: {
-        previousStatus,
-        newStatus: decision,
-        reviewNotes: cleanNotes || null,
-        rejectionReason:
-          decision === "rejected"
-            ? cleanRejectionReason
-            : null,
-      },
-    });
-  } catch (error) {
-    // Restore the prior state if the audit entry fails.
-    nomination.status = previousStatus;
-    nomination.reviewedBy = null;
-    nomination.reviewedAt = null;
-    nomination.reviewNotes = null;
-    nomination.rejectionReason = null;
-
-    await nomination.save();
-    throw error;
-  }
-
-  return AwardNomination.findById(nomination._id)
-    .populate("category", "name slug categoryType")
-    .populate("reviewedBy", "fullName name email")
-    .lean();
+  return award;
 };

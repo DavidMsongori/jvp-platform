@@ -125,6 +125,13 @@ function Navbar() {
   JVP @ 1
 </Link>
 
+<Link
+  to="/awards"
+  onClick={closeMenu}
+>
+  Awards
+</Link>
+
 
 
           {/* NEWS */}

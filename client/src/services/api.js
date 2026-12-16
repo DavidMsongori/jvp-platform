@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 /* ==========================================
@@ -17,7 +18,9 @@ api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
 
-    if (token) {
+    // Preserve an explicitly supplied Authorization header.
+    // This is important for dedicated Awards Voting JWTs.
+    if (!config.headers.Authorization && token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
 
@@ -36,7 +39,16 @@ api.interceptors.response.use(
   (error) => {
     const status = error.response?.status;
 
-    if (status === 401) {
+    const authorizationHeader =
+      error.config?.headers?.Authorization || "";
+
+    const isAwardVotingRequest =
+      authorizationHeader !== "" &&
+      authorizationHeader !== `Bearer ${localStorage.getItem("token")}`;
+
+    // Do not destroy the normal member session when a dedicated
+    // Awards Voting JWT expires or becomes invalid.
+    if (status === 401 && !isAwardVotingRequest) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       localStorage.removeItem("member");

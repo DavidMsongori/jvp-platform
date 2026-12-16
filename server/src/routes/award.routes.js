@@ -2,77 +2,188 @@
 import express from "express";
 
 import * as awardController from "../controllers/award.controller.js";
-import awardNominationLimiter from "../middleware/awardNominationLimiter.js";
 
 import auth from "../middleware/auth.js";
 import authorize from "../middleware/authorize.js";
+import awardVotingAuth from "../middleware/awardVoting.middleware.js";
+
 
 const router = express.Router();
 
+const adminAuth = [
+  auth,
+  authorize("admin", "super_admin"),
+];
+
 /* ==========================================================
-   PUBLIC — AWARD CATEGORIES
+   PUBLIC — MEMBER VERIFICATION
 ========================================================== */
 
-router.get(
-  "/",
-  awardController.getAwardCategories
+router.post(
+  "/voter/verify",
+  awardController.verifyAwardVoterController
 );
 
+/* ==========================================================
+   ADMIN / SECRETARIAT — AWARD EVENTS
+   IMPORTANT: Keep these before generic public routes.
+========================================================== */
 
+// List all awards, including drafts and closed events
+router.get(
+  "/admin",
+  ...adminAuth,
+  awardController.getAdminAwards
+);
+
+// Create an award event
 router.post(
-  "/nominations",
-  awardNominationLimiter,
-  awardController.submitPublicAwardNomination
+  "/admin",
+  ...adminAuth,
+  awardController.createAward
+);
+
+// Get an award for administration
+router.get(
+  "/admin/:awardId",
+  ...adminAuth,
+  awardController.getAdminAwardById
+);
+
+// Update award details
+router.patch(
+  "/admin/:awardId",
+  ...adminAuth,
+  awardController.updateAward
+);
+
+// Publish, close or change award status
+router.patch(
+  "/admin/:awardId/status",
+  ...adminAuth,
+  awardController.updateAwardStatus
 );
 
 /* ==========================================================
    ADMIN / SECRETARIAT — CATEGORY MANAGEMENT
 ========================================================== */
 
-router.get(
-  "/admin/categories",
-  auth,
-  authorize("admin", "super_admin"),
-  awardController.getAdminAwardCategories
-);
-
-router.patch(
-  "/admin/categories/:categoryId/status",
-  auth,
-  authorize("admin", "super_admin"),
-  awardController.updateAwardCategoryStatus
-);
-
-router.patch(
-  "/admin/categories/:categoryId/nomination-settings",
-  auth,
-  authorize("admin", "super_admin"),
-  awardController.updateAwardCategoryNominationSettingsController
-);
-
+// Create category
 router.post(
-  "/admin/categories",
-  auth,
-  authorize("admin", "super_admin"),
+  "/admin/:awardId/categories",
+  ...adminAuth,
   awardController.createAwardCategory
 );
 
-
-/* ADMIN / SECRETARIAT — NOMINATION REVIEW */
-
-router.get(
-  "/admin/nominations",
-  auth,
-  authorize("admin", "super_admin"),
-  awardController.getAdminAwardNominations
+// Update category
+router.patch(
+  "/admin/:awardId/categories/:categoryId",
+  ...adminAuth,
+  awardController.updateAwardCategory
 );
+
+// Delete category
+router.delete(
+  "/admin/:awardId/categories/:categoryId",
+  ...adminAuth,
+  awardController.deleteAwardCategory
+);
+
+/* ==========================================================
+   ADMIN / SECRETARIAT — CONTESTANT MANAGEMENT
+========================================================== */
+
+// Manually add contestant
+router.post(
+  "/admin/:awardId/categories/:categoryId/contestants",
+  ...adminAuth,
+  awardController.addAwardContestant
+);
+
+// Update contestant
+router.patch(
+  "/admin/:awardId/categories/:categoryId/contestants/:contestantId",
+  ...adminAuth,
+  awardController.updateAwardContestant
+);
+
+// Remove contestant
+router.delete(
+  "/admin/:awardId/categories/:categoryId/contestants/:contestantId",
+  ...adminAuth,
+  awardController.removeAwardContestant
+);
+
+/* ==========================================================
+   ADMIN / SECRETARIAT — VOTING SETTINGS
+========================================================== */
 
 router.patch(
-  "/admin/nominations/:nominationId/review",
-  auth,
-  authorize("admin", "super_admin"),
-  awardController.reviewAwardNomination
+  "/admin/:awardId/voting",
+  ...adminAuth,
+  awardController.updateAwardVotingSettings
 );
 
+/* ==========================================================
+   ADMIN / SECRETARIAT — RESULTS
+========================================================== */
+
+router.patch(
+  "/admin/:awardId/results/publish",
+  ...adminAuth,
+  awardController.publishAwardResults
+);
+
+router.get(
+  "/admin/:awardId/results/live",
+  ...adminAuth,
+  awardController.getAdminLiveAwardResults
+);
+
+/* ==========================================================
+   MEMBER — VOTING
+========================================================== */
+
+// Cast one vote per category
+router.post(
+  "/:awardId/categories/:categoryId/vote",
+  awardVotingAuth,
+  awardController.castAwardVote
+);
+
+// View authenticated member's voting history
+router.get(
+  "/:awardId/my-votes",
+  awardVotingAuth,
+  awardController.getMyAwardVotingHistory
+);
+
+/* ==========================================================
+   PUBLIC — AWARDS
+========================================================== */
+
+// List published award events
+router.get(
+  "/",
+  awardController.getPublicAwards
+);
+
+// Public results, subject to publication checks
+router.get(
+  "/:awardId/results",
+  awardController.getAwardResults
+);
+
+router.get(
+  "/:awardId/results/live",
+  awardController.getPublicLiveAwardResults
+);
+
+// Get one published award and its active categories/contestants
+// Keep this generic route last.
+router.get(
+  "/:awardId",
+  awardController.getPublicAwardById
+);
 
 export default router;
