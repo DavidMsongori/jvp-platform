@@ -1,6 +1,9 @@
 
 import React, {
   useCallback,
+  useEffect,
+  useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -8,6 +11,7 @@ import {
   View,
   Text,
   ScrollView,
+  FlatList,
   StyleSheet,
   Pressable,
   StatusBar,
@@ -21,506 +25,1044 @@ import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 
 import { getNews } from "../../services/newsService";
+import {
+  getFeaturedEvents,
+  getUpcomingEvents,
+} from "../../services/eventService";
 
-import { COLORS, SIZES, RADIUS } from "../../constants/theme";
+import { useAuth } from "../../context/AuthContext";
+import { COLORS } from "../../constants/theme";
 
-const getFullName = (article) => article?.title || "Latest JVP News";
+const CAROUSEL_INTERVAL = 10000;
+const CAROUSEL_CARD_WIDTH = 285;
+const CAROUSEL_GAP = 12;
+const CAROUSEL_ITEM_SIZE = CAROUSEL_CARD_WIDTH + CAROUSEL_GAP;
 
-const formatDate = (date) => {
-  if (!date) return "";
+// ---------------------------------------------------------
+// IMAGE HELPERS
+// ---------------------------------------------------------
 
-  const parsed = new Date(date);
+const getImageUrl = (image) => {
+  if (!image) return null;
 
-  if (Number.isNaN(parsed.getTime())) return "";
+  if (typeof image === "string") return image;
 
-  return parsed.toLocaleDateString("en-KE", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return image?.url || image?.secure_url || image?.uri || null;
 };
 
-const getArticleDate = (article) =>
-  article?.publishedAt ||
-  article?.createdAt ||
-  article?.updatedAt;
-
-const CATEGORY_LABELS = {
-  announcements: "Announcements",
-  opportunities: "Opportunities",
-  leadership: "Leadership",
-  programmes: "Programmes",
-  events: "Events",
-  partnerships: "Partnerships",
-  community: "Community",
-  statements: "Statements",
-  success_stories: "Success Stories",
-};
-
-export default function HomeScreen({ navigation }) {
-  const [latestNews, setLatestNews] = useState(null);
-  const [loadingNews, setLoadingNews] = useState(true);
-  const [newsError, setNewsError] = useState("");
-  const [refreshing, setRefreshing] = useState(false);
-
-  const loadLatestNews = useCallback(async (isRefresh = false) => {
-    if (isRefresh) {
-      setRefreshing(true);
-    } else {
-      setLoadingNews(true);
-    }
-
-    setNewsError("");
-
-    try {
-      const response = await getNews({
-        page: 1,
-        limit: 1,
-        sort: "latest",
-      });
-
-      const articles = Array.isArray(response?.articles)
-        ? response.articles
-        : [];
-
-      setLatestNews(articles[0] || null);
-    } catch (error) {
-      setNewsError(
-        error?.response?.data?.message ||
-        "Unable to load the latest news."
-      );
-    } finally {
-      setLoadingNews(false);
-      setRefreshing(false);
-    }
-  }, []);
-
-  // Refresh the latest news whenever Home becomes active.
-  useFocusEffect(
-    useCallback(() => {
-      loadLatestNews();
-    }, [loadLatestNews])
+const getEventImage = (event) =>
+  getImageUrl(
+    event?.coverImage ||
+      event?.featuredImage ||
+      event?.bannerImage ||
+      event?.image
   );
 
-  const openLatestNews = () => {
-    if (!latestNews?.slug) return;
+const getNewsImage = (article) =>
+  getImageUrl(article?.featuredImage);
 
-    navigation.navigate("NewsArticle", {
-      slug: latestNews.slug,
-    });
-  };
+// ---------------------------------------------------------
+// RESPONSE HELPERS
+// ---------------------------------------------------------
 
-  const openCommunity = () => {
+const extractEvents = (response) => {
+  if (Array.isArray(response?.data)) return response.data;
+  if (Array.isArray(response?.events)) return response.events;
+  if (Array.isArray(response?.data?.events)) return response.data.events;
+  if (Array.isArray(response?.data?.items)) return response.data.items;
+
+  return [];
+};
+
+const extractNews = (response) =>
+  Array.isArray(response?.articles) ? response.articles : [];
+
+const getNewsType = (article) => {
+  const category = String(article?.category || "")
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
+
+  return category === "announcements"
+    ? "ANNOUNCEMENT"
+    : "LATEST NEWS";
+};
+
+// ---------------------------------------------------------
+// HOME SCREEN
+// ---------------------------------------------------------
+
+export default function HomeScreen({ navigation }) {
+  const {
+    user,
+    member,
+    loading: authLoading,
+    isAuthenticated,
+    membershipStatus,
+    membershipNumber,
+    membershipActive,
+    membershipInactive,
+    membershipExpired,
+    needsPayment,
+  } = useAuth();
+
+  const carouselRef = useRef(null);
+  const carouselIndexRef = useRef(0);
+
+  const [newsItems, setNewsItems] = useState([]);
+  const [eventItems, setEventItems] = useState([]);
+
+  const [loadingContent, setLoadingContent] = useState(true);
+  const [contentError, setContentError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const [screenFocused, setScreenFocused] = useState(true);
+  const [carouselIndex, setCarouselIndex] = useState(0);
+
+  // -------------------------------------------------------
+  // MEMBER PROFILE
+  // -------------------------------------------------------
+
+  const memberName = useMemo(() => {
+    const fullName = [
+      member?.firstName,
+      member?.middleName,
+      member?.lastName,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return (
+      fullName ||
+      member?.user?.name ||
+      user?.name ||
+      user?.fullName ||
+      ""
+    );
+  }, [member, user]);
+
+  const firstName =
+    member?.firstName ||
+    member?.user?.firstName ||
+    user?.firstName ||
+    memberName.split(" ")[0] ||
+    "";
+
+  const profilePicture =
+    member?.profilePicture ||
+    member?.profilePhoto ||
+    member?.avatar ||
+    member?.photo ||
+    member?.user?.profilePicture ||
+    member?.user?.profilePhoto ||
+    member?.user?.avatar ||
+    member?.user?.photo ||
+    user?.profilePicture ||
+    user?.profilePhoto ||
+    user?.avatar ||
+    user?.photo ||
+    null;
+
+  const memberInitials = (memberName || user?.name || "JVP")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+
+  // -------------------------------------------------------
+  // MEMBERSHIP STATUS
+  // -------------------------------------------------------
+
+  const currentMembershipStatus =
+    membershipStatus ||
+    member?.membershipStatus ||
+    "inactive";
+
+  const isActiveMember =
+    membershipActive === true ||
+    currentMembershipStatus === "active";
+
+  const isExpiredMember =
+    membershipExpired === true ||
+    currentMembershipStatus === "expired";
+
+  const isPendingPayment =
+    needsPayment === true ||
+    currentMembershipStatus === "pending_payment";
+
+  const isInactiveMember =
+    membershipInactive === true ||
+    currentMembershipStatus === "inactive";
+
+  const memberNumber =
+    membershipNumber ||
+    member?.memberNumber ||
+    member?.membershipNumber ||
+    "";
+
+  const membershipInfo = useMemo(() => {
+    if (authLoading) {
+      return {
+        label: "Checking membership",
+        color: "#64748B",
+        action: "View Membership",
+      };
+    }
+
+    if (!isAuthenticated || !member) {
+      return {
+        label: "Not Registered",
+        color: "#64748B",
+        action: "Join JVP",
+      };
+    }
+
+    if (isActiveMember) {
+      return {
+        label: "Active Member",
+        color: "#15803D",
+        action: "View Membership",
+      };
+    }
+
+    if (isExpiredMember) {
+      return {
+        label: "Membership Expired",
+        color: "#B45309",
+        action: "Review Membership",
+      };
+    }
+
+    if (isPendingPayment) {
+      return {
+        label: "Pending Payment",
+        color: "#B45309",
+        action: "Complete Membership",
+      };
+    }
+
+    if (isInactiveMember) {
+      return {
+        label: "Inactive Membership",
+        color: "#DC2626",
+        action: "Review Membership",
+      };
+    }
+
+    return {
+      label: "Membership Pending",
+      color: "#64748B",
+      action: "View Membership",
+    };
+  }, [
+    authLoading,
+    isAuthenticated,
+    member,
+    isActiveMember,
+    isExpiredMember,
+    isPendingPayment,
+    isInactiveMember,
+  ]);
+
+  // -------------------------------------------------------
+  // NAVIGATION
+  // -------------------------------------------------------
+
+  const openCommunity = useCallback(() => {
     navigation.navigate("Community");
-  };
+  }, [navigation]);
+
+  const openProfile = useCallback(() => {
+    navigation.navigate("Profile");
+  }, [navigation]);
+
+  const openMessages = useCallback(() => {
+    navigation.navigate("Messages");
+  }, [navigation]);
+
+  const openProgrammes = useCallback(() => {
+    navigation.navigate("Programmes");
+  }, [navigation]);
+
+  const openLeadershipDirectory = useCallback(() => {
+    navigation.navigate("LeadershipDirectory");
+  }, [navigation]);
+
+  const openCarouselItem = useCallback(
+    (item) => {
+      if (!item?.slug) return;
+
+      if (item.type === "event") {
+        navigation.navigate("EventDetails", {
+          slug: item.slug,
+        });
+        return;
+      }
+
+      navigation.navigate("NewsArticle", {
+        slug: item.slug,
+      });
+    },
+    [navigation]
+  );
+
+  // -------------------------------------------------------
+  // LOAD NEWS AND EVENTS
+  // -------------------------------------------------------
+
+  const loadFeaturedContent = useCallback(
+    async (isRefresh = false) => {
+      if (isRefresh) {
+        setRefreshing(true);
+      } else {
+        setLoadingContent(true);
+      }
+
+      setContentError("");
+
+      try {
+        const [newsResult, eventsResult] =
+          await Promise.allSettled([
+            getNews({
+              page: 1,
+              limit: 6,
+              sort: "latest",
+            }),
+            getFeaturedEvents(6),
+          ]);
+
+        let loadedNews = [];
+        let loadedEvents = [];
+
+        if (newsResult.status === "fulfilled") {
+          loadedNews = extractNews(newsResult.value);
+        }
+
+        if (eventsResult.status === "fulfilled") {
+          loadedEvents = extractEvents(eventsResult.value);
+        } else {
+          try {
+            const upcomingResponse = await getUpcomingEvents(6);
+            loadedEvents = extractEvents(upcomingResponse);
+          } catch (eventError) {
+            console.warn(
+              "Unable to load upcoming events:",
+              eventError
+            );
+          }
+        }
+
+        setNewsItems(loadedNews);
+        setEventItems(loadedEvents);
+
+        if (
+          newsResult.status === "rejected" &&
+          eventsResult.status === "rejected" &&
+          loadedEvents.length === 0
+        ) {
+          setContentError(
+            "Unable to load JVP news and events. Please try again."
+          );
+        }
+      } catch (error) {
+        setContentError(
+          error?.response?.data?.message ||
+            "Unable to load JVP updates."
+        );
+      } finally {
+        setLoadingContent(false);
+        setRefreshing(false);
+      }
+    },
+    []
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      setScreenFocused(true);
+      loadFeaturedContent();
+
+      return () => {
+        setScreenFocused(false);
+      };
+    }, [loadFeaturedContent])
+  );
+
+  // -------------------------------------------------------
+  // COMBINED CAROUSEL DATA
+  // -------------------------------------------------------
+
+  const carouselItems = useMemo(() => {
+    const news = newsItems
+      .filter((article) => article?.slug)
+      .map((article) => ({
+        id: article._id || article.slug,
+        slug: article.slug,
+        title: article.title || "JVP Update",
+        image: getNewsImage(article),
+        type: "news",
+        label: getNewsType(article),
+        date:
+          article?.publishedAt ||
+          article?.createdAt ||
+          article?.updatedAt,
+      }));
+
+    const events = eventItems
+      .filter((event) => event?.slug)
+      .map((event) => ({
+        id: event._id || event.slug,
+        slug: event.slug,
+        title: event.title || "JVP Event",
+        image: getEventImage(event),
+        type: "event",
+        label: "UPCOMING EVENT",
+        date: event.startDate || event.createdAt,
+      }));
+
+    return [...news, ...events];
+  }, [newsItems, eventItems]);
+
+  useEffect(() => {
+    carouselIndexRef.current = 0;
+    setCarouselIndex(0);
+
+    requestAnimationFrame(() => {
+      carouselRef.current?.scrollToOffset({
+        offset: 0,
+        animated: false,
+      });
+    });
+  }, [carouselItems.length]);
+
+  // -------------------------------------------------------
+  // AUTOMATIC CAROUSEL SCROLLING
+  // -------------------------------------------------------
+
+  useEffect(() => {
+    if (
+      !screenFocused ||
+      loadingContent ||
+      carouselItems.length <= 1
+    ) {
+      return undefined;
+    }
+
+    const interval = setInterval(() => {
+      const nextIndex =
+        (carouselIndexRef.current + 1) %
+        carouselItems.length;
+
+      carouselIndexRef.current = nextIndex;
+      setCarouselIndex(nextIndex);
+
+      carouselRef.current?.scrollToIndex({
+        index: nextIndex,
+        animated: true,
+      });
+    }, CAROUSEL_INTERVAL);
+
+    return () => clearInterval(interval);
+  }, [
+    screenFocused,
+    loadingContent,
+    carouselItems.length,
+  ]);
+
+  const handleCarouselScroll = useCallback((event) => {
+    const offsetX = event.nativeEvent.contentOffset.x;
+
+    const index = Math.round(
+      offsetX / CAROUSEL_ITEM_SIZE
+    );
+
+    carouselIndexRef.current = index;
+    setCarouselIndex(index);
+  }, []);
+
+  const handleScrollToIndexFailed = useCallback(
+    (info) => {
+      carouselRef.current?.scrollToOffset({
+        offset: info.index * CAROUSEL_ITEM_SIZE,
+        animated: true,
+      });
+    },
+    []
+  );
+
+  // -------------------------------------------------------
+  // MEMBERSHIP-AWARE QUICK ACCESS
+  // -------------------------------------------------------
+
+  const quickActions = useMemo(() => {
+    const publicActions = [
+      {
+        icon: "calendar-outline",
+        title: "Events",
+        color: "#E8F0FA",
+        onPress: openProgrammes,
+      },
+      {
+        icon: "rocket-outline",
+        title: "Programmes",
+        color: "#FFF2D9",
+        onPress: openProgrammes,
+      },
+      {
+        icon: "briefcase-outline",
+        title: "Opportunities",
+        color: "#E8F5EF",
+        onPress: openProgrammes,
+      },
+      {
+        icon: "newspaper-outline",
+        title: "News & Updates",
+        color: "#F9EDEF",
+        onPress: openCommunity,
+      },
+    ];
+
+    if (authLoading) {
+      return publicActions;
+    }
+
+    if (isAuthenticated && isActiveMember) {
+      return [
+        ...publicActions,
+        {
+          icon: "chatbubbles-outline",
+          title: "Messages",
+          color: "#EEEAF8",
+          onPress: openMessages,
+        },
+        {
+          icon: "card-outline",
+          title: "My Membership",
+          color: "#E8F2F5",
+          onPress: openProfile,
+        },
+      ];
+    }
+
+    if (isAuthenticated && isPendingPayment) {
+      return [
+        ...publicActions,
+        {
+          icon: "people-outline",
+          title: "Community",
+          color: "#E8F2F5",
+          onPress: openCommunity,
+        },
+        {
+          icon: "card-outline",
+          title: "Complete Membership",
+          color: "#FFF2D9",
+          onPress: openProfile,
+        },
+      ];
+    }
+
+    if (
+      isAuthenticated &&
+      (isExpiredMember || isInactiveMember)
+    ) {
+      return [
+        ...publicActions,
+        {
+          icon: "people-outline",
+          title: "Community",
+          color: "#E8F2F5",
+          onPress: openCommunity,
+        },
+        {
+          icon: "refresh-circle-outline",
+          title: "Membership",
+          color: "#FFF2D9",
+          onPress: openProfile,
+        },
+      ];
+    }
+
+    return [
+      ...publicActions,
+      {
+        icon: "people-outline",
+        title: "Community",
+        color: "#E8F2F5",
+        onPress: openCommunity,
+      },
+      {
+        icon: "person-add-outline",
+        title: "Join JVP",
+        color: "#FFF2D9",
+        onPress: openProfile,
+      },
+    ];
+  }, [
+    authLoading,
+    isAuthenticated,
+    isActiveMember,
+    isPendingPayment,
+    isExpiredMember,
+    isInactiveMember,
+    openProgrammes,
+    openCommunity,
+    openMessages,
+    openProfile,
+  ]);
+
+  const welcomeDescription =
+    "Stay connected, discover opportunities and make an impact across our coastal communities.";
+
+  const welcomeTitle = isActiveMember
+    ? `Welcome back, ${firstName || "Member"}!`
+    : isAuthenticated
+      ? `Welcome, ${firstName || "Member"}!`
+      : "Welcome to JVP!";
+
+  // -------------------------------------------------------
+  // SCREEN
+  // -------------------------------------------------------
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      style={styles.container}
+      edges={["top"]}
+    >
       <StatusBar
-        barStyle="dark-content"
-        backgroundColor={COLORS.white}
+        barStyle="light-content"
+        backgroundColor="#032F5E"
       />
 
       <ScrollView
+        style={styles.scrollView}
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            onRefresh={() => loadLatestNews(true)}
+            onRefresh={() => loadFeaturedContent(true)}
             tintColor={COLORS.primary}
             colors={[COLORS.primary]}
           />
         }
       >
-        {/* HEADER */}
-        <View style={styles.header}>
-          <View style={styles.headerBrand}>
-            <View style={styles.logoContainer}>
-              <Image
-                source={require("../../../assets/jvp-logo.png")}
-                style={styles.logoImage}
-                resizeMode="contain"
-              />
-            </View>
+        {/* MEMBERSHIP HEADER */}
 
-            <View style={styles.brandDetails}>
-              <Text style={styles.greeting}>WELCOME TO</Text>
-              <Text style={styles.logo}>JVP CONNECT</Text>
-              <Text style={styles.tagline}>
-                Connecting Youth, Empowering Communities.
-              </Text>
-            </View>
-          </View>
+        <View style={styles.homeHeader}>
+          <View style={styles.headerDecorationOne} />
+          <View style={styles.headerDecorationTwo} />
 
-          <Pressable
-            style={styles.notificationButton}
-            onPress={openCommunity}
-          >
-            <Ionicons
-              name="notifications-outline"
-              size={23}
-              color={COLORS.primary}
-            />
-          </Pressable>
-        </View>
+          <View style={styles.homeHeaderTop}>
+            <View style={styles.homeBrand}>
+  <View style={styles.homeLogoContainer}>
+    <Image
+      source={require("../../../assets/jvp-logo.png")}
+      style={styles.homeLogo}
+      resizeMode="contain"
+    />
+  </View>
 
-        {/* WELCOME BANNER */}
-        <View style={styles.welcomeCard}>
-          <View style={styles.welcomeContent}>
-            <View style={styles.welcomeBadge}>
-              <View style={styles.onlineDot} />
-              <Text style={styles.welcomeBadgeText}>
-                YOUR JVP COMMUNITY
-              </Text>
-            </View>
+  <View>
+    <Text style={styles.homeBrandName}>
+      JVP CONNECT
+    </Text>
+    <Text style={styles.homeBrandSubtitle}>
+      JUMUIYA YA VIJANA WA PWANI
+    </Text>
+  </View>
+</View>
 
-            <Text style={styles.welcomeTitle}>
-              Your Voice.{"\n"}Your Future.
-            </Text>
-
-            <Text style={styles.welcomeDescription}>
-              Connect, participate and create meaningful
-              change across the Coast.
-            </Text>
-
-            <Pressable
-              style={({ pressed }) => [
-                styles.exploreButton,
-                pressed && styles.pressed,
-              ]}
-              onPress={() => navigation.navigate("Programmes")}
-            >
-              <Text style={styles.exploreButtonText}>
-                Explore JVP
-              </Text>
-
-              <Ionicons
-                name="arrow-forward"
-                size={16}
-                color={COLORS.primary}
-              />
-            </Pressable>
-          </View>
-
-          <View style={styles.welcomeIllustration}>
-            <Ionicons
-              name="people"
-              size={76}
-              color={COLORS.white}
-            />
-
-            <View style={styles.illustrationBadge}>
-              <Ionicons
-                name="star"
-                size={15}
-                color={COLORS.primary}
-              />
-            </View>
-          </View>
-        </View>
-
-        {/* MEMBERSHIP */}
-        <SectionTitle
-          title="My Membership"
-          subtitle="Your JVP membership at a glance"
-        />
-
-        <Pressable
-          style={({ pressed }) => [
-            styles.membershipCard,
-            pressed && styles.cardPressed,
-          ]}
-          onPress={() => navigation.navigate("Profile")}
-        >
-          <View style={styles.membershipIcon}>
-            <Ionicons
-              name="id-card-outline"
-              size={26}
-              color={COLORS.primary}
-            />
-          </View>
-
-          <View style={styles.membershipDetails}>
-            <Text style={styles.membershipTitle}>
-              Membership Information
-            </Text>
-
-            <Text style={styles.membershipDescription}>
-              View your membership details, status and registered information.
-            </Text>
-
-            <Text style={styles.membershipLink}>
-              View My Membership
-              <Text>  →</Text>
-            </Text>
-          </View>
-
-          <Ionicons
-            name="chevron-forward"
-            size={21}
-            color={COLORS.textSecondary}
-          />
-        </Pressable>
-
-        {/* QUICK ACCESS */}
-        <SectionTitle
-          title="Quick Access"
-          subtitle="Explore everything JVP Connect offers"
-        />
-
-        <View style={styles.quickGrid}>
-          <QuickAction
-            icon="calendar-outline"
-            title="Events"
-            description="Upcoming activities"
-            color="#EAF2EC"
-            onPress={() => navigation.navigate("Programmes")}
-          />
-
-          <QuickAction
-            icon="rocket-outline"
-            title="Programmes"
-            description="JVP initiatives"
-            color="#F8F0DC"
-            onPress={() => navigation.navigate("Programmes")}
-          />
-
-          <QuickAction
-            icon="briefcase-outline"
-            title="Opportunities"
-            description="Explore opportunities"
-            color="#EAF0F8"
-            onPress={() => navigation.navigate("Programmes")}
-          />
-
-          <QuickAction
-            icon="newspaper-outline"
-            title="News & Updates"
-            description="Latest JVP stories"
-            color="#F7EDEE"
-            onPress={openCommunity}
-          />
-
-          <QuickAction
-            icon="chatbubbles-outline"
-            title="Messages"
-            description="Connect privately"
-            color="#EEEAF8"
-            onPress={() => navigation.navigate("Messages")}
-          />
-
-          <QuickAction
-            icon="people-outline"
-            title="Community"
-            description="Stay connected"
-            color="#E8F2F5"
-            onPress={openCommunity}
-          />
-        </View>
-
-        {/* LATEST NEWS */}
-        <SectionTitle
-          title="Latest News & Announcements"
-          subtitle="The latest updates from JVP"
-          action="View all"
-          onActionPress={openCommunity}
-        />
-
-        {loadingNews ? (
-          <View style={styles.newsLoading}>
-            <ActivityIndicator
-              size="small"
-              color={COLORS.primary}
-            />
-            <Text style={styles.newsLoadingText}>
-              Loading latest news...
-            </Text>
-          </View>
-        ) : latestNews ? (
-          <Pressable
-            style={({ pressed }) => [
-              styles.newsCard,
-              pressed && styles.cardPressed,
-            ]}
-            onPress={openLatestNews}
-            disabled={!latestNews.slug}
-          >
-            {latestNews.featuredImage ? (
-              <Image
-                source={{ uri: latestNews.featuredImage }}
-                style={styles.newsImage}
-                resizeMode="cover"
-              />
-            ) : (
-              <View style={[styles.newsImage, styles.newsPlaceholder]}>
+            <View style={styles.headerActions}>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.headerNotification,
+                  pressed && styles.pressed,
+                ]}
+                onPress={openCommunity}
+                accessibilityRole="button"
+                accessibilityLabel="Notifications and community"
+              >
                 <Ionicons
-                  name="newspaper-outline"
-                  size={42}
-                  color={COLORS.primary}
+                  name="notifications-outline"
+                  size={22}
+                  color="#FFFFFF"
                 />
+                <View style={styles.headerNotificationDot} />
+              </Pressable>
+
+              <Pressable
+                style={({ pressed }) => [
+                  styles.headerAvatarButton,
+                  pressed && styles.pressed,
+                ]}
+                onPress={openProfile}
+                accessibilityRole="button"
+                accessibilityLabel="Open profile"
+              >
+                {profilePicture ? (
+                  <Image
+                    source={{ uri: profilePicture }}
+                    style={styles.headerAvatar}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <View style={styles.headerAvatarFallback}>
+                    <Text style={styles.headerAvatarInitials}>
+                      {memberInitials}
+                    </Text>
+                  </View>
+                )}
+              </Pressable>
+            </View>
+          </View>
+
+          <View style={styles.homeWelcomeContent}>
+            <Text style={styles.homeWelcomeEyebrow}>
+              {isActiveMember
+                ? "YOUR JVP MEMBERSHIP"
+                : "WELCOME TO JVP CONNECT"}
+            </Text>
+
+            <Text style={styles.homeWelcomeTitle}>
+              {welcomeTitle}
+            </Text>
+
+            {isActiveMember && memberNumber ? (
+              <View style={styles.homeMemberNumber}>
+                <Ionicons
+                  name="card-outline"
+                  size={14}
+                  color="#F4C542"
+                />
+                <Text style={styles.homeMemberNumberText}>
+                  {memberNumber}
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.homeMembershipStatus}>
+                <View
+                  style={[
+                    styles.homeMembershipStatusDot,
+                    { backgroundColor: membershipInfo.color },
+                  ]}
+                />
+                <Text style={styles.homeMembershipStatusText}>
+                  {membershipInfo.label}
+                </Text>
               </View>
             )}
 
-            <View style={styles.newsContent}>
-              <View style={styles.newsTopRow}>
-                <View style={styles.newsBadge}>
-                  <Ionicons
-                    name="megaphone-outline"
-                    size={13}
-                    color={COLORS.primary}
-                  />
+            <Text style={styles.homeWelcomeDescription}>
+              {welcomeDescription}
+            </Text>
 
-                  <Text style={styles.newsBadgeText}>
-                    {CATEGORY_LABELS[latestNews.category] ||
-                      latestNews.category ||
-                      "JVP NEWS"}
-                  </Text>
-                </View>
-
-                <Text style={styles.newsDate}>
-                  {formatDate(getArticleDate(latestNews))}
-                </Text>
-              </View>
-
-              <Text style={styles.newsTitle} numberOfLines={2}>
-                {getFullName(latestNews)}
-              </Text>
-
-              {!!latestNews.excerpt && (
-                <Text
-                  style={styles.newsDescription}
-                  numberOfLines={3}
-                >
-                  {latestNews.excerpt}
-                </Text>
-              )}
-
-              <View style={styles.newsReadMore}>
-                <Text style={styles.newsReadMoreText}>
-                  Read Full Story
+            {!authLoading && !isActiveMember && (
+              <Pressable
+                style={({ pressed }) => [
+                  styles.homeMembershipAction,
+                  pressed && styles.pressed,
+                ]}
+                onPress={openProfile}
+              >
+                <Text style={styles.homeMembershipActionText}>
+                  {membershipInfo.action}
                 </Text>
 
                 <Ionicons
                   name="arrow-forward"
-                  size={16}
-                  color={COLORS.primary}
+                  size={14}
+                  color="#032F5E"
                 />
-              </View>
+              </Pressable>
+            )}
+          </View>
+
+          <View style={styles.homeHeaderBottomLine} />
+        </View>
+
+        {/* LATEST NEWS, ANNOUNCEMENTS AND EVENTS */}
+
+        <View style={styles.featuredSection}>
+          <View style={styles.featuredSectionHeader}>
+            <View>
+              <Text style={styles.featuredSectionTitle}>
+                Latest from JVP
+              </Text>
+              <Text style={styles.featuredSectionSubtitle}>
+                News, announcements and events
+              </Text>
             </View>
-          </Pressable>
-        ) : (
-          <View style={styles.newsEmpty}>
-            <Ionicons
-              name={
-                newsError
-                  ? "cloud-offline-outline"
-                  : "newspaper-outline"
-              }
-              size={34}
-              color={COLORS.textSecondary}
-            />
-
-            <Text style={styles.newsEmptyTitle}>
-              {newsError
-                ? "News temporarily unavailable"
-                : "No published news yet"}
-            </Text>
-
-            <Text style={styles.newsEmptyDescription}>
-              {newsError ||
-                "The latest JVP news and announcements will appear here."}
-            </Text>
 
             <Pressable
-              onPress={() => loadLatestNews()}
-              style={styles.retryButton}
+              onPress={openCommunity}
+              hitSlop={10}
+              style={styles.featuredViewAll}
             >
-              <Text style={styles.retryText}>Try Again</Text>
-            </Pressable>
-          </View>
-        )}
-
-        {/* COASTAL COUNTIES */}
-        <SectionTitle
-          title="Our Coastal Counties"
-          subtitle="One community across six counties"
-        />
-
-        <View style={styles.countyContainer}>
-          {[
-            "Mombasa",
-            "Kwale",
-            "Kilifi",
-            "Tana River",
-            "Lamu",
-            "Taita Taveta",
-          ].map((county) => (
-            <View key={county} style={styles.countyChip}>
+              <Text style={styles.featuredViewAllText}>
+                Explore
+              </Text>
               <Ionicons
-                name="location-outline"
+                name="arrow-forward"
                 size={13}
                 color={COLORS.primary}
               />
+            </Pressable>
+          </View>
 
-              <Text style={styles.countyText}>
-                {county}
+          {loadingContent ? (
+            <View style={styles.carouselLoading}>
+              <ActivityIndicator
+                size="small"
+                color={COLORS.primary}
+              />
+              <Text style={styles.carouselLoadingText}>
+                Loading JVP updates...
               </Text>
             </View>
-          ))}
+          ) : carouselItems.length > 0 ? (
+            <>
+              <FlatList
+                ref={carouselRef}
+                data={carouselItems}
+                keyExtractor={(item) => String(item.id)}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.carouselContent}
+                ItemSeparatorComponent={() => (
+                  <View style={{ width: CAROUSEL_GAP }} />
+                )}
+                snapToInterval={CAROUSEL_ITEM_SIZE}
+                snapToAlignment="start"
+                decelerationRate="fast"
+                disableIntervalMomentum
+                getItemLayout={(_, index) => ({
+                  length: CAROUSEL_ITEM_SIZE,
+                  offset: CAROUSEL_ITEM_SIZE * index,
+                  index,
+                })}
+                onMomentumScrollEnd={handleCarouselScroll}
+                onScrollToIndexFailed={handleScrollToIndexFailed}
+                renderItem={({ item }) => (
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.carouselCard,
+                      pressed && styles.cardPressed,
+                    ]}
+                    onPress={() => openCarouselItem(item)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open ${item.type}: ${item.title}`}
+                  >
+                    {item.image ? (
+                      <Image
+                        source={{ uri: item.image }}
+                        style={styles.carouselImage}
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <View style={styles.carouselPlaceholder}>
+                        <Ionicons
+                          name={
+                            item.type === "event"
+                              ? "calendar-outline"
+                              : "newspaper-outline"
+                          }
+                          size={45}
+                          color="#FFFFFF"
+                        />
+                      </View>
+                    )}
+
+                    <View style={styles.carouselImageOverlay} />
+
+                    <View style={styles.carouselTypeBadge}>
+                      <Ionicons
+                        name={
+                          item.type === "event"
+                            ? "calendar-outline"
+                            : item.label === "ANNOUNCEMENT"
+                              ? "megaphone-outline"
+                              : "newspaper-outline"
+                        }
+                        size={11}
+                        color="#FFFFFF"
+                      />
+                      <Text style={styles.carouselTypeText}>
+                        {item.label}
+                      </Text>
+                    </View>
+
+                    <View style={styles.carouselTitleContainer}>
+                      <Text
+                        style={styles.carouselTitle}
+                        numberOfLines={2}
+                      >
+                        {item.title}
+                      </Text>
+
+                      <View style={styles.carouselOpenIcon}>
+                        <Ionicons
+                          name="arrow-forward"
+                          size={15}
+                          color="#032F5E"
+                        />
+                      </View>
+                    </View>
+                  </Pressable>
+                )}
+              />
+
+              {carouselItems.length > 1 && (
+                <View style={styles.carouselIndicators}>
+                  {carouselItems.map((item, index) => (
+                    <View
+                      key={`indicator-${item.id}`}
+                      style={[
+                        styles.carouselIndicator,
+                        carouselIndex === index &&
+                          styles.carouselIndicatorActive,
+                      ]}
+                    />
+                  ))}
+                </View>
+              )}
+            </>
+          ) : (
+            <View style={styles.carouselEmpty}>
+              <Ionicons
+                name={
+                  contentError
+                    ? "cloud-offline-outline"
+                    : "newspaper-outline"
+                }
+                size={25}
+                color={COLORS.primary}
+              />
+
+              <Text style={styles.carouselEmptyText}>
+                {contentError ||
+                  "No news, announcements or events available yet."}
+              </Text>
+
+              <Pressable
+                onPress={() => loadFeaturedContent()}
+                style={styles.carouselRetry}
+              >
+                <Text style={styles.carouselRetryText}>
+                  Try Again
+                </Text>
+              </Pressable>
+            </View>
+          )}
         </View>
 
-        {/* FOOTER */}
-        <View style={styles.footer}>
-          <Image
-            source={require("../../../assets/jvp-logo.png")}
-            style={styles.footerLogo}
-            resizeMode="contain"
-          />
+        {/* COMPACT QUICK ACCESS */}
 
-          <Text style={styles.footerTitle}>
-            JUMUIYA YA VIJANA WA PWANI
-          </Text>
+        <View style={styles.quickSection}>
+          <View style={styles.quickSectionHeader}>
+            <Text style={styles.quickSectionTitle}>
+              Quick Access
+            </Text>
 
-          <Text style={styles.footerTagline}>
-            Connecting Youth Across the Coast
-          </Text>
+            <Text style={styles.quickSectionSubtitle}>
+              {isActiveMember
+                ? "Your JVP tools"
+                : "Explore JVP"}
+            </Text>
+          </View>
+
+          <View style={styles.quickGrid}>
+            {quickActions.map((action) => (
+              <QuickAction
+                key={action.title}
+                {...action}
+              />
+            ))}
+          </View>
         </View>
+
+        {/* FULL-WIDTH JVP LEADERSHIP DIRECTORY — LAST SECTION */}
+
+        <Pressable
+          style={({ pressed }) => [
+            styles.leadershipSection,
+            pressed && styles.leadershipPressed,
+          ]}
+          onPress={openLeadershipDirectory}
+          accessibilityRole="button"
+          accessibilityLabel="Explore the JVP Leadership Directory"
+        >
+          <View style={styles.leadershipAccent} />
+
+          <View style={styles.leadershipContent}>
+            <View style={styles.leadershipTop}>
+              <Image
+                source={require("../../../assets/jvp-logo.png")}
+                style={styles.leadershipLogo}
+                resizeMode="contain"
+              />
+
+              <View style={styles.leadershipHeading}>
+                <Text style={styles.leadershipEyebrow}>
+                  OFFICIAL DIRECTORY
+                </Text>
+
+                <Text style={styles.leadershipTitle}>
+                  Our Leadership
+                </Text>
+
+                <Text style={styles.leadershipSubtitle}>
+                  Serving young people across the Coast.
+                </Text>
+              </View>
+
+              <View style={styles.leadershipArrow}>
+                <Ionicons
+                  name="arrow-forward"
+                  size={19}
+                  color="#032F5E"
+                />
+              </View>
+            </View>
+
+            <View style={styles.leadershipBottom}>
+              <View style={styles.leadershipStat}>
+                <Ionicons
+                  name="location-outline"
+                  size={14}
+                  color="#F4C542"
+                />
+                <Text style={styles.leadershipStatText}>
+                  6 Coastal Counties
+                </Text>
+              </View>
+
+              <View style={styles.leadershipDivider} />
+
+              <View style={styles.leadershipStat}>
+                <Ionicons
+                  name="globe-outline"
+                  size={14}
+                  color="#F4C542"
+                />
+                <Text style={styles.leadershipStatText}>
+                  Regional Leadership
+                </Text>
+              </View>
+            </View>
+          </View>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function SectionTitle({
-  title,
-  subtitle,
-  action,
-  onActionPress,
-}) {
-  return (
-    <View style={styles.sectionHeader}>
-      <View style={styles.sectionHeading}>
-        <Text style={styles.sectionTitle}>{title}</Text>
-
-        {!!subtitle && (
-          <Text style={styles.sectionSubtitle}>
-            {subtitle}
-          </Text>
-        )}
-      </View>
-
-      {!!action && (
-        <Pressable onPress={onActionPress} hitSlop={10}>
-          <Text style={styles.sectionAction}>{action}</Text>
-        </Pressable>
-      )}
-    </View>
-  );
-}
+// ---------------------------------------------------------
+// QUICK ACTION CARD
+// ---------------------------------------------------------
 
 function QuickAction({
   icon,
   title,
-  description,
   color,
   onPress,
 }) {
@@ -531,524 +1073,665 @@ function QuickAction({
         pressed && styles.cardPressed,
       ]}
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={title}
     >
-      <View style={[styles.quickIcon, { backgroundColor: color }]}>
+      <View
+        style={[
+          styles.quickIcon,
+          { backgroundColor: color },
+        ]}
+      >
         <Ionicons
           name={icon}
-          size={25}
+          size={21}
           color={COLORS.primary}
         />
       </View>
 
-      <Text style={styles.quickTitle}>{title}</Text>
-
-      <Text style={styles.quickDescription}>
-        {description}
+      <Text
+        style={styles.quickTitle}
+        numberOfLines={2}
+      >
+        {title}
       </Text>
-
-      <View style={styles.quickArrow}>
-        <Ionicons
-          name="arrow-up-forward"
-          size={14}
-          color={COLORS.primary}
-        />
-      </View>
     </Pressable>
   );
 }
 
+// ---------------------------------------------------------
+// STYLES
+// ---------------------------------------------------------
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.surface,
+    backgroundColor: "#032F5E",
   },
 
-  header: {
-    backgroundColor: COLORS.white,
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-
-  headerBrand: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 11,
+  scrollView: {
     flex: 1,
+    backgroundColor: "#F4F6F9",
   },
 
-  logoContainer: {
-    width: 49,
-    height: 49,
-    borderRadius: 14,
-    backgroundColor: COLORS.white,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
+  scrollContent: {
+    paddingBottom: 0,
   },
 
-  logoImage: {
-    width: 45,
-    height: 45,
-  },
+  // HEADER
 
-  brandDetails: {
-    flex: 1,
-  },
-
-  greeting: {
-    fontSize: 9,
-    fontWeight: "800",
-    letterSpacing: 1.6,
-    color: COLORS.textSecondary,
-  },
-
-  logo: {
-    fontSize: 19,
-    fontWeight: "900",
-    color: COLORS.primary,
-    marginTop: 2,
-  },
-
-  tagline: {
-    fontSize: 9,
-    color: COLORS.textSecondary,
-    marginTop: 3,
-  },
-
-  notificationButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: COLORS.primaryLight,
-    justifyContent: "center",
-    alignItems: "center",
-    marginLeft: 10,
-  },
-
-  welcomeCard: {
-    marginHorizontal: 18,
-    marginTop: 18,
-    marginBottom: 8,
-    backgroundColor: COLORS.primaryDark,
-    borderRadius: 23,
-    padding: 19,
-    flexDirection: "row",
-    alignItems: "center",
-    overflow: "hidden",
-  },
-
-  welcomeContent: {
-    flex: 1,
-    zIndex: 1,
-  },
-
-  welcomeBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    backgroundColor: "rgba(255,255,255,0.13)",
-    paddingHorizontal: 9,
-    paddingVertical: 6,
-    borderRadius: RADIUS.round,
-    gap: 6,
-    marginBottom: 13,
-  },
-
-  onlineDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: COLORS.secondary,
-  },
-
-  welcomeBadgeText: {
-    fontSize: 8,
-    fontWeight: "900",
-    color: COLORS.white,
-    letterSpacing: 1,
-  },
-
-  welcomeTitle: {
-    fontSize: 25,
-    fontWeight: "900",
-    color: COLORS.white,
-    lineHeight: 31,
-  },
-
-  welcomeDescription: {
-    fontSize: 11,
-    lineHeight: 18,
-    color: "#E4EEE7",
-    marginTop: 8,
-    marginBottom: 16,
-    maxWidth: 220,
-  },
-
-  exploreButton: {
-    backgroundColor: COLORS.white,
-    borderRadius: 10,
-    paddingHorizontal: 13,
-    paddingVertical: 10,
-    alignSelf: "flex-start",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-  },
-
-  exploreButtonText: {
-    color: COLORS.primary,
-    fontWeight: "800",
-    fontSize: 11,
-  },
-
-  welcomeIllustration: {
-    width: 91,
-    height: 91,
-    borderRadius: 46,
-    backgroundColor: "rgba(255,255,255,0.12)",
-    justifyContent: "center",
-    alignItems: "center",
-    marginLeft: 5,
-  },
-
-  illustrationBadge: {
-    position: "absolute",
-    top: 1,
-    right: 0,
-    width: 29,
-    height: 29,
-    borderRadius: 15,
-    backgroundColor: COLORS.secondary,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  sectionHeader: {
-    marginHorizontal: 20,
-    marginTop: 22,
-    marginBottom: 12,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-
-  sectionHeading: {
-    flex: 1,
-  },
-
-  sectionTitle: {
-    fontSize: 17,
-    fontWeight: "900",
-    color: COLORS.text,
-  },
-
-  sectionSubtitle: {
-    fontSize: 11,
-    color: COLORS.textSecondary,
-    marginTop: 4,
-  },
-
-  sectionAction: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: COLORS.primary,
-    marginLeft: 8,
-  },
-
-  membershipCard: {
-    backgroundColor: COLORS.white,
-    marginHorizontal: 18,
-    padding: 15,
-    borderRadius: 17,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-
-  membershipIcon: {
-    width: 49,
-    height: 49,
-    borderRadius: 15,
-    backgroundColor: COLORS.primaryLight,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  membershipDetails: {
-    flex: 1,
-  },
-
-  membershipTitle: {
-    fontSize: 13,
-    fontWeight: "900",
-    color: COLORS.text,
-  },
-
-  membershipDescription: {
-    fontSize: 10,
-    lineHeight: 16,
-    color: COLORS.textSecondary,
-    marginTop: 4,
-  },
-
-  membershipLink: {
-    fontSize: 10,
-    fontWeight: "800",
-    color: COLORS.primary,
-    marginTop: 7,
-  },
-
-  quickGrid: {
-    marginHorizontal: 18,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    rowGap: 12,
-  },
-
-  quickCard: {
-    width: "48.5%",
-    backgroundColor: COLORS.white,
-    padding: 14,
-    borderRadius: 17,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    minHeight: 137,
-  },
-
-  quickIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 13,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 11,
-  },
-
-  quickTitle: {
-    fontSize: 12,
-    fontWeight: "900",
-    color: COLORS.text,
-  },
-
-  quickDescription: {
-    fontSize: 10,
-    color: COLORS.textSecondary,
-    marginTop: 4,
-  },
-
-  quickArrow: {
-    position: "absolute",
-    right: 12,
-    top: 12,
-    width: 25,
-    height: 25,
-    borderRadius: 9,
-    backgroundColor: COLORS.primaryLight,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  newsLoading: {
-    marginHorizontal: 18,
-    padding: 28,
-    backgroundColor: COLORS.white,
-    borderRadius: 17,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-
-  newsLoadingText: {
-    fontSize: 11,
-    color: COLORS.textSecondary,
-    marginTop: 9,
-  },
-
-  newsCard: {
-    marginHorizontal: 18,
-    backgroundColor: COLORS.white,
-    borderRadius: 18,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-
-  newsImage: {
+  homeHeader: {
     width: "100%",
-    height: 165,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: "#032F5E",
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 23,
+    overflow: "hidden",
+    position: "relative",
   },
 
-  newsPlaceholder: {
-    justifyContent: "center",
-    alignItems: "center",
+  headerDecorationOne: {
+    position: "absolute",
+    width: 190,
+    height: 190,
+    borderRadius: 95,
+    backgroundColor: "rgba(255,255,255,0.035)",
+    right: -85,
+    top: -105,
   },
 
-  newsContent: {
-    padding: 15,
-  },
-
-  newsTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
-    gap: 7,
-  },
-
-  newsBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    backgroundColor: COLORS.primaryLight,
-    paddingHorizontal: 9,
-    paddingVertical: 6,
-    borderRadius: RADIUS.round,
-  },
-
-  newsBadgeText: {
-    color: COLORS.primary,
-    fontSize: 9,
-    fontWeight: "900",
-    textTransform: "uppercase",
-  },
-
-  newsDate: {
-    fontSize: 10,
-    color: COLORS.textSecondary,
-  },
-
-  newsTitle: {
-    fontSize: 16,
-    lineHeight: 22,
-    fontWeight: "900",
-    color: COLORS.text,
-    marginTop: 11,
-  },
-
-  newsDescription: {
-    fontSize: 11,
-    lineHeight: 18,
-    color: COLORS.textSecondary,
-    marginTop: 7,
-  },
-
-  newsReadMore: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    gap: 7,
-    marginTop: 13,
-  },
-
-  newsReadMoreText: {
-    fontSize: 11,
-    color: COLORS.primary,
-    fontWeight: "900",
-  },
-
-  newsEmpty: {
-    marginHorizontal: 18,
-    padding: 24,
-    backgroundColor: COLORS.white,
-    borderRadius: 17,
-    alignItems: "center",
+  headerDecorationTwo: {
+    position: "absolute",
+    width: 145,
+    height: 145,
+    borderRadius: 73,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: "rgba(255,255,255,0.07)",
+    right: 45,
+    bottom: -105,
   },
 
-  newsEmptyTitle: {
-    fontSize: 14,
-    fontWeight: "800",
-    color: COLORS.text,
-    marginTop: 10,
-    textAlign: "center",
-  },
-
-  newsEmptyDescription: {
-    fontSize: 11,
-    lineHeight: 17,
-    color: COLORS.textSecondary,
-    textAlign: "center",
-    marginTop: 5,
-  },
-
-  retryButton: {
-    marginTop: 12,
-    paddingHorizontal: 17,
-    paddingVertical: 9,
-    backgroundColor: COLORS.primaryLight,
-    borderRadius: 10,
-  },
-
-  retryText: {
-    fontSize: 11,
-    color: COLORS.primary,
-    fontWeight: "800",
-  },
-
-  countyContainer: {
-    marginHorizontal: 18,
+  homeHeaderTop: {
     flexDirection: "row",
-    flexWrap: "wrap",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
+  homeBrand: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: 9,
   },
 
-  countyChip: {
+  homeLogoContainer: {
+  width: 42,
+  height: 42,
+  borderRadius: 12,
+  backgroundColor: "#FFFFFF",
+  alignItems: "center",
+  justifyContent: "center",
+  padding: 4,
+  elevation: 2,
+  shadowColor: "#000000",
+  shadowOffset: {
+    width: 0,
+    height: 1,
+  },
+  shadowOpacity: 0.12,
+  shadowRadius: 3,
+},
+
+  homeLogo: {
+    width: 34,
+    height: 34,
+  },
+
+  homeBrandName: {
+    fontSize: 12,
+    fontWeight: "900",
+    color: "#FFFFFF",
+    letterSpacing: 1.1,
+  },
+
+  homeBrandSubtitle: {
+    fontSize: 7,
+    fontWeight: "700",
+    color: "#B9CDE0",
+    letterSpacing: 0.7,
+    marginTop: 3,
+  },
+
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 13,
+  },
+
+  headerNotification: {
+    width: 39,
+    height: 39,
+    borderRadius: 13,
+    backgroundColor: "rgba(255,255,255,0.12)",
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
+
+  headerNotificationDot: {
+    position: "absolute",
+    top: 7,
+    right: 8,
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: "#F4C542",
+    borderWidth: 1,
+    borderColor: "#032F5E",
+  },
+
+  headerAvatarButton: {
+    width: 43,
+    height: 43,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: "#F4C542",
+    overflow: "hidden",
+    backgroundColor: "#FFFFFF",
+  },
+
+  headerAvatar: {
+    width: "100%",
+    height: "100%",
+  },
+
+  headerAvatarFallback: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#E9F0F7",
+  },
+
+  headerAvatarInitials: {
+    fontSize: 13,
+    fontWeight: "900",
+    color: "#032F5E",
+  },
+
+  homeWelcomeContent: {
+    marginTop: 22,
+    position: "relative",
+    zIndex: 1,
+  },
+
+  homeWelcomeEyebrow: {
+    fontSize: 9,
+    fontWeight: "900",
+    color: "#F4C542",
+    letterSpacing: 1.5,
+    marginBottom: 6,
+  },
+
+  homeWelcomeTitle: {
+    fontSize: 24,
+    lineHeight: 31,
+    fontWeight: "900",
+    color: "#FFFFFF",
+  },
+
+  homeMemberNumber: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 7,
+    marginTop: 9,
+  },
+
+  homeMemberNumberText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: "#F4C542",
+    letterSpacing: 0.5,
+  },
+
+  homeMembershipStatus: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 7,
+    marginTop: 9,
+    backgroundColor: "rgba(255,255,255,0.12)",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+
+  homeMembershipStatusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+
+  homeMembershipStatusText: {
+    fontSize: 10,
+    fontWeight: "800",
+    color: "#FFFFFF",
+  },
+
+  homeWelcomeDescription: {
+    fontSize: 11,
+    lineHeight: 18,
+    color: "#DCE8F3",
+    marginTop: 11,
+    maxWidth: 315,
+  },
+
+  homeMembershipAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 7,
+    backgroundColor: "#F4C542",
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 9,
+    marginTop: 13,
+  },
+
+  homeMembershipActionText: {
+    fontSize: 10,
+    fontWeight: "900",
+    color: "#032F5E",
+  },
+
+  homeHeaderBottomLine: {
+    position: "absolute",
+    bottom: 0,
+    left: 20,
+    width: 65,
+    height: 4,
+    backgroundColor: "#F4C542",
+    borderTopLeftRadius: 5,
+    borderTopRightRadius: 5,
+  },
+
+  // FEATURED CONTENT
+
+  featuredSection: {
+    marginTop: 19,
+  },
+
+  featuredSectionHeader: {
+    marginHorizontal: 20,
+    marginBottom: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+
+  featuredSectionTitle: {
+    fontSize: 17,
+    fontWeight: "900",
+    color: "#172D48",
+  },
+
+  featuredSectionSubtitle: {
+    fontSize: 11,
+    color: "#8995A3",
+    marginTop: 4,
+  },
+
+  featuredViewAll: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    backgroundColor: COLORS.primaryLight,
-    borderRadius: RADIUS.round,
   },
 
-  countyText: {
-    fontSize: 10,
-    fontWeight: "800",
+  featuredViewAllText: {
     color: COLORS.primary,
-  },
-
-  footer: {
-    alignItems: "center",
-    marginTop: 30,
-    marginBottom: 25,
-  },
-
-  footerLogo: {
-    width: 48,
-    height: 48,
-    marginBottom: 9,
-  },
-
-  footerTitle: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: "900",
-    letterSpacing: 1.3,
-    color: COLORS.textSecondary,
   },
 
-  footerTagline: {
-    fontSize: 10,
-    color: COLORS.textSecondary,
-    marginTop: 6,
+  carouselContent: {
+    paddingHorizontal: 18,
+    paddingBottom: 3,
   },
+
+  carouselCard: {
+    width: CAROUSEL_CARD_WIDTH,
+    height: 157,
+    borderRadius: 17,
+    overflow: "hidden",
+    backgroundColor: "#032F5E",
+    position: "relative",
+  },
+
+  carouselImage: {
+    width: "100%",
+    height: "100%",
+    position: "absolute",
+  },
+
+  carouselPlaceholder: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "#174B78",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  carouselImageOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(3,22,43,0.47)",
+  },
+
+  carouselTypeBadge: {
+    position: "absolute",
+    top: 12,
+    left: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: 7,
+    backgroundColor: "rgba(3,47,94,0.88)",
+  },
+
+  carouselTypeText: {
+    fontSize: 8,
+    fontWeight: "900",
+    color: "#FFFFFF",
+    letterSpacing: 0.6,
+  },
+
+  carouselTitleContainer: {
+    position: "absolute",
+    left: 13,
+    right: 13,
+    bottom: 13,
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+
+  carouselTitle: {
+    flex: 1,
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: "900",
+    color: "#FFFFFF",
+  },
+
+  carouselOpenIcon: {
+    width: 29,
+    height: 29,
+    borderRadius: 10,
+    backgroundColor: "#F4C542",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  carouselIndicators: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    marginTop: 10,
+  },
+
+  carouselIndicator: {
+    width: 6,
+    height: 6,
+    borderRadius: 4,
+    backgroundColor: "#CCD5DF",
+  },
+
+  carouselIndicatorActive: {
+    width: 19,
+    backgroundColor: COLORS.primary,
+  },
+
+  carouselLoading: {
+    height: 157,
+    marginHorizontal: 18,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: "#E8EDF2",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  carouselLoadingText: {
+    fontSize: 11,
+    color: "#8995A3",
+    marginTop: 9,
+  },
+
+  carouselEmpty: {
+    minHeight: 130,
+    marginHorizontal: 18,
+    padding: 20,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: "#E8EDF2",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  carouselEmptyText: {
+    fontSize: 11,
+    color: "#8995A3",
+    textAlign: "center",
+    marginTop: 9,
+    lineHeight: 17,
+  },
+
+  carouselRetry: {
+    backgroundColor: "#EDF3FA",
+    borderRadius: 9,
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    marginTop: 10,
+  },
+
+  carouselRetryText: {
+    fontSize: 10,
+    color: COLORS.primary,
+    fontWeight: "900",
+  },
+
+  // QUICK ACCESS
+
+  quickSection: {
+    marginTop: 22,
+    marginHorizontal: 18,
+  },
+
+  quickSectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 11,
+    paddingHorizontal: 2,
+  },
+
+  quickSectionTitle: {
+    fontSize: 16,
+    fontWeight: "900",
+    color: "#172D48",
+  },
+
+  quickSectionSubtitle: {
+    fontSize: 10,
+    fontWeight: "600",
+    color: "#8995A3",
+  },
+
+  quickGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-start",
+    columnGap: 9,
+    rowGap: 9,
+  },
+
+  quickCard: {
+    width: "31.5%",
+    minHeight: 91,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: "#E8EDF2",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 5,
+    paddingVertical: 10,
+    elevation: 1,
+    shadowColor: "#172D48",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.035,
+    shadowRadius: 3,
+  },
+
+  quickIcon: {
+    width: 35,
+    height: 35,
+    borderRadius: 11,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 7,
+  },
+
+  quickTitle: {
+    fontSize: 10,
+    lineHeight: 14,
+    fontWeight: "800",
+    color: "#172D48",
+    textAlign: "center",
+  },
+
+  // FULL-WIDTH LEADERSHIP DIRECTORY
+
+  leadershipSection: {
+    width: "100%",
+    marginTop: 25,
+    backgroundColor: "#032F5E",
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    overflow: "hidden",
+    position: "relative",
+    borderTopWidth: 1,
+    borderTopColor: "#174B78",
+    borderBottomWidth: 1,
+    borderBottomColor: "#174B78",
+  },
+
+  leadershipAccent: {
+    position: "absolute",
+    width: 115,
+    height: 115,
+    borderRadius: 58,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.08)",
+    right: -35,
+    top: -65,
+  },
+
+  leadershipContent: {
+    width: "100%",
+    position: "relative",
+    zIndex: 1,
+  },
+
+  leadershipTop: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  leadershipLogo: {
+    width: 43,
+    height: 43,
+    marginRight: 12,
+  },
+
+  leadershipHeading: {
+    flex: 1,
+  },
+
+  leadershipEyebrow: {
+    fontSize: 8,
+    fontWeight: "900",
+    color: "#F4C542",
+    letterSpacing: 1.1,
+    marginBottom: 3,
+  },
+
+  leadershipTitle: {
+    fontSize: 17,
+    fontWeight: "900",
+    color: "#FFFFFF",
+  },
+
+  leadershipSubtitle: {
+    fontSize: 10,
+    color: "#DCE8F3",
+    marginTop: 3,
+  },
+
+  leadershipArrow: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    backgroundColor: "#F4C542",
+    alignItems: "center",
+    justifyContent: "center",
+    marginLeft: 9,
+  },
+
+  leadershipBottom: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 15,
+    marginTop: 13,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(255,255,255,0.15)",
+  },
+
+  leadershipStat: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+
+  leadershipStatText: {
+    fontSize: 9,
+    fontWeight: "800",
+    color: "#FFFFFF",
+  },
+
+  leadershipDivider: {
+    width: 1,
+    height: 15,
+    backgroundColor: "rgba(255,255,255,0.25)",
+  },
+
+  // INTERACTIONS
 
   pressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.97 }],
+    opacity: 0.82,
+    transform: [{ scale: 0.98 }],
   },
 
   cardPressed: {
-    opacity: 0.8,
+    opacity: 0.85,
+    transform: [{ scale: 0.99 }],
+  },
+
+  leadershipPressed: {
+    opacity: 0.9,
   },
 });

@@ -1,5 +1,11 @@
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
 import {
   View,
   Text,
@@ -11,6 +17,7 @@ import {
   Alert,
   TextInput,
   Image,
+  ImageBackground,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
@@ -20,14 +27,242 @@ import { Ionicons } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
 import * as ImagePicker from "expo-image-picker";
 
-import { COLORS, SIZES, RADIUS } from "../../constants/theme";
+import { SIZES, RADIUS } from "../../constants/theme";
+
+/* ============================================================
+   JVP BRAND COLOURS
+============================================================ */
+
+const COLORS = {
+  primary: "#032F5E",
+  primaryLight: "#F8F1D8",
+  white: "#FFFFFF",
+  text: "#032F5E",
+  textSecondary: "#032F5E",
+  border: "#DDB32F",
+  surface: "#FFFFFF",
+  success: "#DDB32F",
+  warning: "#DDB32F",
+  danger: "#032F5E",
+};
+
 import { useAuth } from "../../context/AuthContext";
+
 import {
   getMyProfile,
   updateMyProfile,
   uploadProfilePhoto,
 } from "../../services/profileService";
+
 import { getCoastGeography } from "../../services/geographyService";
+
+/* ============================================================
+   HELPERS
+============================================================ */
+
+const getDisplayValue = (value, fallback = "Not available") => {
+  if (typeof value === "string") {
+    return value.trim() || fallback;
+  }
+
+  if (typeof value === "number") {
+    return String(value);
+  }
+
+  if (value && typeof value === "object") {
+    const possibleValues = [
+      value.title,
+      value.shortTitle,
+      value.name,
+      value.label,
+      value.value,
+      value.slug,
+      value.url,
+      value.uri,
+    ];
+
+    for (const item of possibleValues) {
+      if (item !== undefined && item !== null && item !== value) {
+        const result = getDisplayValue(item, "");
+        if (result) return result;
+      }
+    }
+  }
+
+  return fallback;
+};
+
+const formatLabel = (value) => {
+  const text = getDisplayValue(value, "");
+
+  if (!text) return "Not available";
+
+  return text
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+};
+
+const getErrorMessage = (
+  error,
+  fallback = "Something went wrong. Please try again."
+) =>
+  error?.response?.data?.message ||
+  error?.response?.data?.error ||
+  error?.message ||
+  fallback;
+
+const formatDate = (value) => {
+  if (!value) return "Not available";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Not available";
+  }
+
+  return date.toLocaleDateString("en-KE", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+};
+
+const createProfileForm = (profile = {}) => {
+  const disability =
+    profile?.disability &&
+    typeof profile.disability === "object"
+      ? profile.disability
+      : {};
+
+  return {
+    firstName: getDisplayValue(profile?.firstName, ""),
+    middleName: getDisplayValue(profile?.middleName, ""),
+    lastName: getDisplayValue(profile?.lastName, ""),
+    phone: getDisplayValue(profile?.phone, ""),
+    occupation: getDisplayValue(profile?.occupation, ""),
+    county: getDisplayValue(profile?.county, ""),
+    constituency: getDisplayValue(profile?.constituency, ""),
+    ward: getDisplayValue(profile?.ward, ""),
+    hasDisability: disability.hasDisability === true,
+    disabilityType: getDisplayValue(disability.type, ""),
+  };
+};
+
+const unwrapPayload = (response) => {
+  let result = response;
+
+  if (
+    result &&
+    typeof result === "object" &&
+    result.data &&
+    !result.success &&
+    !result.member &&
+    !result.profile
+  ) {
+    result = result.data;
+  }
+
+  if (
+    result &&
+    typeof result === "object" &&
+    result.data &&
+    (result.success !== undefined || result.message)
+  ) {
+    result = result.data;
+  }
+
+  return result;
+};
+
+const isMemberObject = (value) => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+
+  const memberKeys = [
+    "_id",
+    "id",
+    "user",
+    "memberNumber",
+    "membershipNumber",
+    "firstName",
+    "lastName",
+    "profilePhoto",
+    "membershipStatus",
+    "accountActivated",
+    "county",
+    "phone",
+  ];
+
+  return memberKeys.some((key) => value[key] !== undefined);
+};
+
+const extractMember = (response) => {
+  const initial = unwrapPayload(response);
+
+  const candidates = [
+    initial,
+    initial?.member,
+    initial?.profile,
+    initial?.data,
+    initial?.result,
+    initial?.data?.member,
+    initial?.data?.profile,
+  ];
+
+  return candidates.find(isMemberObject) || null;
+};
+
+const extractGeography = (response) => {
+  const payload = unwrapPayload(response);
+
+  const candidates = [
+    payload?.geography,
+    payload?.data?.geography,
+    payload?.result?.geography,
+    payload,
+  ];
+
+  return (
+    candidates.find(
+      (item) =>
+        item &&
+        typeof item === "object" &&
+        !Array.isArray(item)
+    ) || {}
+  );
+};
+
+const extractPhotoUrl = (response) => {
+  const payload = unwrapPayload(response);
+
+  const candidates = [
+    payload?.profilePhoto,
+    payload?.photo,
+    payload?.imageUrl,
+    payload?.url,
+    payload?.member?.profilePhoto,
+    payload?.profile?.profilePhoto,
+    payload?.data?.profilePhoto,
+  ];
+
+  for (const candidate of candidates) {
+    const value = getDisplayValue(candidate, "");
+
+    if (
+      value &&
+      (value.startsWith("http://") || value.startsWith("https://"))
+    ) {
+      return value;
+    }
+  }
+
+  return "";
+};
+
+/* ============================================================
+   SCREEN
+============================================================ */
 
 export default function ProfileScreen({ navigation }) {
   const {
@@ -41,59 +276,76 @@ export default function ProfileScreen({ navigation }) {
 
   const [profile, setProfile] = useState(member || null);
   const [geography, setGeography] = useState({});
+
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [loadingGeography, setLoadingGeography] = useState(false);
+
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+
   const [editing, setEditing] = useState(false);
 
-  const [form, setForm] = useState({
-    firstName: "",
-    middleName: "",
-    lastName: "",
-    phone: "",
-    occupation: "",
-    county: "",
-    constituency: "",
-    ward: "",
-    hasDisability: false,
-    disabilityType: "",
+  const [form, setForm] = useState(() =>
+    createProfileForm(member || {})
+  );
+
+  const [expandedSections, setExpandedSections] = useState({
+    membership: false,
+    personal: false,
+    contact: false,
+    security: false,
+    completion: false,
   });
 
-const [expandedSections, setExpandedSections] = useState({
-  membership: false,
-  personal: false,
-  contact: false,
-  security: false,
-});
+  /* ============================================================
+     PROFILE VALUES
+  ============================================================ */
 
-  const email =
+  const email = getDisplayValue(
     profile?.user?.email ||
-    profile?.email ||
-    user?.email ||
-    "Email not available";
+      profile?.email ||
+      user?.email,
+    "Email not available"
+  );
 
   const fullName = [
-    profile?.firstName,
-    profile?.middleName,
-    profile?.lastName,
+    getDisplayValue(profile?.firstName, ""),
+    getDisplayValue(profile?.middleName, ""),
+    getDisplayValue(profile?.lastName, ""),
   ]
     .filter(Boolean)
     .join(" ") || "JVP Member";
 
-  const membershipNumber =
-    profile?.memberNumber ||
-    profile?.membershipNumber ||
-    "Not available";
+  const membershipNumber = getDisplayValue(
+    profile?.memberNumber || profile?.membershipNumber
+  );
 
-  const membershipStatus =
-    profile?.membershipStatus || "inactive";
+  const membershipStatus = getDisplayValue(
+    profile?.membershipStatus,
+    "inactive"
+  ).toLowerCase();
 
-  const membershipType =
-    profile?.membershipType || "Not available";
+  const membershipType = getDisplayValue(
+    profile?.membershipType
+  );
 
-  const profilePhoto = profile?.profilePhoto || null;
+  const profilePhoto = getDisplayValue(
+    profile?.profilePhoto,
+    ""
+  );
+
+  const membershipIsActive = membershipStatus === "active";
+
+  const membershipStatusColor = membershipIsActive
+    ? COLORS.success
+    : membershipStatus === "expired"
+    ? COLORS.danger
+    : COLORS.warning;
+
+  /* ============================================================
+     GEOGRAPHY
+  ============================================================ */
 
   const counties = useMemo(
     () => Object.keys(geography || {}),
@@ -104,39 +356,59 @@ const [expandedSections, setExpandedSections] = useState({
     if (!form.county) return [];
 
     return Object.keys(
-      geography[form.county]?.constituencies || {}
+      geography?.[form.county]?.constituencies || {}
     );
   }, [geography, form.county]);
 
   const wards = useMemo(() => {
     if (!form.county || !form.constituency) return [];
 
-    return (
-      geography[form.county]?.constituencies[
+    const result =
+      geography?.[form.county]?.constituencies?.[
         form.constituency
-      ]?.wards || []
-    );
+      ]?.wards || [];
+
+    return Array.isArray(result) ? result : [];
   }, [geography, form.county, form.constituency]);
+
+  /* ============================================================
+     PROFILE REFRESH
+  ============================================================ */
+
+  const fetchLatestProfile = useCallback(async () => {
+    try {
+      if (typeof refreshUser === "function") {
+        await refreshUser();
+      }
+    } catch (error) {
+      console.warn("Auth refresh failed:", error?.message);
+    }
+
+    try {
+      const response = await getMyProfile();
+      return extractMember(response);
+    } catch (error) {
+      console.warn("Profile refresh failed:", error?.message);
+      return null;
+    }
+  }, [refreshUser]);
 
   const loadProfile = useCallback(async () => {
     try {
       setLoadingProfile(true);
 
       const response = await getMyProfile();
+      const loadedProfile = extractMember(response);
 
-      if (!response?.success || !response?.data) {
-        throw new Error(
-          response?.message || "Unable to retrieve your profile."
-        );
+      if (!loadedProfile) {
+        throw new Error("Unable to retrieve your profile.");
       }
 
-      setProfile(response.data);
+      setProfile(loadedProfile);
     } catch (error) {
       Alert.alert(
         "Profile",
-        error.response?.data?.message ||
-          error.message ||
-          "Unable to load your profile."
+        getErrorMessage(error, "Unable to load your profile.")
       );
     } finally {
       setLoadingProfile(false);
@@ -148,18 +420,17 @@ const [expandedSections, setExpandedSections] = useState({
       setLoadingGeography(true);
 
       const response = await getCoastGeography();
+      const loadedGeography = extractGeography(response);
 
-      if (response?.success && response.data?.geography) {
-        setGeography(response.data.geography);
-      } else {
+      if (!Object.keys(loadedGeography).length) {
         throw new Error("Unable to load county information.");
       }
+
+      setGeography(loadedGeography);
     } catch (error) {
       Alert.alert(
         "Location information",
-        error.response?.data?.message ||
-          error.message ||
-          "Unable to load county information."
+        getErrorMessage(error, "Unable to load county information.")
       );
     } finally {
       setLoadingGeography(false);
@@ -167,35 +438,27 @@ const [expandedSections, setExpandedSections] = useState({
   }, []);
 
   useEffect(() => {
-    if (member) {
+    if (member && !editing) {
       setProfile(member);
     }
-  }, [member]);
+  }, [member, editing]);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      loadProfile();
-      loadGeography();
-    }
+    if (!isAuthenticated) return;
+
+    loadProfile();
+    loadGeography();
   }, [isAuthenticated, loadProfile, loadGeography]);
 
   useEffect(() => {
-    if (!profile) return;
+    if (!profile || editing) return;
 
-    setForm({
-      firstName: profile.firstName || "",
-      middleName: profile.middleName || "",
-      lastName: profile.lastName || "",
-      phone: profile.phone || "",
-      occupation: profile.occupation || "",
-      county: profile.county || "",
-      constituency: profile.constituency || "",
-      ward: profile.ward || "",
-      hasDisability:
-        profile.disability?.hasDisability === true,
-      disabilityType: profile.disability?.type || "",
-    });
-  }, [profile]);
+    setForm(createProfileForm(profile));
+  }, [profile, editing]);
+
+  /* ============================================================
+     FORM ACTIONS
+  ============================================================ */
 
   const updateField = (field, value) => {
     setForm((previous) => ({
@@ -228,6 +491,71 @@ const [expandedSections, setExpandedSections] = useState({
     }));
   };
 
+  const startEditing = () => {
+    setForm(createProfileForm(profile));
+
+    setExpandedSections((previous) => ({
+      ...previous,
+      personal: true,
+      contact: true,
+    }));
+
+    setEditing(true);
+  };
+
+  const cancelEditing = () => {
+    if (saving) return;
+
+    Alert.alert(
+      "Discard changes?",
+      "Your unsaved profile changes will be discarded.",
+      [
+        {
+          text: "Continue Editing",
+          style: "cancel",
+        },
+        {
+          text: "Discard Changes",
+          style: "destructive",
+          onPress: () => {
+            setForm(createProfileForm(profile));
+            setEditing(false);
+          },
+        },
+      ]
+    );
+  };
+
+  /* ============================================================
+     PROFILE COMPLETION
+  ============================================================ */
+
+  const completionItems = useMemo(
+    () => [
+      {
+        label: "Profile Photo",
+        complete: Boolean(profilePhoto),
+      },
+      {
+        label: "Phone Number",
+        complete: Boolean(profile?.phone),
+      },
+      {
+        label: "Occupation",
+        complete: Boolean(profile?.occupation),
+      },
+      {
+        label: "County",
+        complete: Boolean(profile?.county),
+      },
+      {
+        label: "Personal Information",
+        complete: Boolean(profile?.firstName && profile?.lastName),
+      },
+    ],
+    [profile, profilePhoto]
+  );
+
   const profileCompletion = useMemo(() => {
     if (typeof profile?.profileCompletion === "number") {
       return Math.min(
@@ -236,59 +564,16 @@ const [expandedSections, setExpandedSections] = useState({
       );
     }
 
-    const checks = [
-      Boolean(profilePhoto),
-      Boolean(profile?.phone),
-      Boolean(profile?.occupation),
-      Boolean(profile?.county),
-      Boolean(profile?.firstName && profile?.lastName),
-    ];
-
     return Math.round(
-      (checks.filter(Boolean).length / checks.length) * 100
+      (completionItems.filter((item) => item.complete).length /
+        completionItems.length) *
+        100
     );
-  }, [profile, profilePhoto]);
+  }, [profile, completionItems]);
 
-  const completionItems = [
-    {
-      label: "Profile Photo",
-      complete: Boolean(profilePhoto),
-    },
-    {
-      label: "Phone Number",
-      complete: Boolean(profile?.phone),
-    },
-    {
-      label: "Occupation",
-      complete: Boolean(profile?.occupation),
-    },
-    {
-      label: "County",
-      complete: Boolean(profile?.county),
-    },
-    {
-      label: "Personal Information",
-      complete: Boolean(
-        profile?.firstName && profile?.lastName
-      ),
-    },
-  ];
-
-  const formatDate = (value) => {
-    if (!value) return "Not available";
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) {
-      return "Not available";
-    }
-
-    return date.toLocaleDateString("en-KE", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-  };
+  /* ============================================================
+     MEMBERSHIP
+  ============================================================ */
 
   const membershipStanding = () => {
     switch (membershipStatus) {
@@ -303,7 +588,10 @@ const [expandedSections, setExpandedSections] = useState({
     }
   };
 
-  
+  /* ============================================================
+     SAVE PROFILE
+  ============================================================ */
+
   const handleSaveProfile = async () => {
     const requiredFields = [
       ["firstName", "First name"],
@@ -324,7 +612,9 @@ const [expandedSections, setExpandedSections] = useState({
       }
     }
 
-    const normalizedPhone = form.phone.replace(/[\s-]/g, "");
+    const normalizedPhone = String(form.phone)
+      .replace(/[\s-]/g, "")
+      .trim();
 
     if (!/^\+?\d{10,15}$/.test(normalizedPhone)) {
       Alert.alert(
@@ -334,7 +624,10 @@ const [expandedSections, setExpandedSections] = useState({
       return;
     }
 
-    if (form.hasDisability && !form.disabilityType.trim()) {
+    if (
+      form.hasDisability &&
+      !String(form.disabilityType || "").trim()
+    ) {
       Alert.alert(
         "Disability information",
         "Please specify the disability type."
@@ -359,78 +652,85 @@ const [expandedSections, setExpandedSections] = useState({
       },
     };
 
-    const matchesSavedProfile = (saved) =>
-      saved &&
-      saved.firstName === payload.firstName &&
-      (saved.middleName || "") === payload.middleName &&
-      saved.lastName === payload.lastName &&
-      saved.phone === payload.phone &&
-      (saved.occupation || "") === payload.occupation &&
-      saved.county === payload.county &&
-      saved.constituency === payload.constituency &&
-      saved.ward === payload.ward &&
-      Boolean(saved.disability?.hasDisability) ===
-        payload.disability.hasDisability &&
-      (saved.disability?.type || "") === payload.disability.type;
+    const matchesSavedProfile = (saved) => {
+      if (!saved) return false;
+
+      const savedForm = createProfileForm(saved);
+
+      return (
+        savedForm.firstName === payload.firstName &&
+        savedForm.middleName === payload.middleName &&
+        savedForm.lastName === payload.lastName &&
+        savedForm.phone === payload.phone &&
+        savedForm.occupation === payload.occupation &&
+        savedForm.county === payload.county &&
+        savedForm.constituency === payload.constituency &&
+        savedForm.ward === payload.ward &&
+        savedForm.hasDisability === payload.disability.hasDisability &&
+        savedForm.disabilityType === payload.disability.type
+      );
+    };
 
     try {
       setSaving(true);
 
-      let response;
+      let response = null;
+      let updateError = null;
 
       try {
         response = await updateMyProfile(payload);
-      } catch (updateError) {
-        const verification = await getMyProfile();
-        const savedProfile = verification?.data;
 
-        if (!verification?.success || !matchesSavedProfile(savedProfile)) {
-          throw updateError;
+        if (response?.success === false) {
+          throw new Error(
+            response?.message || "Profile update failed."
+          );
         }
-
-        setProfile(savedProfile);
-        await refreshUser();
-        setEditing(false);
-
-        Alert.alert(
-          "Profile updated",
-          "Your changes were saved successfully."
-        );
-        return;
+      } catch (error) {
+        updateError = error;
       }
 
-      if (!response?.success) {
-        throw new Error(
-          response?.message || "Profile update failed."
-        );
+      const refreshedProfile = await fetchLatestProfile();
+
+      if (
+        updateError &&
+        !matchesSavedProfile(refreshedProfile)
+      ) {
+        throw updateError;
       }
 
-      const refreshedMember = await refreshUser();
+      const responseProfile = extractMember(response);
 
-      setProfile(
-        refreshedMember || response.data
-      );
+      const updatedProfile =
+        refreshedProfile ||
+        responseProfile ||
+        (updateError ? null : { ...profile, ...payload });
 
+      if (!updatedProfile) {
+        throw updateError || new Error("Unable to confirm profile update.");
+      }
+
+      setProfile(updatedProfile);
+      setForm(createProfileForm(updatedProfile));
       setEditing(false);
 
       Alert.alert(
         "Profile updated",
-        response.message || "Your profile has been updated successfully."
+        "Your profile has been updated successfully."
       );
     } catch (error) {
       Alert.alert(
         "Update failed",
-        error.response?.data?.message ||
-          error.message ||
-          "Unable to update your profile."
+        getErrorMessage(error, "Unable to update your profile.")
       );
     } finally {
       setSaving(false);
     }
   };
 
+  /* ============================================================
+     PROFILE PHOTO
+  ============================================================ */
 
- 
   const handlePhotoUpload = async () => {
     try {
       const permission =
@@ -444,12 +744,13 @@ const [expandedSections, setExpandedSections] = useState({
         return;
       }
 
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.85,
-      });
+      const result =
+        await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ["images"],
+          allowsEditing: true,
+          aspect: [1, 1],
+          quality: 0.85,
+        });
 
       if (result.canceled || !result.assets?.length) {
         return;
@@ -470,46 +771,47 @@ const [expandedSections, setExpandedSections] = useState({
 
       setUploadingPhoto(true);
 
-      const previousPhoto = profile?.profilePhoto || "";
+      const previousPhoto = profilePhoto;
 
-      let response;
+      let response = null;
+      let uploadError = null;
 
       try {
         response = await uploadProfilePhoto(image);
 
-        if (!response?.success) {
+        if (response?.success === false) {
           throw new Error(
             response?.message || "Photo upload failed."
           );
         }
-      } catch (uploadError) {
-        const verification = await getMyProfile();
-        const savedProfile = verification?.data;
-        const newPhoto = savedProfile?.profilePhoto || "";
-
-        if (
-          !verification?.success ||
-          !newPhoto ||
-          newPhoto === previousPhoto
-        ) {
-          throw uploadError;
-        }
-
-        setProfile(savedProfile);
-        await refreshUser();
-
-        Alert.alert(
-          "Photo updated",
-          "Your profile picture was saved successfully."
-        );
-        return;
+      } catch (error) {
+        uploadError = error;
       }
 
-      const refreshedMember = await refreshUser();
+      const refreshedProfile = await fetchLatestProfile();
 
-      setProfile(
-        refreshedMember || response.data
+      const refreshedPhoto = getDisplayValue(
+        refreshedProfile?.profilePhoto,
+        ""
       );
+
+      const responsePhoto = extractPhotoUrl(response);
+
+      if (
+        uploadError &&
+        (!refreshedPhoto || refreshedPhoto === previousPhoto)
+      ) {
+        throw uploadError;
+      }
+
+      if (refreshedProfile) {
+        setProfile(refreshedProfile);
+      } else if (responsePhoto) {
+        setProfile((previous) => ({
+          ...previous,
+          profilePhoto: responsePhoto,
+        }));
+      }
 
       Alert.alert(
         "Photo updated",
@@ -518,15 +820,19 @@ const [expandedSections, setExpandedSections] = useState({
     } catch (error) {
       Alert.alert(
         "Photo upload failed",
-        error.response?.data?.message ||
-          error.message ||
+        getErrorMessage(
+          error,
           "Unable to upload your profile picture."
+        )
       );
     } finally {
       setUploadingPhoto(false);
     }
   };
 
+  /* ============================================================
+     LOGOUT
+  ============================================================ */
 
   const handleLogout = () => {
     Alert.alert(
@@ -547,8 +853,10 @@ const [expandedSections, setExpandedSections] = useState({
             } catch (error) {
               Alert.alert(
                 "Logout",
-                error.response?.data?.message ||
-                  "Your local session has been cleared, but the server logout could not be confirmed."
+                getErrorMessage(
+                  error,
+                  "Unable to complete logout."
+                )
               );
             } finally {
               setLoggingOut(false);
@@ -559,18 +867,25 @@ const [expandedSections, setExpandedSections] = useState({
     );
   };
 
+  /* ============================================================
+     REUSABLE COMPONENTS
+  ============================================================ */
+
   const renderInput = (
     label,
     field,
     placeholder,
     options = {}
   ) => (
-    <View style={styles.field}>
+    <View style={styles.field} key={field}>
       <Text style={styles.label}>{label}</Text>
 
       <TextInput
-        style={styles.input}
-        value={form[field]}
+        style={[
+          styles.input,
+          !editing && styles.inputDisabled,
+        ]}
+        value={String(form[field] ?? "")}
         onChangeText={(value) => updateField(field, value)}
         placeholder={placeholder}
         placeholderTextColor={COLORS.textSecondary}
@@ -583,10 +898,10 @@ const [expandedSections, setExpandedSections] = useState({
   );
 
   const renderReadOnly = (label, value) => (
-    <View style={styles.readOnlyField}>
+    <View style={styles.readOnlyField} key={label}>
       <Text style={styles.label}>{label}</Text>
       <Text style={styles.readOnlyValue}>
-        {value || "Not available"}
+        {getDisplayValue(value)}
       </Text>
     </View>
   );
@@ -599,7 +914,7 @@ const [expandedSections, setExpandedSections] = useState({
     placeholder,
     disabled = false
   ) => (
-    <View style={styles.field}>
+    <View style={styles.field} key={label}>
       <Text style={styles.label}>{label}</Text>
 
       <View
@@ -609,20 +924,26 @@ const [expandedSections, setExpandedSections] = useState({
         ]}
       >
         <Picker
-          selectedValue={value}
+          selectedValue={value || ""}
           onValueChange={onChange}
           enabled={editing && !disabled}
           style={styles.picker}
         >
           <Picker.Item label={placeholder} value="" />
 
-          {items.map((item) => (
-            <Picker.Item
-              key={item}
-              label={item}
-              value={item}
-            />
-          ))}
+          {items.map((item) => {
+            const itemValue = getDisplayValue(item, "");
+
+            if (!itemValue) return null;
+
+            return (
+              <Picker.Item
+                key={itemValue}
+                label={itemValue}
+                value={itemValue}
+              />
+            );
+          })}
         </Picker>
       </View>
     </View>
@@ -651,11 +972,15 @@ const [expandedSections, setExpandedSections] = useState({
             ? "chevron-up"
             : "chevron-down"
         }
-        size={20}
+        size={19}
         color={COLORS.textSecondary}
       />
     </Pressable>
   );
+
+  /* ============================================================
+     MEMBERSHIP BENEFITS
+  ============================================================ */
 
   const membershipBenefits = [
     {
@@ -671,20 +996,35 @@ const [expandedSections, setExpandedSections] = useState({
     {
       icon: "briefcase-outline",
       title: "Opportunities",
-      description: "Access leadership, training and development opportunities.",
+      description:
+        "Access leadership, training and development opportunities.",
     },
     {
       icon: "megaphone-outline",
       title: "Your Voice Matters",
-      description: "Engage in conversations shaping our communities.",
+      description:
+        "Engage in conversations shaping our communities.",
     },
   ];
+
+  /* ============================================================
+     LOADING
+  ============================================================ */
 
   if (isLoading) {
     return (
       <SafeAreaView style={styles.container}>
+        <StatusBar
+          barStyle="dark-content"
+          backgroundColor={COLORS.white}
+        />
+
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <ActivityIndicator
+            size="large"
+            color={COLORS.primary}
+          />
+
           <Text style={styles.loadingText}>
             Loading your account...
           </Text>
@@ -693,11 +1033,15 @@ const [expandedSections, setExpandedSections] = useState({
     );
   }
 
+  /* ============================================================
+     RENDER
+  ============================================================ */
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar
-        barStyle="dark-content"
-        backgroundColor={COLORS.white}
+        barStyle="light-content"
+        backgroundColor={COLORS.primary}
       />
 
       <KeyboardAvoidingView
@@ -709,132 +1053,163 @@ const [expandedSections, setExpandedSections] = useState({
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.scrollContent}
         >
-          <View style={styles.header}>
-            <Text style={styles.headerTitle}>My Account</Text>
-            <Text style={styles.headerSubtitle}>
-              {isAuthenticated
-                ? "Manage your JVP Connect membership and personal information."
-                : "Your JVP Connect membership starts here."}
-            </Text>
-          </View>
-
           {isAuthenticated ? (
             <>
-              {loadingProfile && !profile ? (
-                <View style={styles.loadingContainer}>
-                  <ActivityIndicator
-                    size="large"
-                    color={COLORS.primary}
-                  />
-                  <Text style={styles.loadingText}>
-                    Loading your profile...
-                  </Text>
+              {/* MEMBER PROFILE HERO */}
+
+              <View style={styles.memberProfileContainer}>
+                <View style={styles.coverContainer}>
+                  {profilePhoto ? (
+                    <ImageBackground
+                      source={{ uri: profilePhoto }}
+                      style={styles.coverImage}
+                      resizeMode="cover"
+                      blurRadius={1}
+                    >
+                      <View style={styles.coverOverlay} />
+                    </ImageBackground>
+                  ) : (
+                    <View style={styles.coverFallback}>
+                      <Ionicons
+                        name="people"
+                        size={45}
+                        color="rgba(255,255,255,0.35)"
+                      />
+                    </View>
+                  )}
                 </View>
-              ) : (
-                <>
-                  {/* PROFILE HEADER */}
-                  <View style={styles.profileCard}>
-                    <View style={styles.avatarContainer}>
+
+                <View style={styles.profileIdentityArea}>
+                  <View style={styles.profileAvatarWrapper}>
+                    <View style={styles.profileAvatarBorder}>
                       {profilePhoto ? (
                         <Image
                           source={{ uri: profilePhoto }}
-                          style={styles.avatarImage}
+                          style={styles.profileAvatarImage}
                         />
                       ) : (
-                        <View style={styles.avatar}>
+                        <View style={styles.profileAvatarFallback}>
                           <Ionicons
                             name="person"
-                            size={43}
+                            size={55}
                             color={COLORS.primary}
                           />
                         </View>
                       )}
-
-                      <Pressable
-                        style={styles.cameraButton}
-                        onPress={handlePhotoUpload}
-                        disabled={uploadingPhoto}
-                      >
-                        {uploadingPhoto ? (
-                          <ActivityIndicator
-                            size="small"
-                            color={COLORS.white}
-                          />
-                        ) : (
-                          <Ionicons
-                            name="camera"
-                            size={17}
-                            color={COLORS.white}
-                          />
-                        )}
-                      </Pressable>
                     </View>
-
-                    <Text style={styles.memberName}>
-                      {fullName}
-                    </Text>
-
-                    <Text style={styles.memberEmail}>
-                      {email}
-                    </Text>
-
-                    <View style={styles.statusBadge}>
-                      <View
-                        style={[
-                          styles.statusDot,
-                          membershipStatus === "active"
-                            ? styles.activeDot
-                            : styles.inactiveDot,
-                        ]}
-                      />
-
-                      <Text style={styles.statusText}>
-                        {membershipStatus.replace(/_/g, " ")}
-                      </Text>
-                    </View>
-
-                    <Text style={styles.memberNumber}>
-                      Member No: {membershipNumber}
-                    </Text>
-
-                    <Text style={styles.memberCounty}>
-                      <Ionicons
-                        name="location-outline"
-                        size={13}
-                        color={COLORS.textSecondary}
-                      />{" "}
-                      {profile?.county || "County not provided"}
-                    </Text>
 
                     <Pressable
-                      style={styles.photoButton}
+                      style={styles.profileCameraButton}
                       onPress={handlePhotoUpload}
                       disabled={uploadingPhoto}
                     >
-                      <Ionicons
-                        name="image-outline"
-                        size={17}
-                        color={COLORS.primary}
-                      />
-                      <Text style={styles.photoButtonText}>
-                        {uploadingPhoto
-                          ? "Uploading..."
-                          : "Update Profile Picture"}
-                      </Text>
+                      {uploadingPhoto ? (
+                        <ActivityIndicator
+                          size="small"
+                          color={COLORS.white}
+                        />
+                      ) : (
+                        <Ionicons
+                          name="camera"
+                          size={18}
+                          color={COLORS.white}
+                        />
+                      )}
                     </Pressable>
                   </View>
 
-                  {/* PROFILE COMPLETION */}
-                  <View style={styles.card}>
-                    <View style={styles.completionHeading}>
+                  <View style={styles.profileIdentityDetails}>
+                    <Text style={styles.profileMemberName}>
+                      {fullName}
+                    </Text>
+
+                    <Text style={styles.profileMemberEmail}>
+                      {email}
+                    </Text>
+
+                    <Text style={styles.profileMemberNumber}>
+                      {membershipNumber}
+                    </Text>
+
+                    <View style={styles.profileLocation}>
+                      <Ionicons
+                        name="location-outline"
+                        size={15}
+                        color="#F4C542"
+                      />
+
+                      <Text style={styles.profileLocationText}>
+                        {getDisplayValue(
+                          profile?.county,
+                          "County not provided"
+                        )}
+                      </Text>
+                    </View>
+
+                    <View style={styles.profileMembershipStatus}>
+                      <View
+                        style={[
+                          styles.profileStatusDot,
+                          { backgroundColor: membershipStatusColor },
+                        ]}
+                      />
+
+                      <Text style={styles.profileMembershipStatusText}>
+                        {formatLabel(membershipStatus)}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              </View>
+
+              {/* PROFILE COMPLETION */}
+
+              <View style={styles.card}>
+                <Pressable
+                  style={styles.completionCompactHeader}
+                  onPress={() => toggleSection("completion")}
+                >
+                  <View style={styles.completionCompactLeft}>
+                    <View style={styles.completionCompactIcon}>
+                      <Ionicons
+                        name="checkmark-done-circle-outline"
+                        size={21}
+                        color={COLORS.primary}
+                      />
+                    </View>
+
+                    <View style={styles.completionCompactText}>
                       <Text style={styles.sectionTitle}>
                         Profile Completion
                       </Text>
+
+                      <Text style={styles.cardSubtitle}>
+                        {profileCompletion}% complete
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.completionCompactRight}>
+                    <View style={styles.completionCompactPercentage}>
                       <Text style={styles.completionPercentage}>
                         {profileCompletion}%
                       </Text>
                     </View>
 
+                    <Ionicons
+                      name={
+                        expandedSections.completion
+                          ? "chevron-up"
+                          : "chevron-down"
+                      }
+                      size={19}
+                      color={COLORS.textSecondary}
+                    />
+                  </View>
+                </Pressable>
+
+                {expandedSections.completion && (
+                  <View style={styles.completionExpanded}>
                     <View style={styles.progressTrack}>
                       <View
                         style={[
@@ -844,408 +1219,513 @@ const [expandedSections, setExpandedSections] = useState({
                       />
                     </View>
 
-                    <Text style={styles.helperText}>
-                      Complete your information to keep your member
-                      profile up to date.
-                    </Text>
+                    <View style={styles.checklistGrid}>
+                      {completionItems.map((item) => (
+                        <View
+                          key={item.label}
+                          style={styles.checklistRow}
+                        >
+                          <Ionicons
+                            name={
+                              item.complete
+                                ? "checkmark-circle"
+                                : "ellipse-outline"
+                            }
+                            size={17}
+                            color={
+                              item.complete
+                                ? COLORS.success
+                                : COLORS.textSecondary
+                            }
+                          />
 
-                    {completionItems.map((item) => (
-                      <View
-                        key={item.label}
-                        style={styles.checklistRow}
+                          <Text
+                            style={[
+                              styles.checklistText,
+                              item.complete && styles.completedText,
+                            ]}
+                          >
+                            {item.label}
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+                )}
+              </View>
+
+              {/* INFORMATION NAVIGATION */}
+
+              <View style={styles.informationNavigation}>
+                <Text style={styles.informationNavigationTitle}>
+                  Member Information
+                </Text>
+
+                <View style={styles.informationCardsGrid}>
+                  {[
+                    {
+                      id: "membership",
+                      title: "Member",
+                      icon: "card-outline",
+                    },
+                    {
+                      id: "personal",
+                      title: "Personal",
+                      icon: "person-outline",
+                    },
+                    {
+                      id: "contact",
+                      title: "Contact",
+                      icon: "location-outline",
+                    },
+                    {
+                      id: "security",
+                      title: "Security",
+                      icon: "shield-checkmark-outline",
+                    },
+                  ].map((item) => {
+                    const selected = expandedSections[item.id];
+
+                    return (
+                      <Pressable
+                        key={item.id}
+                        style={[
+                          styles.informationCard,
+                          selected && styles.informationCardSelected,
+                        ]}
+                        onPress={() => toggleSection(item.id)}
                       >
-                        <Ionicons
-                          name={
-                            item.complete
-                              ? "checkmark-circle"
-                              : "ellipse-outline"
-                          }
-                          size={18}
-                          color={
-                            item.complete
-                              ? COLORS.success
-                              : COLORS.textSecondary
-                          }
-                        />
+                        <View
+                          style={[
+                            styles.informationCardIcon,
+                            selected &&
+                              styles.informationCardIconSelected,
+                          ]}
+                        >
+                          <Ionicons
+                            name={item.icon}
+                            size={17}
+                            color={
+                              selected ? COLORS.white : COLORS.primary
+                            }
+                          />
+                        </View>
 
                         <Text
                           style={[
-                            styles.checklistText,
-                            item.complete && styles.completedText,
+                            styles.informationCardTitle,
+                            selected &&
+                              styles.informationCardTitleSelected,
                           ]}
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
                         >
-                          {item.label}
+                          {item.title}
                         </Text>
-                      </View>
-                    ))}
-                  </View>
 
-                  {/* EDIT PROFILE ACTIONS */}
-                  <View style={styles.editActions}>
-                    <Text style={styles.editHint}>
-                      Update your personal and contact details below.
+                        <View
+                          style={[
+                            styles.informationCardIndicator,
+                            selected &&
+                              styles.informationCardIndicatorSelected,
+                          ]}
+                        />
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {/* EDIT PROFILE ACTIONS */}
+
+              <View style={styles.editActions}>
+                <View style={styles.editIntro}>
+                  <Text style={styles.editTitle}>
+                    Personal Details
+                  </Text>
+
+                  <Text style={styles.editHint}>
+                    Manage your information and membership records.
+                  </Text>
+                </View>
+
+                {!editing ? (
+                  <Pressable
+                    style={styles.editButton}
+                    onPress={startEditing}
+                  >
+                    <Ionicons
+                      name="create-outline"
+                      size={18}
+                      color={COLORS.white}
+                    />
+
+                    <Text style={styles.editButtonText}>
+                      EDIT PROFILE
                     </Text>
+                  </Pressable>
+                ) : (
+                  <Pressable
+                    style={styles.cancelButton}
+                    onPress={cancelEditing}
+                    disabled={saving}
+                  >
+                    <Ionicons
+                      name="close-outline"
+                      size={18}
+                      color={COLORS.danger}
+                    />
 
-                    <Pressable
-                      style={styles.editButton}
-                    onPress={() => {
-  setEditing((previous) => {
-    const nextEditing = !previous;
+                    <Text style={styles.cancelButtonText}>
+                      CANCEL EDITING
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
 
-    if (nextEditing) {
-      setExpandedSections((sections) => ({
-        ...sections,
-        personal: true,
-        contact: true,
-      }));
-    }
+              {/* MEMBERSHIP INFORMATION */}
 
-    return nextEditing;
-  });
-}}
-                    >
-                      <Ionicons
-                        name={editing ? "close-outline" : "create-outline"}
-                        size={18}
-                        color={COLORS.white}
-                      />
-                      <Text style={styles.editButtonText}>
-                        {editing ? "CANCEL EDITING" : "EDIT PROFILE"}
-                      </Text>
-                    </Pressable>
-                  </View>
-
-                  {/* MEMBERSHIP INFORMATION */}
-                  <View style={styles.card}>
-                    {renderSectionHeader(
-                      "Membership Information",
-                      "membership",
-                      "card-outline"
-                    )}
-
-                    {expandedSections.membership && (
-                      <View style={styles.sectionBody}>
-                        {renderReadOnly(
-                          "Membership Number",
-                          membershipNumber
-                        )}
-
-                        {renderReadOnly(
-                          "Membership Type",
-                          membershipType
-                        )}
-
-                        {renderReadOnly(
-                          "Membership Status",
-                          membershipStatus.replace(/_/g, " ")
-                        )}
-
-                        {renderReadOnly(
-                          "Membership Standing",
-                          membershipStanding()
-                        )}
-
-                        {renderReadOnly(
-                          "Membership Fee Paid",
-                          profile?.membershipFeePaid ? "Yes" : "No"
-                        )}
-
-                        {renderReadOnly(
-                          "Date Joined",
-                          formatDate(profile?.joinedAt || profile?.createdAt)
-                        )}
-
-                        {renderReadOnly(
-                          "Membership Expiry",
-                          profile?.membershipExpiry
-                            ? formatDate(profile.membershipExpiry)
-                            : "Lifetime"
-                        )}
-
-                        {renderReadOnly(
-                          "Account Activated",
-                          profile?.accountActivated ? "Yes" : "No"
-                        )}
-                      </View>
-                    )}
-                  </View>
-
-                  {/* PERSONAL INFORMATION */}
-                  <View style={styles.card}>
-                    {renderSectionHeader(
-                      "Personal Information",
-                      "personal",
-                      "person-outline"
-                    )}
-
-                    {expandedSections.personal && (
-                      <View style={styles.sectionBody}>
-                        {renderInput(
-                          "First Name",
-                          "firstName",
-                          "Enter first name"
-                        )}
-
-                        {renderInput(
-                          "Middle Name",
-                          "middleName",
-                          "Enter middle name (optional)"
-                        )}
-
-                        {renderInput(
-                          "Last Name",
-                          "lastName",
-                          "Enter last name"
-                        )}
-
-                        {renderReadOnly(
-                          "Gender",
-                          profile?.gender
-                        )}
-
-                        {renderReadOnly(
-                          "Date of Birth",
-                          formatDate(profile?.dateOfBirth)
-                        )}
-
-                        {renderReadOnly(
-                          "National ID",
-                          profile?.nationalId
-                        )}
-
-                        {renderInput(
-                          "Occupation",
-                          "occupation",
-                          "Enter your occupation"
-                        )}
-
-                        <View style={styles.field}>
-                          <Text style={styles.label}>
-                            Do you have a disability?
-                          </Text>
-
-                          <View style={styles.choiceRow}>
-                            <Pressable
-                              disabled={!editing}
-                              style={[
-                                styles.choiceButton,
-                                form.hasDisability && styles.selectedChoice,
-                              ]}
-                              onPress={() => {
-                                setForm((previous) => ({
-                                  ...previous,
-                                  hasDisability: true,
-                                }));
-                              }}
-                            >
-                              <Text
-                                style={[
-                                  styles.choiceText,
-                                  form.hasDisability &&
-                                    styles.selectedChoiceText,
-                                ]}
-                              >
-                                Yes
-                              </Text>
-                            </Pressable>
-
-                            <Pressable
-                              disabled={!editing}
-                              style={[
-                                styles.choiceButton,
-                                !form.hasDisability &&
-                                  styles.selectedChoice,
-                              ]}
-                              onPress={() => {
-                                setForm((previous) => ({
-                                  ...previous,
-                                  hasDisability: false,
-                                  disabilityType: "",
-                                }));
-                              }}
-                            >
-                              <Text
-                                style={[
-                                  styles.choiceText,
-                                  !form.hasDisability &&
-                                    styles.selectedChoiceText,
-                                ]}
-                              >
-                                No
-                              </Text>
-                            </Pressable>
-                          </View>
-                        </View>
-
-                        {form.hasDisability &&
-                          renderInput(
-                            "Disability Type",
-                            "disabilityType",
-                            "Specify disability"
-                          )}
-                      </View>
-                    )}
-                  </View>
-
-                  {/* CONTACT AND LOCATION */}
-                  <View style={styles.card}>
-                    {renderSectionHeader(
-                      "Contact and Location",
-                      "contact",
-                      "location-outline"
-                    )}
-
-                    {expandedSections.contact && (
-                      <View style={styles.sectionBody}>
-                        {renderReadOnly("Email Address", email)}
-
-                        {renderInput(
-                          "Phone Number",
-                          "phone",
-                          "Enter phone number",
-                          { keyboardType: "phone-pad" }
-                        )}
-
-                        {loadingGeography ? (
-                          <ActivityIndicator
-                            color={COLORS.primary}
-                            style={styles.loader}
-                          />
-                        ) : (
-                          <>
-                            {renderPicker(
-                              "County",
-                              form.county,
-                              counties,
-                              handleCountyChange,
-                              "Select county"
-                            )}
-
-                            {renderPicker(
-                              "Constituency",
-                              form.constituency,
-                              constituencies,
-                              handleConstituencyChange,
-                              form.county
-                                ? "Select constituency"
-                                : "Select county first",
-                              !form.county
-                            )}
-
-                            {renderPicker(
-                              "Ward",
-                              form.ward,
-                              wards,
-                              (value) => updateField("ward", value),
-                              form.constituency
-                                ? "Select ward"
-                                : "Select constituency first",
-                              !form.constituency
-                            )}
-                          </>
-                        )}
-                      </View>
-                    )}
-                  </View>
-
-                  {/* SAVE PROFILE */}
-                  {editing && (
-                    <Pressable
-                      style={[
-                        styles.saveButton,
-                        saving && styles.disabledButton,
-                      ]}
-                      onPress={handleSaveProfile}
-                      disabled={saving || loadingGeography}
-                    >
-                      {saving ? (
-                        <ActivityIndicator color={COLORS.white} />
-                      ) : (
-                        <>
-                          <Ionicons
-                            name="save-outline"
-                            size={19}
-                            color={COLORS.white}
-                          />
-                          <Text style={styles.saveButtonText}>
-                            SAVE PROFILE CHANGES
-                          </Text>
-                        </>
-                      )}
-                    </Pressable>
+              {expandedSections.membership && (
+                <View style={styles.card}>
+                  {renderSectionHeader(
+                    "Membership Information",
+                    "membership",
+                    "card-outline"
                   )}
 
-                  {/* SECURITY AND ACCOUNT */}
-                  <View style={styles.card}>
-                    {renderSectionHeader(
-                      "Account and Security",
-                      "security",
-                      "shield-checkmark-outline"
+                  <View style={styles.sectionBody}>
+                    {renderReadOnly(
+                      "Membership Number",
+                      membershipNumber
                     )}
 
-                    {expandedSections.security && (
-                      <View style={styles.sectionBody}>
-                        {renderReadOnly(
-                          "Registered Email",
-                          email
-                        )}
+                    {renderReadOnly(
+                      "Membership Type",
+                      formatLabel(membershipType)
+                    )}
 
-                        {renderReadOnly(
-                          "Email Verification",
-                          profile?.user?.emailVerified
-                            ? "Verified"
-                            : "Not verified / unavailable"
-                        )}
+                    {renderReadOnly(
+                      "Membership Status",
+                      formatLabel(membershipStatus)
+                    )}
 
-                        {renderReadOnly(
-                          "Account Status",
-                          profile?.user?.isActive
-                            ? "Active"
-                            : "Inactive"
-                        )}
+                    {renderReadOnly(
+                      "Membership Standing",
+                      membershipStanding()
+                    )}
 
-                        <Text style={styles.securityNote}>
-                          Password management and additional security
-                          features are not currently available in this
-                          profile screen.
-                        </Text>
-                      </View>
+                    {renderReadOnly(
+                      "Membership Fee Paid",
+                      profile?.membershipFeePaid ? "Yes" : "No"
+                    )}
+
+                    {renderReadOnly(
+                      "Date Joined",
+                      formatDate(
+                        profile?.joinedAt || profile?.createdAt
+                      )
+                    )}
+
+                    {renderReadOnly(
+                      "Membership Expiry",
+                      profile?.membershipExpiry
+                        ? formatDate(profile.membershipExpiry)
+                        : "Lifetime"
+                    )}
+
+                    {renderReadOnly(
+                      "Account Activated",
+                      profile?.accountActivated ? "Yes" : "No"
                     )}
                   </View>
+                </View>
+              )}
 
-                  {/* LOGOUT */}
-                  <Pressable
-                    style={[
-                      styles.logoutButton,
-                      loggingOut && styles.disabledButton,
-                    ]}
-                    onPress={handleLogout}
-                    disabled={loggingOut}
-                  >
-                    {loggingOut ? (
-                      <ActivityIndicator color={COLORS.danger} />
+              {/* PERSONAL INFORMATION */}
+
+              {expandedSections.personal && (
+                <View style={styles.card}>
+                  {renderSectionHeader(
+                    "Personal Information",
+                    "personal",
+                    "person-outline"
+                  )}
+
+                  <View style={styles.sectionBody}>
+                    {renderInput(
+                      "First Name",
+                      "firstName",
+                      "Enter first name"
+                    )}
+
+                    {renderInput(
+                      "Middle Name",
+                      "middleName",
+                      "Enter middle name (optional)"
+                    )}
+
+                    {renderInput(
+                      "Last Name",
+                      "lastName",
+                      "Enter last name"
+                    )}
+
+                    {renderReadOnly("Gender", profile?.gender)}
+
+                    {renderReadOnly(
+                      "Date of Birth",
+                      formatDate(profile?.dateOfBirth)
+                    )}
+
+                    {renderReadOnly(
+                      "National ID",
+                      profile?.nationalId
+                    )}
+
+                    {renderInput(
+                      "Occupation",
+                      "occupation",
+                      "Enter your occupation"
+                    )}
+
+                    <View style={styles.field}>
+                      <Text style={styles.label}>
+                        Do you have a disability?
+                      </Text>
+
+                      <View style={styles.choiceRow}>
+                        <Pressable
+                          disabled={!editing}
+                          style={[
+                            styles.choiceButton,
+                            form.hasDisability && styles.selectedChoice,
+                            !editing && styles.disabledChoice,
+                          ]}
+                          onPress={() =>
+                            setForm((previous) => ({
+                              ...previous,
+                              hasDisability: true,
+                            }))
+                          }
+                        >
+                          <Text
+                            style={[
+                              styles.choiceText,
+                              form.hasDisability &&
+                                styles.selectedChoiceText,
+                            ]}
+                          >
+                            Yes
+                          </Text>
+                        </Pressable>
+
+                        <Pressable
+                          disabled={!editing}
+                          style={[
+                            styles.choiceButton,
+                            !form.hasDisability &&
+                              styles.selectedChoice,
+                            !editing && styles.disabledChoice,
+                          ]}
+                          onPress={() =>
+                            setForm((previous) => ({
+                              ...previous,
+                              hasDisability: false,
+                              disabilityType: "",
+                            }))
+                          }
+                        >
+                          <Text
+                            style={[
+                              styles.choiceText,
+                              !form.hasDisability &&
+                                styles.selectedChoiceText,
+                            ]}
+                          >
+                            No
+                          </Text>
+                        </Pressable>
+                      </View>
+                    </View>
+
+                    {form.hasDisability &&
+                      renderInput(
+                        "Disability Type",
+                        "disabilityType",
+                        "Specify disability"
+                      )}
+                  </View>
+                </View>
+              )}
+
+              {/* CONTACT AND LOCATION */}
+
+              {expandedSections.contact && (
+                <View style={styles.card}>
+                  {renderSectionHeader(
+                    "Contact and Location",
+                    "contact",
+                    "location-outline"
+                  )}
+
+                  <View style={styles.sectionBody}>
+                    {renderReadOnly("Email Address", email)}
+
+                    {renderInput(
+                      "Phone Number",
+                      "phone",
+                      "Enter phone number",
+                      { keyboardType: "phone-pad" }
+                    )}
+
+                    {loadingGeography ? (
+                      <ActivityIndicator
+                        color={COLORS.primary}
+                        style={styles.loader}
+                      />
                     ) : (
                       <>
-                        <Ionicons
-                          name="log-out-outline"
-                          size={20}
-                          color={COLORS.danger}
-                        />
-                        <Text style={styles.logoutText}>
-                          LOG OUT
-                        </Text>
+                        {renderPicker(
+                          "County",
+                          form.county,
+                          counties,
+                          handleCountyChange,
+                          "Select county"
+                        )}
+
+                        {renderPicker(
+                          "Constituency",
+                          form.constituency,
+                          constituencies,
+                          handleConstituencyChange,
+                          form.county
+                            ? "Select constituency"
+                            : "Select county first",
+                          !form.county
+                        )}
+
+                        {renderPicker(
+                          "Ward",
+                          form.ward,
+                          wards,
+                          (value) => updateField("ward", value),
+                          form.constituency
+                            ? "Select ward"
+                            : "Select constituency first",
+                          !form.constituency
+                        )}
                       </>
                     )}
-                  </Pressable>
-                </>
+                  </View>
+                </View>
               )}
+
+              {/* ACCOUNT AND SECURITY */}
+
+              {expandedSections.security && (
+                <View style={styles.card}>
+                  {renderSectionHeader(
+                    "Account and Security",
+                    "security",
+                    "shield-checkmark-outline"
+                  )}
+
+                  <View style={styles.sectionBody}>
+                    {renderReadOnly("Registered Email", email)}
+
+                    {renderReadOnly(
+                      "Email Verification",
+                      profile?.user?.emailVerified
+                        ? "Verified"
+                        : "Not verified / unavailable"
+                    )}
+
+                    {renderReadOnly(
+                      "Account Status",
+                      profile?.user?.isActive ? "Active" : "Inactive"
+                    )}
+
+                    <View style={styles.securityInfo}>
+                      <Ionicons
+                        name="information-circle-outline"
+                        size={19}
+                        color={COLORS.primary}
+                      />
+
+                      <Text style={styles.securityNote}>
+                        Password management and additional security
+                        features are not currently available in this
+                        profile screen.
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              )}
+
+              {/* SAVE PROFILE */}
+
+              {editing && (
+                <Pressable
+                  style={[
+                    styles.saveButton,
+                    saving && styles.disabledButton,
+                  ]}
+                  onPress={handleSaveProfile}
+                  disabled={saving || loadingGeography}
+                >
+                  {saving ? (
+                    <ActivityIndicator color={COLORS.white} />
+                  ) : (
+                    <>
+                      <Ionicons
+                        name="save-outline"
+                        size={19}
+                        color={COLORS.white}
+                      />
+
+                      <Text style={styles.saveButtonText}>
+                        SAVE PROFILE CHANGES
+                      </Text>
+                    </>
+                  )}
+                </Pressable>
+              )}
+
+              {/* LOGOUT */}
+
+              <Pressable
+                style={[
+                  styles.logoutButton,
+                  loggingOut && styles.disabledButton,
+                ]}
+                onPress={handleLogout}
+                disabled={loggingOut}
+              >
+                {loggingOut ? (
+                  <ActivityIndicator color={COLORS.danger} />
+                ) : (
+                  <>
+                    <Ionicons
+                      name="log-out-outline"
+                      size={20}
+                      color={COLORS.danger}
+                    />
+
+                    <Text style={styles.logoutText}>
+                      LOG OUT OF JVP CONNECT
+                    </Text>
+                  </>
+                )}
+              </Pressable>
             </>
           ) : (
-            <View style={styles.profileCard}>
-              <View style={styles.avatar}>
+            /* UNAUTHENTICATED PROFILE */
+
+            <View style={styles.guestCard}>
+              <View style={styles.guestIcon}>
                 <Ionicons
-                  name="person"
-                  size={43}
+                  name="person-outline"
+                  size={42}
                   color={COLORS.primary}
                 />
               </View>
@@ -1269,6 +1749,7 @@ const [expandedSections, setExpandedSections] = useState({
                   size={19}
                   color={COLORS.white}
                 />
+
                 <Text style={styles.loginButtonText}>
                   MEMBER LOGIN
                 </Text>
@@ -1285,45 +1766,57 @@ const [expandedSections, setExpandedSections] = useState({
             </View>
           )}
 
-         {!isAuthenticated && (
-  <>
-    {/* MEMBERSHIP BENEFITS */}
-    <View style={styles.benefitsHeading}>
-      <Text style={styles.sectionTitle}>
-        Membership Benefits
-      </Text>
-    </View>
+          {/* MEMBERSHIP BENEFITS */}
 
-    {membershipBenefits.map((item) => (
-      <View key={item.title} style={styles.benefitCard}>
-        <View style={styles.benefitIcon}>
-          <Ionicons
-            name={item.icon}
-            size={23}
-            color={COLORS.primary}
-          />
-        </View>
+          {!isAuthenticated && (
+            <>
+              <View style={styles.benefitsHeading}>
+                <Text style={styles.sectionTitle}>
+                  Membership Benefits
+                </Text>
 
-        <View style={styles.benefitContent}>
-          <Text style={styles.benefitTitle}>
-            {item.title}
-          </Text>
-          <Text style={styles.benefitDescription}>
-            {item.description}
-          </Text>
-        </View>
-      </View>
-    ))}
-  </>
-)}
+                <Text style={styles.cardSubtitle}>
+                  Be part of a connected and empowered Coast.
+                </Text>
+              </View>
+
+              {membershipBenefits.map((item) => (
+                <View
+                  key={item.title}
+                  style={styles.benefitCard}
+                >
+                  <View style={styles.benefitIcon}>
+                    <Ionicons
+                      name={item.icon}
+                      size={23}
+                      color={COLORS.primary}
+                    />
+                  </View>
+
+                  <View style={styles.benefitContent}>
+                    <Text style={styles.benefitTitle}>
+                      {item.title}
+                    </Text>
+
+                    <Text style={styles.benefitDescription}>
+                      {item.description}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </>
+          )}
 
           {/* SUPPORT */}
+
           <View style={styles.supportCard}>
-            <Ionicons
-              name="help-circle-outline"
-              size={27}
-              color={COLORS.primary}
-            />
+            <View style={styles.supportIcon}>
+              <Ionicons
+                name="help-circle-outline"
+                size={26}
+                color={COLORS.primary}
+              />
+            </View>
 
             <View style={styles.supportContent}>
               <Text style={styles.supportTitle}>
@@ -1335,23 +1828,42 @@ const [expandedSections, setExpandedSections] = useState({
                 and account support.
               </Text>
             </View>
+
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={COLORS.primary}
+            />
           </View>
 
-          <Text style={styles.footer}>
-            JUMUIYA YA VIJANA WA PWANI
-            {"\n"}Connecting Youth, Empowering Communities.
-          </Text>
+          {/* FOOTER */}
+
+          <View style={styles.footerContainer}>
+            <Text style={styles.footerTitle}>
+              JUMUIYA YA VIJANA WA PWANI
+            </Text>
+
+            <Text style={styles.footer}>
+              Connecting Youth, Empowering Communities.
+            </Text>
+
+            <View style={styles.footerAccent} />
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
+/* ============================================================
+   STYLES
+============================================================ */
+
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: COLORS.surface,
-  },
+  flex: 1,
+  backgroundColor: "#F3F6FA",
+},
 
   keyboardContainer: {
     flex: 1,
@@ -1361,26 +1873,8 @@ const styles = StyleSheet.create({
     paddingBottom: 35,
   },
 
-  header: {
-    backgroundColor: COLORS.white,
-    paddingHorizontal: 20,
-    paddingVertical: 22,
-  },
-
-  headerTitle: {
-    fontSize: 25,
-    fontWeight: "900",
-    color: COLORS.primary,
-  },
-
-  headerSubtitle: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-    marginTop: 5,
-    lineHeight: 18,
-  },
-
   loadingContainer: {
+    flex: 1,
     padding: 45,
     alignItems: "center",
     justifyContent: "center",
@@ -1392,152 +1886,237 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
 
-  profileCard: {
-    backgroundColor: COLORS.white,
-    margin: 18,
-    padding: 22,
-    borderRadius: RADIUS.lg,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: COLORS.border,
+  /* MEMBER PROFILE */
+
+memberProfileContainer: {
+  marginBottom: 17,
+  backgroundColor: "#032F5E",
+},
+
+coverContainer: {
+  height: 190,
+  width: "100%",
+  backgroundColor: "#032F5E",
+  overflow: "hidden",
+},
+
+  coverImage: {
+    width: "100%",
+    height: "100%",
+    justifyContent: "flex-end",
   },
 
-  avatarContainer: {
+  coverOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(3, 47, 94, 0.35)",
+  },
+
+  coverFallback: {
+  flex: 1,
+  justifyContent: "center",
+  alignItems: "center",
+  backgroundColor: "#032F5E",
+},
+
+profileIdentityArea: {
+  backgroundColor: "#032F5E",
+  alignItems: "center",
+  paddingHorizontal: 20,
+  paddingBottom: 25,
+},
+
+  profileAvatarWrapper: {
+    width: 126,
+    height: 126,
+    marginTop: -63,
     position: "relative",
-    marginBottom: 15,
+    zIndex: 2,
   },
 
-  avatar: {
-    width: 85,
-    height: 85,
-    borderRadius: 43,
+  profileAvatarBorder: {
+  width: 126,
+  height: 126,
+  borderRadius: 63,
+  backgroundColor: "#FFFFFF",
+  padding: 5,
+  borderWidth: 3,
+  borderColor: "#DDB32F",
+},
+
+  profileAvatarImage: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 60,
     backgroundColor: COLORS.primaryLight,
-    justifyContent: "center",
+  },
+
+  profileAvatarFallback: {
+    flex: 1,
+    borderRadius: 60,
+    backgroundColor: "#FFFFFF",
     alignItems: "center",
-  },
-
-  avatarImage: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: COLORS.primaryLight,
-  },
-
-  cameraButton: {
-    position: "absolute",
-    bottom: 0,
-    right: 0,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: COLORS.primary,
     justifyContent: "center",
+  },
+
+  profileCameraButton: {
+  position: "absolute",
+  right: 3,
+  bottom: 5,
+  width: 35,
+  height: 35,
+  borderRadius: 18,
+  backgroundColor: "#DDB32F",
+  alignItems: "center",
+  justifyContent: "center",
+  borderWidth: 3,
+  borderColor: "#032F5E",
+},
+
+  profileIdentityDetails: {
+    width: "100%",
     alignItems: "center",
-    borderWidth: 2,
-    borderColor: COLORS.white,
-  },
-
-  memberName: {
-    fontSize: 20,
-    fontWeight: "900",
-    color: COLORS.text,
-    textAlign: "center",
-  },
-
-  memberEmail: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-    marginTop: 6,
-  },
-
-  memberNumber: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: COLORS.text,
     marginTop: 12,
   },
 
-  memberCounty: {
-    fontSize: 12,
-    color: COLORS.textSecondary,
-    marginTop: 6,
-  },
+  profileMemberName: {
+  color: "#FFFFFF",
+  fontSize: 22,
+  fontWeight: "900",
+  textAlign: "center",
+},
 
-  statusBadge: {
+profileMemberEmail: {
+  color: "#FFFFFF",
+  fontSize: 12,
+  marginTop: 6,
+  textAlign: "center",
+},
+
+profileMemberNumber: {
+  color: "#DDB32F",
+  fontSize: 13,
+  fontWeight: "900",
+  letterSpacing: 0.5,
+  marginTop: 12,
+  textAlign: "center",
+},
+
+ profileLocation: {
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 5,
+  marginTop: 10,
+},
+
+profileLocationText: {
+  color: "#FFFFFF",
+  fontSize: 12,
+  fontWeight: "700",
+},
+
+  profileMembershipStatus: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.primaryLight,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: RADIUS.round,
-    marginTop: 13,
+    justifyContent: "center",
     gap: 7,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.13)",
+    marginTop: 12,
   },
 
-  statusDot: {
+  profileStatusDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
   },
 
-  activeDot: {
-    backgroundColor: COLORS.success,
+  profileMembershipStatusText: {
+    color: COLORS.white,
+    fontSize: 10,
+    fontWeight: "900",
+    textTransform: "uppercase",
   },
 
-  inactiveDot: {
-    backgroundColor: COLORS.warning,
-  },
-
-  statusText: {
-    color: COLORS.primary,
-    fontSize: 11,
-    fontWeight: "800",
-    textTransform: "capitalize",
-  },
-
-  photoButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: RADIUS.round,
-    backgroundColor: COLORS.primaryLight,
-    marginTop: 16,
-  },
-
-  photoButtonText: {
-    color: COLORS.primary,
-    fontWeight: "800",
-    fontSize: 11,
-  },
+  /* CARDS */
 
   card: {
     backgroundColor: COLORS.white,
-    marginHorizontal: 18,
-    marginBottom: 14,
+    marginHorizontal: 16,
+    marginBottom: 13,
     padding: 17,
     borderRadius: RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
 
-  completionHeading: {
+  sectionTitle: {
+    fontSize: 15,
+    fontWeight: "900",
+    color: COLORS.text,
+  },
+
+  cardSubtitle: {
+    fontSize: 11,
+    color: COLORS.textSecondary,
+    marginTop: 4,
+    lineHeight: 16,
+  },
+
+  /* COMPLETION */
+
+  completionCompactHeader: {
+    minHeight: 55,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
 
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: "900",
-    color: COLORS.text,
+  completionCompactLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+    gap: 11,
+  },
+
+  completionCompactIcon: {
+    width: 39,
+    height: 39,
+    borderRadius: 12,
+    backgroundColor: COLORS.primaryLight,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  completionCompactText: {
+    flex: 1,
+  },
+
+  completionCompactRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+
+  completionCompactPercentage: {
+    minWidth: 48,
+    height: 35,
+    borderRadius: 10,
+    backgroundColor: COLORS.primaryLight,
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   completionPercentage: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: "900",
     color: COLORS.primary,
+  },
+
+  completionExpanded: {
+    marginTop: 12,
   },
 
   progressTrack: {
@@ -1545,21 +2124,17 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primaryLight,
     borderRadius: 10,
     overflow: "hidden",
-    marginTop: 13,
+    marginTop: 8,
   },
 
   progressFill: {
     height: "100%",
-    backgroundColor: COLORS.primary,
+    backgroundColor: "#DDB32F",
     borderRadius: 10,
   },
 
-  helperText: {
-    fontSize: 11,
-    color: COLORS.textSecondary,
-    lineHeight: 17,
-    marginTop: 10,
-    marginBottom: 8,
+  checklistGrid: {
+    marginTop: 13,
   },
 
   checklistRow: {
@@ -1570,7 +2145,7 @@ const styles = StyleSheet.create({
   },
 
   checklistText: {
-    fontSize: 12,
+    fontSize: 11,
     color: COLORS.textSecondary,
   },
 
@@ -1579,15 +2154,113 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
+ /* ============================================================
+   INFORMATION NAVIGATION — TWO-COLUMN GRID
+============================================================ */
+
+informationNavigation: {
+  marginHorizontal: 5,
+  marginBottom: 15,
+},
+
+informationNavigationTitle: {
+  fontSize: 15,
+  fontWeight: "900",
+  color: "#032F5E",
+  marginBottom: 10,
+},
+
+informationCardsGrid: {
+  flexDirection: "row",
+  flexWrap: "wrap",
+  justifyContent: "space-between",
+  alignItems: "stretch",
+  rowGap: 9,
+  columnGap: 9,
+},
+
+informationCard: {
+  width: "48%",
+  height: 65,
+  paddingVertical: 5,
+  paddingHorizontal: 6,
+  borderRadius: 9,
+  backgroundColor: "#FFFFFF",
+  borderWidth: 1,
+  borderColor: "#DDB32F",
+  alignItems: "center",
+  justifyContent: "center",
+},
+
+informationCardSelected: {
+  backgroundColor: "#032F5E",
+  borderColor: "#DDB32F",
+  borderWidth: 1.5,
+},
+
+informationCardIcon: {
+  width: 25,
+  height: 25,
+  borderRadius: 7,
+  backgroundColor: "#FFFFFF",
+  borderWidth: 1,
+  borderColor: "#DDB32F",
+  alignItems: "center",
+  justifyContent: "center",
+  marginBottom: 4,
+},
+
+informationCardIconSelected: {
+  backgroundColor: "#032F5E",
+  borderColor: "#DDB32F",
+},
+
+informationCardTitle: {
+  fontSize: 10,
+  fontWeight: "900",
+  color: "#032F5E",
+  textAlign: "center",
+  includeFontPadding: false,
+},
+
+informationCardTitleSelected: {
+  color: "#FFFFFF",
+},
+
+informationCardIndicator: {
+  width: 12,
+  height: 2,
+  borderRadius: 5,
+  backgroundColor: "#DDB32F",
+  marginTop: 3,
+  opacity: 0,
+},
+
+informationCardIndicatorSelected: {
+  opacity: 1,
+},
+  /* EDIT ACTIONS */
+
   editActions: {
-    marginHorizontal: 18,
-    marginBottom: 14,
-    gap: 10,
+    marginHorizontal: 16,
+    marginBottom: 13,
+    gap: 12,
+  },
+
+  editIntro: {
+    gap: 4,
+  },
+
+  editTitle: {
+    fontSize: 17,
+    fontWeight: "900",
+    color: COLORS.text,
   },
 
   editHint: {
     fontSize: 11,
     color: COLORS.textSecondary,
+    lineHeight: 17,
   },
 
   editButton: {
@@ -1607,34 +2280,57 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
 
+  cancelButton: {
+    minHeight: 45,
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.danger,
+    borderRadius: RADIUS.md,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+
+  cancelButtonText: {
+    color: COLORS.danger,
+    fontSize: 11,
+    fontWeight: "900",
+  },
+
+  /* ACCORDIONS */
+
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    minHeight: 42,
+    minHeight: 46,
   },
 
   sectionHeaderLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 11,
+    flex: 1,
   },
 
   sectionIcon: {
-    width: 35,
-    height: 35,
-    borderRadius: 10,
+    width: 39,
+    height: 39,
+    borderRadius: 12,
     backgroundColor: COLORS.primaryLight,
     justifyContent: "center",
     alignItems: "center",
   },
 
   sectionBody: {
-    marginTop: 12,
+    marginTop: 11,
   },
 
+  /* FORM */
+
   field: {
-    marginTop: 12,
+    marginTop: 13,
   },
 
   label: {
@@ -1645,19 +2341,23 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    minHeight: 48,
+    minHeight: 49,
     borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: RADIUS.md,
-    paddingHorizontal: 12,
+    paddingHorizontal: 13,
     backgroundColor: COLORS.white,
     color: COLORS.text,
     fontSize: 13,
   },
 
+  inputDisabled: {
+    backgroundColor: COLORS.surface,
+  },
+
   readOnlyField: {
-    marginTop: 12,
-    paddingVertical: 10,
+    marginTop: 11,
+    paddingVertical: 11,
     paddingHorizontal: 12,
     backgroundColor: COLORS.surface,
     borderRadius: RADIUS.md,
@@ -1668,7 +2368,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
     marginTop: 4,
-    textTransform: "capitalize",
   },
 
   pickerContainer: {
@@ -1708,6 +2407,10 @@ const styles = StyleSheet.create({
     borderColor: COLORS.primary,
   },
 
+  disabledChoice: {
+    opacity: 0.85,
+  },
+
   choiceText: {
     color: COLORS.text,
     fontWeight: "700",
@@ -1722,10 +2425,12 @@ const styles = StyleSheet.create({
     margin: SIZES.lg,
   },
 
+  /* SAVE */
+
   saveButton: {
-    marginHorizontal: 18,
+    marginHorizontal: 16,
     marginBottom: 16,
-    minHeight: 52,
+    minHeight: 53,
     backgroundColor: COLORS.primary,
     borderRadius: RADIUS.md,
     flexDirection: "row",
@@ -1745,17 +2450,31 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
 
-  securityNote: {
-    fontSize: 11,
-    lineHeight: 18,
-    color: COLORS.textSecondary,
+  /* SECURITY */
+
+  securityInfo: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 9,
+    padding: 12,
+    backgroundColor: COLORS.primaryLight,
+    borderRadius: RADIUS.md,
     marginTop: 14,
   },
 
+  securityNote: {
+    flex: 1,
+    fontSize: 11,
+    lineHeight: 18,
+    color: COLORS.textSecondary,
+  },
+
+  /* LOGOUT */
+
   logoutButton: {
-    marginHorizontal: 18,
+    marginHorizontal: 16,
     marginBottom: 18,
-    height: 52,
+    minHeight: 52,
     backgroundColor: COLORS.white,
     borderWidth: 1,
     borderColor: COLORS.danger,
@@ -1770,79 +2489,45 @@ const styles = StyleSheet.create({
     color: COLORS.danger,
     fontSize: 12,
     fontWeight: "900",
-    letterSpacing: 1,
+    letterSpacing: 0.7,
   },
 
-  benefitsHeading: {
-    marginHorizontal: 20,
-    marginTop: 8,
-    marginBottom: 13,
-  },
+  /* GUEST */
 
-  benefitCard: {
+  guestCard: {
     backgroundColor: COLORS.white,
-    marginHorizontal: 18,
-    marginBottom: 10,
-    padding: 15,
-    borderRadius: RADIUS.md,
-    flexDirection: "row",
+    margin: 18,
+    padding: 23,
+    borderRadius: RADIUS.lg,
     alignItems: "center",
-    gap: 13,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
 
-  benefitIcon: {
-    width: 45,
-    height: 45,
-    borderRadius: 13,
+  guestIcon: {
+    width: 86,
+    height: 86,
+    borderRadius: 25,
     backgroundColor: COLORS.primaryLight,
     justifyContent: "center",
     alignItems: "center",
+    marginBottom: 18,
   },
 
-  benefitContent: {
-    flex: 1,
-  },
-
-  benefitTitle: {
-    fontSize: 13,
-    fontWeight: "800",
-    color: COLORS.text,
-  },
-
-  benefitDescription: {
-    fontSize: 11,
-    color: COLORS.textSecondary,
-    lineHeight: 17,
-    marginTop: 4,
-  },
-
-  supportCard: {
-    margin: 18,
-    padding: 16,
-    backgroundColor: COLORS.primaryLight,
-    borderRadius: RADIUS.md,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-
-  supportContent: {
-    flex: 1,
-  },
-
-  supportTitle: {
-    fontSize: 13,
+  welcomeTitle: {
+    fontSize: 20,
     fontWeight: "900",
-    color: COLORS.primary,
+    color: COLORS.text,
+    textAlign: "center",
   },
 
-  supportDescription: {
-    fontSize: 11,
-    lineHeight: 17,
+  welcomeDescription: {
+    fontSize: 12,
     color: COLORS.textSecondary,
-    marginTop: 4,
+    textAlign: "center",
+    lineHeight: 20,
+    marginTop: 10,
+    marginBottom: 21,
   },
 
   loginButton: {
@@ -1881,30 +2566,118 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
 
-  welcomeTitle: {
-    fontSize: 19,
-    fontWeight: "900",
-    color: COLORS.text,
-    textAlign: "center",
+  /* BENEFITS */
+
+  benefitsHeading: {
+    marginHorizontal: 18,
+    marginTop: 9,
+    marginBottom: 13,
   },
 
-  welcomeDescription: {
-    fontSize: 12,
+  benefitCard: {
+    backgroundColor: COLORS.white,
+    marginHorizontal: 16,
+    marginBottom: 10,
+    padding: 15,
+    borderRadius: RADIUS.md,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 13,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+
+  benefitIcon: {
+    width: 45,
+    height: 45,
+    borderRadius: 13,
+    backgroundColor: COLORS.primaryLight,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  benefitContent: {
+    flex: 1,
+  },
+
+  benefitTitle: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: COLORS.text,
+  },
+
+  benefitDescription: {
+    fontSize: 11,
     color: COLORS.textSecondary,
-    textAlign: "center",
-    lineHeight: 20,
-    marginTop: 9,
+    lineHeight: 17,
+    marginTop: 4,
+  },
+
+  /* SUPPORT */
+
+  supportCard: {
+    margin: 16,
+    padding: 16,
+    backgroundColor: COLORS.primaryLight,
+    borderRadius: RADIUS.md,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+
+  supportIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 13,
+    backgroundColor: COLORS.white,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  supportContent: {
+    flex: 1,
+  },
+
+  supportTitle: {
+    fontSize: 13,
+    fontWeight: "900",
+    color: COLORS.primary,
+  },
+
+  supportDescription: {
+    fontSize: 11,
+    lineHeight: 17,
+    color: COLORS.textSecondary,
+    marginTop: 4,
+  },
+
+  /* FOOTER */
+
+  footerContainer: {
+    alignItems: "center",
+    marginTop: 8,
     marginBottom: 20,
+  },
+
+  footerTitle: {
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1,
+    color: COLORS.text,
   },
 
   footer: {
     textAlign: "center",
     fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 1,
-    lineHeight: 19,
     color: COLORS.textSecondary,
-    marginTop: 5,
-    marginBottom: 25,
+    marginTop: 6,
+  },
+
+  footerAccent: {
+    width: 35,
+    height: 4,
+    borderRadius: 5,
+    backgroundColor: "#DDB32F",
+    marginTop: 12,
   },
 });
