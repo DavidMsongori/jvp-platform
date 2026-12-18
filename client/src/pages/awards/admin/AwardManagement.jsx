@@ -115,7 +115,6 @@ function AwardManagement() {
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
   const [editing, setEditing] = useState(false);
 
   const [form, setForm] = useState({
@@ -289,7 +288,10 @@ function AwardManagement() {
       <div className="award-management-state">
         <CircleAlert size={36} />
         <h3>Unable to load award event</h3>
-        <p>{error || "The requested award event could not be found."}</p>
+        <p>
+          {error ||
+            "The requested award event could not be found."}
+        </p>
 
         <button
           type="button"
@@ -308,7 +310,8 @@ function AwardManagement() {
   ------------------------------------------------------- */
 
   const categories = [...(award.categories || [])].sort(
-    (a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)
+    (a, b) =>
+      (a.displayOrder || 0) - (b.displayOrder || 0)
   );
 
   const totalCategories = categories.length;
@@ -435,7 +438,9 @@ function AwardManagement() {
         </div>
 
         <div className="am-event-status">
-          <span className={`am-status ${getStatusClass(award.status)}`}>
+          <span
+            className={`am-status ${getStatusClass(award.status)}`}
+          >
             {award.status}
           </span>
           <small>Event status</small>
@@ -547,7 +552,9 @@ function AwardManagement() {
           </div>
           <div>
             <span>Voting Status</span>
-            <strong className="am-stat-text">{votingStatus}</strong>
+            <strong className="am-stat-text">
+              {votingStatus}
+            </strong>
             <small>
               {award.voting?.enabled
                 ? "Voting is enabled"
@@ -584,7 +591,7 @@ function AwardManagement() {
               </p>
             </div>
 
-            {isDraft && (
+            {!isClosed && (
               <Link
                 to={`/admin/awards/${awardId}/categories/new`}
                 className="am-button am-button-primary"
@@ -600,16 +607,17 @@ function AwardManagement() {
               <Trophy size={32} />
               <h3>No categories created</h3>
               <p>
-                Create the first award category for this event.
+                You can create categories before or after publishing
+                this awards event.
               </p>
 
-              {isDraft && (
+              {!isClosed && (
                 <Link
                   to={`/admin/awards/${awardId}/categories/new`}
                   className="am-button am-button-primary"
                 >
                   <Plus size={17} />
-                  Create Category
+                  Add Category
                 </Link>
               )}
             </div>
@@ -657,37 +665,39 @@ function AwardManagement() {
                             {contestants.length} contestants
                           </span>
 
-                          <span>
-                            {activeCount} active
-                          </span>
+                          <span>{activeCount} active</span>
 
                           <span>
                             Order: {category.displayOrder ?? index}
                           </span>
                         </div>
+
+                        {contestants.length === 0 && (
+                          <small className="am-category-empty-hint">
+                            Contestants have not yet been added.
+                          </small>
+                        )}
                       </div>
                     </div>
 
-                   <div className="am-category-actions">
-  {/* Manage Category */}
-  <Link
-    to={`/admin/awards/${awardId}/categories/${category._id}`}
-    className="am-manage-link"
-  >
-    Manage Category
-    <ChevronRight size={17} />
-  </Link>
+                    <div className="am-category-actions">
+                      <Link
+                        to={`/admin/awards/${awardId}/categories/${category._id}`}
+                        className="am-manage-link"
+                      >
+                        Manage Category
+                        <ChevronRight size={17} />
+                      </Link>
 
-  {/* Manage Contestants */}
-  <Link
-    to={`/admin/awards/${awardId}/categories/${category._id}/contestants`}
-    className="am-manage-link"
-  >
-    <Users size={15} />
-    Manage Contestants
-    <ChevronRight size={17} />
-  </Link>
-</div>
+                      <Link
+                        to={`/admin/awards/${awardId}/categories/${category._id}/contestants`}
+                        className="am-manage-link"
+                      >
+                        <Users size={15} />
+                        Manage Contestants
+                        <ChevronRight size={17} />
+                      </Link>
+                    </div>
                   </article>
                 );
               })}
@@ -712,8 +722,8 @@ function AwardManagement() {
                   <div className="am-control-copy">
                     <strong>Publish Awards Event</strong>
                     <p>
-                      Make the event and its active categories publicly
-                      available.
+                      Make this awards event publicly available.
+                      Categories and contestants can be added later.
                     </p>
                   </div>
 
@@ -723,11 +733,7 @@ function AwardManagement() {
                     onClick={() =>
                       handleStatusChange("published")
                     }
-                    disabled={
-                      statusUpdating ||
-                      activeCategories === 0 ||
-                      activeContestants === 0
-                    }
+                    disabled={statusUpdating}
                   >
                     {statusUpdating ? (
                       <LoaderCircle size={16} className="spin" />
@@ -796,8 +802,11 @@ function AwardManagement() {
 
               {isDraft && (
                 <p className="am-control-hint">
-                  To publish, you need at least one active category
-                  containing at least one active contestant.
+                  You can publish this awards event before adding
+                  categories, contestants or voting dates. You can
+                  continue preparing the event after publication.
+                  Voting will remain unavailable until its requirements
+                  are completed.
                 </p>
               )}
             </div>

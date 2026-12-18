@@ -22,6 +22,7 @@ import {
   FaEnvelope,
   FaBullseye,
   FaImages,
+  FaTrophy,
 } from "react-icons/fa";
 
 import { PERMISSIONS } from "../../utils/permissions";
@@ -149,6 +150,12 @@ function AdminSidebar({ isOpen, onClose }) {
       path: "/admin/elections",
       permission: PERMISSIONS.MANAGE_ELECTIONS,
     },
+    {
+  name: "Awards",
+  icon: <FaTrophy />,
+  path: "/admin/awards",
+  permission: PERMISSIONS.VIEW_AWARDS,
+},
     {
       name: "Payments",
       icon: <FaMoneyBillWave />,

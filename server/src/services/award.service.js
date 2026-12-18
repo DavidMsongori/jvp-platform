@@ -154,6 +154,7 @@ const validateDisplayOrder = (value) => {
    ADMIN — CREATE AWARD EVENT
 ========================================================= */
 
+
 export const createAward = async ({
   year,
   title,
@@ -175,17 +176,6 @@ export const createAward = async ({
     );
   }
 
-  const existing = await Award.findOne({
-    year: awardYear,
-  });
-
-  if (existing) {
-    throw createHttpError(
-      `An awards event for ${awardYear} already exists.`,
-      409
-    );
-  }
-
   try {
     return await Award.create({
       year: awardYear,
@@ -203,7 +193,7 @@ export const createAward = async ({
   } catch (error) {
     if (error.code === 11000) {
       throw createHttpError(
-        `An awards event for ${awardYear} already exists.`,
+        "An awards event with these unique details already exists.",
         409
       );
     }
@@ -211,6 +201,7 @@ export const createAward = async ({
     throw error;
   }
 };
+
 
 /* =========================================================
    PUBLIC — GET PUBLISHED AWARDS
@@ -344,6 +335,7 @@ export const updateAward = async ({
    ADMIN — PUBLISH / CLOSE AWARD
 ========================================================= */
 
+
 export const updateAwardStatus = async ({
   awardId,
   status,
@@ -376,22 +368,6 @@ export const updateAwardStatus = async ({
     );
   }
 
-  if (
-    status === "published" &&
-    !award.categories.some(
-      (category) =>
-        category.status === "active" &&
-        category.contestants.some(
-          (contestant) => contestant.status === "active"
-        )
-    )
-  ) {
-    throw createHttpError(
-      "Add at least one active category with an active contestant before publishing.",
-      400
-    );
-  }
-
   award.status = status;
 
   // Closing an event also disables voting.
@@ -406,9 +382,11 @@ export const updateAwardStatus = async ({
   return award;
 };
 
+
 /* =========================================================
    ADMIN — ADD CATEGORY
 ========================================================= */
+
 
 export const createAwardCategory = async ({
   awardId,
@@ -422,12 +400,7 @@ export const createAwardCategory = async ({
 
   const award = await getAwardById(awardId);
 
-  if (award.status !== "draft") {
-    throw createHttpError(
-      "Categories can only be added while the awards event is in draft status.",
-      409
-    );
-  }
+  ensureAwardIsNotClosed(award);
 
   const cleanName =
     typeof name === "string" ? name.trim() : "";
@@ -475,6 +448,7 @@ export const createAwardCategory = async ({
     award.categories.length - 1
   ];
 };
+
 
 /* =========================================================
    ADMIN — UPDATE CATEGORY
@@ -600,6 +574,7 @@ export const deleteAwardCategory = async ({
    ADMIN — ADD CONTESTANT
 ========================================================= */
 
+
 export const addAwardContestant = async ({
   awardId,
   categoryId,
@@ -616,12 +591,7 @@ export const addAwardContestant = async ({
 
   const award = await getAwardById(awardId);
 
-  if (award.status !== "draft") {
-    throw createHttpError(
-      "Contestants can only be added while the awards event is in draft status.",
-      409
-    );
-  }
+  ensureAwardIsNotClosed(award);
 
   const category = getCategory(award, categoryId);
 
@@ -683,7 +653,8 @@ export const addAwardContestant = async ({
 
   const duplicateName = category.contestants.some(
     (item) =>
-      normalizeName(item.fullName) === normalizeName(cleanName)
+      normalizeName(item.fullName) ===
+      normalizeName(cleanName)
   );
 
   if (duplicateName) {
@@ -693,7 +664,8 @@ export const addAwardContestant = async ({
     );
   }
 
-  const contestantCounty = county || member?.county || undefined;
+  const contestantCounty =
+    county || member?.county || undefined;
 
   validateCounty(contestantCounty);
 
@@ -721,6 +693,7 @@ export const addAwardContestant = async ({
     category.contestants.length - 1
   ];
 };
+
 
 /* =========================================================
    ADMIN — UPDATE CONTESTANT
@@ -862,6 +835,7 @@ export const removeAwardContestant = async ({
    ADMIN — VOTING SETTINGS
 ========================================================= */
 
+
 export const updateAwardVotingSettings = async ({
   awardId,
   enabled,
@@ -898,6 +872,25 @@ export const updateAwardVotingSettings = async ({
   let closingDate = null;
 
   if (enabled) {
+    // Require at least one active category with
+    // at least one active contestant.
+    const hasEligibleContestants =
+      award.categories.some(
+        (category) =>
+          category.status === "active" &&
+          category.contestants.some(
+            (contestant) =>
+              contestant.status === "active"
+          )
+      );
+
+    if (!hasEligibleContestants) {
+      throw createHttpError(
+        "Add at least one active contestant to an active category before enabling voting.",
+        409
+      );
+    }
+
     openingDate = new Date(opensAt);
     closingDate = new Date(closesAt);
 
@@ -937,6 +930,7 @@ export const updateAwardVotingSettings = async ({
 
   return award;
 };
+
 
 /* =========================================================
    MEMBER — CAST VOTE

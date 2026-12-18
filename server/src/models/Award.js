@@ -114,7 +114,6 @@ const awardSchema = new mongoose.Schema(
       required: true,
       min: 2020,
       max: 2100,
-      unique: true,
     },
 
     title: {
