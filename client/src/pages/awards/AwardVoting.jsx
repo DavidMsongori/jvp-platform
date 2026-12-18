@@ -6,7 +6,17 @@ import {
   useState,
 } from "react";
 
-import { Link, useParams } from "react-router-dom";
+import {
+  Link,
+  useParams,
+  useNavigate,
+} from "react-router-dom";
+
+import { useAuth } from "../../context/AuthContext";
+
+import {
+  redirectUserByRole,
+} from "../../utils/redirectUserByRole";
 
 import {
   getPublicAwardById,
@@ -20,7 +30,9 @@ import Footer from "../../components/layout/Footer";
 
 import "./AwardVoting.css";
 
-const MEMBER_DASHBOARD_ROUTE = "/dashboard";
+/* ==========================================================
+   HELPERS
+========================================================== */
 
 const getErrorMessage = (error, fallback) =>
   error?.response?.data?.message ||
@@ -87,8 +99,22 @@ const getVotedCategoryIds = (history) =>
       .map(String)
   );
 
+/* ==========================================================
+   AWARD VOTING
+========================================================== */
+
 export default function AwardVoting() {
   const { awardId } = useParams();
+
+  const navigate = useNavigate();
+
+  // Main JVP application authentication.
+  // This is separate from the award voting token.
+  const {
+    user,
+    isAuthenticated,
+    loading: authLoading,
+  } = useAuth();
 
   const returnTo = `/awards/${awardId}`;
 
@@ -104,12 +130,14 @@ export default function AwardVoting() {
   // MEMBERSHIP VERIFICATION STATE
   // -------------------------------------------------------
 
-  const [phone, setPhone] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
 
   const [verifying, setVerifying] = useState(false);
-  const [verificationError, setVerificationError] = useState("");
-  const [verificationStatus, setVerificationStatus] = useState("");
+  const [verificationError, setVerificationError] =
+    useState("");
+  const [verificationStatus, setVerificationStatus] =
+    useState("");
 
   const [votingToken, setVotingToken] = useState("");
   const [member, setMember] = useState(null);
@@ -121,8 +149,11 @@ export default function AwardVoting() {
   const [votingHistory, setVotingHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
 
-  const [selectedContestants, setSelectedContestants] = useState({});
-  const [submittingCategory, setSubmittingCategory] = useState("");
+  const [selectedContestants, setSelectedContestants] =
+    useState({});
+
+  const [submittingCategory, setSubmittingCategory] =
+    useState("");
 
   const [voteError, setVoteError] = useState("");
   const [voteSuccess, setVoteSuccess] = useState("");
@@ -142,7 +173,9 @@ export default function AwardVoting() {
       const loadedAward = data?.award || data;
 
       if (!loadedAward) {
-        throw new Error("Award information could not be retrieved.");
+        throw new Error(
+          "Award information could not be retrieved."
+        );
       }
 
       setAward(loadedAward);
@@ -184,7 +217,8 @@ export default function AwardVoting() {
 
   const votingSettings = award?.voting || {};
 
-  const votingEnabled = votingSettings.enabled === true;
+  const votingEnabled =
+    votingSettings.enabled === true;
 
   const awardPublished =
     award?.status === "published";
@@ -225,7 +259,9 @@ export default function AwardVoting() {
       "Voting has not been opened for this award.";
   } else if (votingNotStarted) {
     votingAvailabilityMessage =
-      `Voting opens on ${formatDate(votingSettings.opensAt)}.`;
+      `Voting opens on ${formatDate(
+        votingSettings.opensAt
+      )}.`;
   } else if (votingClosed) {
     votingAvailabilityMessage =
       "Voting for this award has closed.";
@@ -249,12 +285,11 @@ export default function AwardVoting() {
 
         const data = getResponseData(response);
 
-        const history =
-          Array.isArray(data)
-            ? data
-            : data?.votes ||
-              data?.history ||
-              [];
+        const history = Array.isArray(data)
+          ? data
+          : data?.votes ||
+            data?.history ||
+            [];
 
         setVotingHistory(history);
       } catch (error) {
@@ -278,9 +313,9 @@ export default function AwardVoting() {
   const handleVerifyMember = async (event) => {
     event.preventDefault();
 
-    if (!phone.trim() || !password) {
+    if (!identifier.trim() || !password) {
       setVerificationError(
-        "Please enter your registered phone number and account password."
+        "Please enter your registered email or phone number and account password."
       );
       return;
     }
@@ -292,7 +327,7 @@ export default function AwardVoting() {
       setVoteError("");
 
       const response = await verifyAwardVoter({
-        phone: phone.trim(),
+        identifier: identifier.trim(),
         password,
       });
 
@@ -306,18 +341,16 @@ export default function AwardVoting() {
 
       setVotingToken(data.token);
       setMember(data.member);
-
       setPassword("");
 
       setVerificationStatus(
         "Your JVP membership has been successfully verified."
       );
 
-      // Load history independently so that a history
-      // retrieval error does not undo successful verification.
       await loadVotingHistory(data.token);
     } catch (error) {
       const status = error?.response?.status;
+
       const message = getErrorMessage(
         error,
         "Unable to verify your membership. Please try again."
@@ -331,7 +364,7 @@ export default function AwardVoting() {
         setVerificationError(message);
       } else if (status === 401) {
         setVerificationError(
-          "The phone number or password you entered is incorrect."
+          "The email/phone number or password you entered is incorrect."
         );
       } else {
         setVerificationError(message);
@@ -345,7 +378,10 @@ export default function AwardVoting() {
   // SELECT CONTESTANT
   // -------------------------------------------------------
 
-  const handleSelectContestant = (categoryId, contestantId) => {
+  const handleSelectContestant = (
+    categoryId,
+    contestantId
+  ) => {
     if (!votingAvailable) return;
 
     const alreadyVoted = getVotedCategoryIds(
@@ -469,7 +505,7 @@ export default function AwardVoting() {
     setVotingHistory([]);
     setSelectedContestants({});
 
-    setPhone("");
+    setIdentifier("");
     setPassword("");
 
     setVerificationError("");
@@ -477,6 +513,36 @@ export default function AwardVoting() {
 
     setVoteError("");
     setVoteSuccess("");
+  };
+
+  // -------------------------------------------------------
+  // ACCESS DASHBOARD
+  // -------------------------------------------------------
+
+  const handleAccessDashboard = async () => {
+    // Wait until the main JVP authentication state
+    // has finished loading from local storage.
+    if (authLoading) {
+      return;
+    }
+
+    // Award verification does not automatically
+    // authenticate the main JVP application.
+    if (!isAuthenticated || !user) {
+      navigate("/login", {
+        state: {
+          from: returnTo,
+        },
+      });
+
+      return;
+    }
+
+    // Reuse the same routing rules as LoginForm.
+    await redirectUserByRole({
+      user,
+      navigate,
+    });
   };
 
   // -------------------------------------------------------
@@ -595,11 +661,15 @@ export default function AwardVoting() {
           <header className="award-voting-header">
             <div className="award-voting-breadcrumb">
               <Link to="/awards">Awards</Link>
+
               <span>/</span>
+
               <Link to={returnTo}>
                 {award.title || award.name || "Award"}
               </Link>
+
               <span>/</span>
+
               <span>Voting</span>
             </div>
 
@@ -632,9 +702,6 @@ export default function AwardVoting() {
 
           {/* =================================================
               SCREEN ONE: MEMBERSHIP VERIFICATION
-
-              No categories or contestants are rendered
-              while the member is not verified.
           ================================================= */}
 
           {!votingToken || !member ? (
@@ -655,8 +722,9 @@ export default function AwardVoting() {
                   <p>
                     Voting is exclusively available to
                     registered and activated JVP members.
-                    Enter your registered phone number and
-                    account password to continue.
+                    Enter your registered email address or
+                    phone number and account password to
+                    continue.
                   </p>
                 </div>
 
@@ -683,26 +751,26 @@ export default function AwardVoting() {
                   onSubmit={handleVerifyMember}
                 >
                   <div className="award-voting-form-group">
-                    <label htmlFor="voter-phone">
-                      Registered Phone Number
+                    <label htmlFor="voter-identifier">
+                      Registered Email Address or Phone Number
                     </label>
 
                     <input
-                      id="voter-phone"
-                      type="tel"
-                      value={phone}
+                      id="voter-identifier"
+                      type="text"
+                      value={identifier}
                       onChange={(event) =>
-                        setPhone(event.target.value)
+                        setIdentifier(event.target.value)
                       }
-                      placeholder="e.g. 0712345678"
-                      autoComplete="tel"
+                      placeholder="Enter your email or phone number"
+                      autoComplete="username"
                       required
                       disabled={verifying}
                     />
 
                     <small>
-                      Use the phone number registered with
-                      your JVP membership.
+                      Use the email address or phone number
+                      registered with your JVP membership.
                     </small>
                   </div>
 
@@ -773,9 +841,6 @@ export default function AwardVoting() {
 
             /* =================================================
                SCREEN TWO: VERIFIED MEMBER VOTING
-
-               Categories and contestants are only visible
-               after successful membership verification.
             ================================================= */
 
             <section className="award-voting-screen">
@@ -1105,6 +1170,7 @@ export default function AwardVoting() {
                         {alreadyVoted && (
                           <div className="award-voting-recorded">
                             <span>✓</span>
+
                             Your vote in this category has
                             already been recorded.
                           </div>
@@ -1125,27 +1191,41 @@ export default function AwardVoting() {
                 </p>
               </div>
 
-              {/* RETURN TO DASHBOARD */}
+              {/* POST-VOTING NAVIGATION */}
 
-              {votedCategories > 0 && (
-                <div className="award-voting-dashboard-option">
-                  <div>
-                    <h3>Thank you for participating!</h3>
+              <div className="award-voting-dashboard-option">
+                <div>
+                  <h3>Thank you for participating!</h3>
 
-                    <p>
-                      Your votes are being recorded as part
-                      of the JVP Awards.
-                    </p>
-                  </div>
+                  <p>
+                    Your participation helps recognise
+                    outstanding leadership and contributions
+                    across our community.
+                  </p>
+                </div>
+
+                <div className="award-voting-navigation-links">
+                  <button
+                    type="button"
+                    className="award-voting-dashboard-btn"
+                    onClick={handleAccessDashboard}
+                    disabled={authLoading}
+                  >
+                    {authLoading
+                      ? "Checking Account..."
+                      : "Access Dashboard"}
+                  </button>
 
                   <Link
-                    to={MEMBER_DASHBOARD_ROUTE}
-                    className="award-voting-dashboard-btn"
+                    to={`/awards/${awardId}/results`}
+                    className="award-voting-results-btn"
                   >
-                    Return to Dashboard
+                    See Live Results
                   </Link>
                 </div>
-              )}
+              </div>
+
+              {/* FOOTER */}
 
               <div className="award-voting-footer">
                 <p>

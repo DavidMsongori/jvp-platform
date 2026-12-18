@@ -40,11 +40,15 @@ export const getPublicAwardById = async (req, res, next) => {
    PUBLIC — MEMBER VERIFICATION
 ======================================================= */
 
-// Verify member using registered phone number and password
-export const verifyAwardVoterController = async (req, res, next) => {
+// Verify member using registered email or phone and password
+export const verifyAwardVoterController = async (
+  req,
+  res,
+  next
+) => {
   try {
     const result = await verifyAwardVoter({
-      phone: req.body.phone,
+      identifier: req.body.identifier,
       password: req.body.password,
     });
 

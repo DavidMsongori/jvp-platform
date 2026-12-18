@@ -10,6 +10,10 @@ import {
   generateAwardVotingToken,
 } from "../utils/jwt.js";
 
+/* ============================================================
+   NORMALIZE PHONE NUMBER
+============================================================ */
+
 const normalizePhone = (phone) => {
   if (!phone) return "";
 
@@ -29,11 +33,23 @@ const normalizePhone = (phone) => {
   return normalized;
 };
 
-export const verifyAwardVoter = async ({ phone, password }) => {
-  const normalizedPhone = normalizePhone(phone);
+/* ============================================================
+   VERIFY AWARD VOTER
+   Accepts registered email OR phone number.
+============================================================ */
 
-  if (!normalizedPhone) {
-    throw new AppError(400, "Phone number is required.");
+export const verifyAwardVoter = async ({
+  identifier,
+  password,
+}) => {
+  if (
+    typeof identifier !== "string" ||
+    !identifier.trim()
+  ) {
+    throw new AppError(
+      400,
+      "Registered email address or phone number is required."
+    );
   }
 
   if (
@@ -43,16 +59,71 @@ export const verifyAwardVoter = async ({ phone, password }) => {
     throw new AppError(400, "Password is required.");
   }
 
-  const member = await Member.findOne({
-    phone: normalizedPhone,
-  });
+  const cleanIdentifier = identifier.trim();
+
+  let user = null;
+  let member = null;
+
+  /* ----------------------------------------------------------
+     EMAIL VERIFICATION
+  ---------------------------------------------------------- */
+
+  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+    cleanIdentifier
+  );
+
+  if (isEmail) {
+    const normalizedEmail = cleanIdentifier.toLowerCase();
+
+    user = await User.findOne({
+      email: normalizedEmail,
+    }).select("+password");
+
+    if (user) {
+      member = await Member.findOne({
+        user: user._id,
+      });
+    }
+  } else {
+    /* --------------------------------------------------------
+       PHONE VERIFICATION
+    -------------------------------------------------------- */
+
+    const normalizedPhone = normalizePhone(
+      cleanIdentifier
+    );
+
+    if (!normalizedPhone) {
+      throw new AppError(
+        400,
+        "Please enter a valid registered email address or phone number."
+      );
+    }
+
+    member = await Member.findOne({
+      phone: normalizedPhone,
+    });
+
+    if (member?.user) {
+      user = await User.findById(member.user)
+        .select("+password");
+    }
+  }
+
+  /* ----------------------------------------------------------
+     MEMBER RECORD CHECK
+  ---------------------------------------------------------- */
 
   if (!member) {
     throw new AppError(
       404,
-      "No JVP membership was found with this phone number. Please register first."
+      "No JVP membership was found with the supplied email address or phone number. Please register first."
     );
   }
+
+  /* ----------------------------------------------------------
+     ACTIVATION CHECK
+  ---------------------------------------------------------- */
 
   if (!member.accountActivated) {
     throw new AppError(
@@ -64,12 +135,9 @@ export const verifyAwardVoter = async ({ phone, password }) => {
   if (!member.user) {
     throw new AppError(
       403,
-      "Your membership is not linked to an active login account. Please contact the Secretariat."
+      "Your membership is not linked to a login account. Please contact the Secretariat."
     );
   }
-
-  const user = await User.findById(member.user)
-    .select("+password");
 
   if (!user) {
     throw new AppError(
@@ -77,6 +145,10 @@ export const verifyAwardVoter = async ({ phone, password }) => {
       "Your member account could not be verified. Please contact the Secretariat."
     );
   }
+
+  /* ----------------------------------------------------------
+     ACCOUNT STATUS CHECK
+  ---------------------------------------------------------- */
 
   if (
     user.accountLocked ||
@@ -96,6 +168,10 @@ export const verifyAwardVoter = async ({ phone, password }) => {
     );
   }
 
+  /* ----------------------------------------------------------
+     PASSWORD VERIFICATION
+  ---------------------------------------------------------- */
+
   const passwordMatches = await bcrypt.compare(
     password,
     user.password
@@ -104,9 +180,13 @@ export const verifyAwardVoter = async ({ phone, password }) => {
   if (!passwordMatches) {
     throw new AppError(
       401,
-      "Invalid phone number or password."
+      "Invalid email/phone number or password."
     );
   }
+
+  /* ----------------------------------------------------------
+     GENERATE AWARD-SPECIFIC VOTING TOKEN
+  ---------------------------------------------------------- */
 
   const votingToken = generateAwardVotingToken({
     userId: user._id.toString(),
@@ -115,8 +195,11 @@ export const verifyAwardVoter = async ({ phone, password }) => {
 
   return {
     success: true,
+
     message: "Member successfully verified.",
+
     token: votingToken,
+
     expiresIn: 900,
 
     member: {

@@ -49,12 +49,17 @@ export const getPublicAwardById = async (awardId) => {
 // =======================================================
 
 /**
- * Verify a JVP member using registered phone number and password.
+ * Verify a JVP member using registered email or phone
+ * and account password.
+ *
  * Returns a dedicated Awards Voting JWT.
  */
-export const verifyAwardVoter = async ({ phone, password }) => {
+export const verifyAwardVoter = async ({
+  identifier,
+  password,
+}) => {
   const response = await api.post("/awards/voter/verify", {
-    phone,
+    identifier: identifier.trim(),
     password,
   });
 
