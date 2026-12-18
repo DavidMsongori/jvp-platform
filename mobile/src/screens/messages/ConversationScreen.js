@@ -10,7 +10,6 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
-  ImageBackground,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -35,13 +34,11 @@ import {
   markConversationRead,
 } from "../../services/messagingService";
 
-import { COLORS, SIZES, RADIUS } from "../../constants/theme";
+import { COLORS, SIZES } from "../../constants/theme";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 const SOCKET_URL = API_BASE_URL?.replace(/\/api\/?$/, "");
 
-// Replace this URL with a locally stored image whenever you prefer.
-// const CHAT_BACKGROUND = require("../../../assets/images/backg.jpg");
 const CHAT_BACKGROUND = require("../../assets/images/backg.jpg");
 
 const getFullName = (member) =>
@@ -101,44 +98,61 @@ export default function ConversationScreen({ route }) {
   }, []);
 
   // Load conversation messages.
-  const loadMessages = useCallback(async (showError = true) => {
-    try {
-      const response = await getConversationMessages(
-        conversationId,
-        { limit: 50 }
-      );
+  const loadMessages = useCallback(
+    async (showError = true) => {
+      try {
+        const response = await getConversationMessages(conversationId, {
+  limit: 50,
+});
 
-      const data = Array.isArray(response?.data)
-        ? response.data
+const data = Array.isArray(response)
+  ? response
+  : Array.isArray(response?.data)
+    ? response.data
+    : Array.isArray(response?.messages)
+      ? response.messages
+      : Array.isArray(response?.data?.messages)
+        ? response.data.messages
         : [];
 
-      setMessages(data);
+setMessages(data);
 
-      try {
-        await markConversationRead(conversationId);
+        try {
+          await markConversationRead(conversationId);
+        } catch (err) {
+          console.log(
+            "Unable to mark conversation as read:",
+            err.message
+          );
+        }
+
+        return data;
       } catch (err) {
-        console.log("Unable to mark conversation as read:", err.message);
-      }
+        if (showError) {
+          setError(getErrorMessage(err));
+        }
 
-      return data;
-    } catch (err) {
-      if (showError) {
-        setError(getErrorMessage(err));
+        return null;
+      } finally {
+        setLoading(false);
       }
-
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  }, [conversationId]);
+    },
+    [conversationId]
+  );
 
   // Initial message loading.
   useEffect(() => {
     loadMessages();
+
+    return () => {
+      setMessages([]);
+    };
   }, [loadMessages]);
 
   // Automatic message refresh fallback.
   useEffect(() => {
+    let mounted = true;
+
     const refreshMessages = async () => {
       if (refreshInProgressRef.current) return;
 
@@ -150,13 +164,18 @@ export default function ConversationScreen({ route }) {
           { limit: 50 }
         );
 
+        if (!mounted) return;
+
         const data = Array.isArray(response?.data)
           ? response.data
           : [];
 
         setMessages(data);
       } catch (err) {
-        console.log("Automatic message refresh:", err.message);
+        console.log(
+          "Automatic message refresh:",
+          err.message
+        );
       } finally {
         refreshInProgressRef.current = false;
       }
@@ -164,24 +183,33 @@ export default function ConversationScreen({ route }) {
 
     const interval = setInterval(refreshMessages, 3000);
 
-    return () => clearInterval(interval);
+    return () => {
+      mounted = false;
+      clearInterval(interval);
+    };
   }, [conversationId]);
 
   // Track keyboard visibility.
   useEffect(() => {
     const showEvent =
-      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+      Platform.OS === "ios"
+        ? "keyboardWillShow"
+        : "keyboardDidShow";
 
     const hideEvent =
-      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+      Platform.OS === "ios"
+        ? "keyboardWillHide"
+        : "keyboardDidHide";
 
-    const showSubscription = Keyboard.addListener(showEvent, () => {
-      setKeyboardVisible(true);
-    });
+    const showSubscription = Keyboard.addListener(
+      showEvent,
+      () => setKeyboardVisible(true)
+    );
 
-    const hideSubscription = Keyboard.addListener(hideEvent, () => {
-      setKeyboardVisible(false);
-    });
+    const hideSubscription = Keyboard.addListener(
+      hideEvent,
+      () => setKeyboardVisible(false)
+    );
 
     return () => {
       showSubscription.remove();
@@ -198,32 +226,91 @@ export default function ConversationScreen({ route }) {
       try {
         const token = await SecureStore.getItemAsync("token");
 
-        if (!isMounted || !token || !SOCKET_URL) return;
+        if (!isMounted) return;
+
+        if (!token) {
+          console.log(
+            "Messaging socket: Authentication token not found."
+          );
+          return;
+        }
+
+        if (!SOCKET_URL) {
+          console.log(
+            "Messaging socket: Socket URL is missing."
+          );
+          return;
+        }
+
+        console.log(
+          "Connecting to messaging socket:",
+          SOCKET_URL
+        );
 
         socket = io(SOCKET_URL, {
           auth: { token },
-          transports: ["websocket"],
+
+          transports: ["polling", "websocket"],
+          upgrade: true,
+          rememberUpgrade: false,
+
           reconnection: true,
           reconnectionAttempts: Infinity,
           reconnectionDelay: 1000,
+          reconnectionDelayMax: 5000,
+
+          timeout: 20000,
+          autoConnect: true,
         });
 
         socketRef.current = socket;
 
         socket.on("connect", () => {
+          console.log(
+            "Messaging socket connected:",
+            socket.id
+          );
+
           if (isMounted) {
             setSocketConnected(true);
           }
         });
 
-        socket.on("disconnect", () => {
+        socket.on("messaging:authenticated", (payload) => {
+          console.log(
+            "Messaging authentication:",
+            payload?.success
+          );
+        });
+
+        socket.on("disconnect", (reason) => {
+          console.log(
+            "Messaging socket disconnected:",
+            reason
+          );
+
           if (isMounted) {
             setSocketConnected(false);
           }
         });
 
         socket.on("connect_error", (err) => {
-          console.log("Messaging socket error:", err.message);
+          console.log(
+            "========== MESSAGING SOCKET ERROR =========="
+          );
+
+          console.log("Message:", err.message);
+          console.log("Description:", err.description);
+          console.log("Context:", err.context);
+          console.log(
+            "Transport:",
+            socket.io.engine?.transport?.name
+          );
+          console.log("Socket URL:", SOCKET_URL);
+
+          console.log(
+            "============================================"
+          );
 
           if (isMounted) {
             setSocketConnected(false);
@@ -232,7 +319,8 @@ export default function ConversationScreen({ route }) {
 
         socket.on("message:new", async (payload) => {
           if (
-            getId(payload?.conversationId) !== getId(conversationId)
+            getId(payload?.conversationId) !==
+            getId(conversationId)
           ) {
             return;
           }
@@ -243,16 +331,24 @@ export default function ConversationScreen({ route }) {
 
           addMessage(incomingMessage);
 
-          if (getId(incomingMessage.sender) !== currentUserId) {
+          if (
+            getId(incomingMessage.sender) !== currentUserId
+          ) {
             try {
               await markConversationRead(conversationId);
             } catch (err) {
-              console.log("Unable to update read status:", err.message);
+              console.log(
+                "Unable to update read status:",
+                err.message
+              );
             }
           }
         });
       } catch (err) {
-        console.log("Messaging socket connection:", err.message);
+        console.log(
+          "Messaging socket initialization failed:",
+          err.message
+        );
       }
     };
 
@@ -260,8 +356,14 @@ export default function ConversationScreen({ route }) {
 
     return () => {
       isMounted = false;
-      socket?.disconnect();
+
+      if (socket) {
+        socket.removeAllListeners();
+        socket.disconnect();
+      }
+
       socketRef.current = null;
+      setSocketConnected(false);
     };
   }, [conversationId, currentUserId, addMessage]);
 
@@ -275,7 +377,10 @@ export default function ConversationScreen({ route }) {
     setError("");
 
     try {
-      const response = await sendMessage(conversationId, content);
+      const response = await sendMessage(
+        conversationId,
+        content
+      );
 
       if (!response?.success || !response?.data) {
         throw new Error(
@@ -287,7 +392,9 @@ export default function ConversationScreen({ route }) {
       setMessageText("");
 
       setTimeout(() => {
-        listRef.current?.scrollToEnd({ animated: true });
+        listRef.current?.scrollToEnd({
+          animated: true,
+        });
       }, 100);
     } catch (err) {
       setError(getErrorMessage(err));
@@ -296,6 +403,7 @@ export default function ConversationScreen({ route }) {
     }
   };
 
+  // Format message time.
   const formatMessageTime = (date) => {
     if (!date) return "";
 
@@ -311,19 +419,24 @@ export default function ConversationScreen({ route }) {
 
   // Render individual messages.
   const renderMessage = ({ item }) => {
-    const isMine = getId(item.sender) === currentUserId;
+    const isMine =
+      getId(item.sender) === currentUserId;
 
     return (
       <View
         style={[
           styles.messageRow,
-          isMine ? styles.myMessageRow : styles.theirMessageRow,
+          isMine
+            ? styles.myMessageRow
+            : styles.theirMessageRow,
         ]}
       >
         <View
           style={[
             styles.messageBubble,
-            isMine ? styles.myMessageBubble : styles.theirMessageBubble,
+            isMine
+              ? styles.myMessageBubble
+              : styles.theirMessageBubble,
           ]}
         >
           <Text
@@ -362,13 +475,16 @@ export default function ConversationScreen({ route }) {
     member?.firstName?.charAt(0)?.toUpperCase() || "J";
 
   return (
-    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
+    <SafeAreaView
+      style={styles.container}
+      edges={["top", "bottom"]}
+    >
       <KeyboardAvoidingView
         style={styles.keyboardContainer}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         keyboardVerticalOffset={0}
       >
-        {/* Modern conversation header */}
+        {/* Conversation header */}
         <View style={styles.header}>
           <Pressable
             onPress={() => navigation.goBack()}
@@ -399,7 +515,10 @@ export default function ConversationScreen({ route }) {
           </View>
 
           <View style={styles.headerDetails}>
-            <Text style={styles.headerName} numberOfLines={1}>
+            <Text
+              style={styles.headerName}
+              numberOfLines={1}
+            >
               {getFullName(member)}
             </Text>
 
@@ -407,9 +526,11 @@ export default function ConversationScreen({ route }) {
               <View
                 style={[
                   styles.statusDot,
-                  socketConnected && styles.statusDotConnected,
+                  socketConnected &&
+                    styles.statusDotConnected,
                 ]}
               />
+
               <Text style={styles.connectionStatus}>
                 {socketConnected
                   ? "Connected"
@@ -427,6 +548,7 @@ export default function ConversationScreen({ route }) {
           </View>
         </View>
 
+        {/* Error message */}
         {error ? (
           <Pressable
             style={styles.errorContainer}
@@ -437,7 +559,11 @@ export default function ConversationScreen({ route }) {
               size={17}
               color={COLORS.danger}
             />
-            <Text style={styles.errorText}>{error}</Text>
+
+            <Text style={styles.errorText}>
+              {error}
+            </Text>
+
             <Ionicons
               name="close"
               size={17}
@@ -446,61 +572,71 @@ export default function ConversationScreen({ route }) {
           </Pressable>
         ) : null}
 
-        {/* Messages area with background image */}
-        {loading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={COLORS.primary} />
-            <Text style={styles.loadingText}>Loading messages...</Text>
-          </View>
-        ) : (
-          <ImageBackground
-            source={CHAT_BACKGROUND}
-            style={styles.messagesBackground}
-            imageStyle={styles.backgroundImage}
-            resizeMode="cover"
-          >
-            <View style={styles.backgroundOverlay} />
+        
+{/* Messages area */}
+{loading ? (
+  <View style={styles.loadingContainer}>
+    <ActivityIndicator size="large" color={COLORS.primary} />
+    <Text style={styles.loadingText}>Loading messages...</Text>
+  </View>
+) : (
+  <View style={styles.messagesBackground}>
+    <Image
+      source={CHAT_BACKGROUND}
+      style={styles.backgroundImage}
+      resizeMode="cover"
+      pointerEvents="none"
+    />
 
-            <FlatList
-              ref={listRef}
-              data={messages}
-              keyExtractor={(item) => getId(item._id)}
-              renderItem={renderMessage}
-              contentContainerStyle={styles.messagesList}
-              keyboardShouldPersistTaps="handled"
-              keyboardDismissMode="interactive"
-              onContentSizeChange={() =>
-                listRef.current?.scrollToEnd({ animated: true })
-              }
-              ListEmptyComponent={
-                <View style={styles.emptyContainer}>
-                  <View style={styles.emptyIcon}>
-                    <Ionicons
-                      name="chatbubbles-outline"
-                      size={32}
-                      color={COLORS.primary}
-                    />
-                  </View>
+    <View
+      pointerEvents="none"
+      style={styles.backgroundOverlay}
+    />
 
-                  <Text style={styles.emptyTitle}>
-                    Start a conversation
-                  </Text>
-
-                  <Text style={styles.emptyText}>
-                    Send a message to {member?.firstName || "this member"}.
-                    Your conversation starts here.
-                  </Text>
-                </View>
-              }
+    <FlatList
+      ref={listRef}
+      data={messages}
+      keyExtractor={(item, index) =>
+        getId(item._id) || `message-${index}`
+      }
+      renderItem={renderMessage}
+      contentContainerStyle={styles.messagesList}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      onContentSizeChange={() =>
+        listRef.current?.scrollToEnd({ animated: true })
+      }
+      ListEmptyComponent={
+        <View style={styles.emptyContainer}>
+          <View style={styles.emptyIcon}>
+            <Ionicons
+              name="chatbubbles-outline"
+              size={32}
+              color={COLORS.primary}
             />
-          </ImageBackground>
-        )}
+          </View>
 
-        {/* Modern message composer */}
+          <Text style={styles.emptyTitle}>
+            Start a conversation
+          </Text>
+
+          <Text style={styles.emptyText}>
+            Send a message to {member?.firstName || "this member"}.
+            Your conversation starts here.
+          </Text>
+        </View>
+      }
+    />
+  </View>
+)}
+
+
+        {/* Message composer */}
         <View
           style={[
             styles.composer,
-            keyboardVisible && styles.composerKeyboardOpen,
+            keyboardVisible &&
+              styles.composerKeyboardOpen,
           ]}
         >
           <View style={styles.inputWrapper}>
@@ -521,13 +657,17 @@ export default function ConversationScreen({ route }) {
           <Pressable
             style={[
               styles.sendButton,
-              (!messageText.trim() || sending) && styles.sendButtonDisabled,
+              (!messageText.trim() || sending) &&
+                styles.sendButtonDisabled,
             ]}
             onPress={handleSendMessage}
             disabled={!messageText.trim() || sending}
           >
             {sending ? (
-              <ActivityIndicator color={COLORS.white} size="small" />
+              <ActivityIndicator
+                color={COLORS.white}
+                size="small"
+              />
             ) : (
               <Ionicons
                 name="send"
@@ -643,18 +783,28 @@ const styles = StyleSheet.create({
   },
 
   messagesBackground: {
+  flex: 1,
+  position: "relative",
+  backgroundColor: "#EDF3F1",
+  overflow: "hidden",
+},
+
+  messageList: {
     flex: 1,
-    backgroundColor: "#EDF3F1",
+    zIndex: 1,
   },
 
   backgroundImage: {
-    opacity: 0.19,
-  },
+  ...StyleSheet.absoluteFillObject,
+  width: undefined,
+  height: undefined,
+  opacity: 0.19,
+},
 
   backgroundOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(255,255,255,0.73)",
-  },
+  ...StyleSheet.absoluteFillObject,
+  backgroundColor: "rgba(255,255,255,0.73)",
+},
 
   messagesList: {
     paddingHorizontal: SIZES.md,

@@ -136,6 +136,7 @@ export default function MessagesScreen({ navigation }) {
     }, [loadConversations])
   );
 
+  
   // Connect to the messaging socket.
   useEffect(() => {
     let socket;
@@ -145,32 +146,77 @@ export default function MessagesScreen({ navigation }) {
       try {
         const token = await SecureStore.getItemAsync("token");
 
-        if (!mounted || !token || !SOCKET_URL) return;
+        if (!mounted) return;
+
+        if (!token) {
+          console.log("Messages socket: Authentication token not found.");
+          return;
+        }
+
+        if (!SOCKET_URL) {
+          console.log("Messages socket: Socket URL is missing.");
+          return;
+        }
+
+        console.log("Connecting Messages socket:", SOCKET_URL);
 
         socket = io(SOCKET_URL, {
           auth: { token },
-          transports: ["websocket"],
+
+          // Allow polling first, then upgrade to WebSocket.
+          transports: ["polling", "websocket"],
+          upgrade: true,
+          rememberUpgrade: false,
+
           reconnection: true,
           reconnectionAttempts: Infinity,
           reconnectionDelay: 1000,
+          reconnectionDelayMax: 5000,
+          timeout: 20000,
+          autoConnect: true,
         });
 
         socketRef.current = socket;
 
         socket.on("connect", () => {
+          console.log("Messages socket connected:", socket.id);
+
           if (mounted) {
             setSocketConnected(true);
             loadConversations(false, true);
           }
         });
 
-        socket.on("disconnect", () => {
-          if (mounted) setSocketConnected(false);
+        socket.on("messaging:authenticated", (payload) => {
+          console.log(
+            "Messages socket authenticated:",
+            payload?.success
+          );
+        });
+
+        socket.on("disconnect", (reason) => {
+          console.log("Messages socket disconnected:", reason);
+
+          if (mounted) {
+            setSocketConnected(false);
+          }
         });
 
         socket.on("connect_error", (err) => {
-          console.log("Messages socket error:", err.message);
-          if (mounted) setSocketConnected(false);
+          console.log("========== MESSAGES SOCKET ERROR ==========");
+          console.log("Message:", err.message);
+          console.log("Description:", err.description);
+          console.log("Context:", err.context);
+          console.log(
+            "Transport:",
+            socket.io.engine?.transport?.name
+          );
+          console.log("Socket URL:", SOCKET_URL);
+          console.log("===========================================");
+
+          if (mounted) {
+            setSocketConnected(false);
+          }
         });
 
         // Incoming message: update the conversation list immediately.
@@ -180,7 +226,10 @@ export default function MessagesScreen({ navigation }) {
           }
         });
       } catch (err) {
-        console.log("Unable to connect messaging socket:", err.message);
+        console.log(
+          "Messages socket initialization failed:",
+          err.message
+        );
       }
     };
 
@@ -188,49 +237,17 @@ export default function MessagesScreen({ navigation }) {
 
     return () => {
       mounted = false;
-      socket?.disconnect();
+
+      if (socket) {
+        socket.removeAllListeners();
+        socket.disconnect();
+      }
+
       socketRef.current = null;
+      setSocketConnected(false);
     };
   }, [loadConversations]);
 
-  // Search JVP members.
-  useEffect(() => {
-    const query = searchText.trim();
-
-    if (query.length < 2) {
-      setSearchResults([]);
-      setSearching(false);
-      return undefined;
-    }
-
-    let cancelled = false;
-
-    const timer = setTimeout(async () => {
-      setSearching(true);
-
-      try {
-        const response = await searchMembers(query);
-
-        if (!cancelled) {
-          setSearchResults(
-            Array.isArray(response?.data) ? response.data : []
-          );
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setSearchResults([]);
-          setError(getErrorMessage(err));
-        }
-      } finally {
-        if (!cancelled) setSearching(false);
-      }
-    }, 400);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [searchText]);
 
   // Start a new conversation.
   const openConversation = async (member) => {

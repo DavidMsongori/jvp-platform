@@ -22,6 +22,14 @@ import ArticleDetailsScreen from "../screens/community/ArticleDetailsScreen";
 import EventDetailsScreen from "../screens/programmes/EventDetailsScreen";
 import ConversationScreen from "../screens/messages/ConversationScreen";
 
+
+
+import LeadershipDirectoryScreen from "../screens/leadership/LeadershipDirectoryScreen";
+import CountyLeadershipScreen from "../screens/leadership/CountyLeadershipScreen";
+import RegionalLeadershipScreen from "../screens/leadership/RegionalLeadershipScreen";
+import LeaderProfileScreen from "../screens/leadership/LeaderProfileScreen";
+
+
 import { useAuth } from "../context/AuthContext";
 import { COLORS } from "../constants/theme";
 
@@ -125,11 +133,38 @@ export default function RootNavigator() {
             options={{ title: "JVP News" }}
           />
 
+
           <Stack.Screen
             name="EventDetails"
             component={EventDetailsScreen}
             options={{ title: "Event Details" }}
           />
+
+
+<Stack.Screen
+  name="LeadershipDirectory"
+  component={LeadershipDirectoryScreen}
+  options={{ title: "JVP Leadership" }}
+/>
+
+<Stack.Screen
+  name="CountyLeadership"
+  component={CountyLeadershipScreen}
+  options={{ title: "County Leadership" }}
+/>
+
+<Stack.Screen
+  name="RegionalLeadership"
+  component={RegionalLeadershipScreen}
+  options={{ title: "Regional Leadership" }}
+/>
+
+<Stack.Screen
+  name="LeaderProfile"
+  component={LeaderProfileScreen}
+  options={{ title: "Leader Profile" }}
+/>
+
 
           <Stack.Screen
             name="Conversation"

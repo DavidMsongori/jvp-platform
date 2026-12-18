@@ -6,6 +6,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
+
 import * as SecureStore from "expo-secure-store";
 import authService from "../services/authService";
 
@@ -22,6 +23,10 @@ export function AuthProvider({ children }) {
 
   const requiresMembershipPayment =
     Boolean(member) && !hasActiveMembership;
+
+  /* ==========================================
+     REFRESH USER
+  ========================================== */
 
   const refreshUser = useCallback(async () => {
     try {
@@ -41,10 +46,16 @@ export function AuthProvider({ children }) {
     } catch (error) {
       setUser(null);
       setMember(null);
+
       await SecureStore.deleteItemAsync("token");
+
       throw error;
     }
   }, []);
+
+  /* ==========================================
+     SIGN IN
+  ========================================== */
 
   const signIn = useCallback(async (credentials) => {
     const response = await authService.login(credentials);
@@ -55,22 +66,35 @@ export function AuthProvider({ children }) {
 
     const data = response.data;
 
+    // Save access token for API and Socket.IO authentication.
+    await SecureStore.setItemAsync("token", data.token);
+
     setUser(data.user || data.member?.user || null);
     setMember(data.member || null);
 
     return response;
   }, []);
 
-  const completeAuthentication = useCallback((response) => {
+  /* ==========================================
+     COMPLETE AUTHENTICATION
+  ========================================== */
+
+  const completeAuthentication = useCallback(async (response) => {
     if (!response?.data?.token) {
       throw new Error("Authentication token was not received.");
     }
 
     const data = response.data;
 
+    await SecureStore.setItemAsync("token", data.token);
+
     setUser(data.user || data.member?.user || null);
     setMember(data.member || null);
   }, []);
+
+  /* ==========================================
+     SIGN OUT
+  ========================================== */
 
   const signOut = useCallback(async () => {
     try {
@@ -78,8 +102,14 @@ export function AuthProvider({ children }) {
     } finally {
       setUser(null);
       setMember(null);
+
+      await SecureStore.deleteItemAsync("token");
     }
   }, []);
+
+  /* ==========================================
+     RESTORE SESSION
+  ========================================== */
 
   useEffect(() => {
     const restoreSession = async () => {
@@ -98,6 +128,10 @@ export function AuthProvider({ children }) {
 
     restoreSession();
   }, [refreshUser]);
+
+  /* ==========================================
+     CONTEXT VALUE
+  ========================================== */
 
   const value = {
     user,
