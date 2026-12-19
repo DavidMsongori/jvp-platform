@@ -1,10 +1,10 @@
-
+﻿
 import "./Pillars.css";
 
-import about1 from "../../assets/about/about1.jpg";
-import about2 from "../../assets/about/about2.jpg";
-import about3 from "../../assets/about/about3.jpg";
-import about4 from "../../assets/about/about4.jpg";
+import about1 from "../../assets/about/about1.webp";
+import about2 from "../../assets/about/about2.webp";
+import about3 from "../../assets/about/about3.webp";
+import about4 from "../../assets/about/about4.webp";
 
 const pillars = [
   {
@@ -69,8 +69,6 @@ function Pillars() {
   return (
     <section className="pillars">
       <div className="pillars-container">
-
-        {/* Section Introduction */}
         <div className="pillars-header">
           <span className="pillars-eyebrow">
             WHAT DRIVES US
@@ -88,7 +86,6 @@ function Pillars() {
           </p>
         </div>
 
-        {/* Pillars Grid */}
         <div className="pillars-grid">
           {pillars.map((pillar) => (
             <article
@@ -102,6 +99,7 @@ function Pillars() {
                   className="pillar-image"
                   loading="lazy"
                 />
+
                 <span className="pillar-number">
                   {pillar.number}
                 </span>
@@ -114,10 +112,10 @@ function Pillars() {
             </article>
           ))}
         </div>
-
       </div>
     </section>
   );
 }
 
 export default Pillars;
+

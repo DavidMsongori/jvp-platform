@@ -1,28 +1,27 @@
 
-/* ==========================================================
-   JVP CONNECT NAVBAR
-   COMPACT RESPONSIVE STYLESHEET
-   Desktop | Tablet | Mobile
-========================================================== */
+/* =========================================
+   JVP CONNECT — PREMIUM NAVIGATION
+   Navy | Gold | White
+========================================= */
 
 :root {
-  --navbar-height: 78px;
-  --navbar-tablet-height: 72px;
+  --navbar-height: 82px;
+  --navbar-tablet-height: 74px;
   --navbar-mobile-height: 66px;
 
-  --jvp-blue: #004b8d;
-  --jvp-blue-light: #0076c9;
+  --jvp-blue: #032F5E;
+  --jvp-blue-light: #164B7D;
+  --jvp-gold: #DDB32F;
 
-  --navbar-text: #1e293b;
-  --navbar-muted: #64748b;
-
-  --navbar-white: #ffffff;
-  --navbar-border: #edf2f7;
+  --navbar-text: #142235;
+  --navbar-muted: #64748B;
+  --navbar-white: #FFFFFF;
+  --navbar-border: #E5EAF0;
 }
 
-/* ==========================================================
-   ROOT NAVBAR
-========================================================== */
+/* =========================================
+   NAVBAR
+========================================= */
 
 .navbar {
   position: fixed;
@@ -32,47 +31,46 @@
   height: var(--navbar-height);
   z-index: 1000;
 
-  background: transparent;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid transparent;
 
   transition:
-    background .35s ease,
-    box-shadow .35s ease,
-    backdrop-filter .35s ease;
+    background 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .navbar.scrolled {
-  background: rgba(255, 255, 255, .97);
+  background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(16px);
 
-  box-shadow: 0 8px 25px rgba(15, 23, 42, .09);
+  border-bottom-color: var(--navbar-border);
+  box-shadow: 0 8px 28px rgba(3, 47, 94, 0.09);
 }
 
-/* ==========================================================
-   NAVBAR CONTAINER
-========================================================== */
+/* =========================================
+   CONTAINER
+========================================= */
 
 .navbar-container {
   width: min(1400px, 94%);
   height: 100%;
-  min-height: var(--navbar-height);
-
   margin: 0 auto;
 
   display: flex;
   align-items: center;
   justify-content: flex-start;
-
   gap: 0;
 }
 
-/* ==========================================================
+/* =========================================
    LOGO
-========================================================== */
+========================================= */
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
 
   min-width: 0;
   flex: 0 0 auto;
@@ -81,8 +79,8 @@
 }
 
 .logo img {
-  width: 48px;
-  height: 48px;
+  width: 49px;
+  height: 49px;
 
   flex-shrink: 0;
   object-fit: contain;
@@ -97,27 +95,28 @@
 
   color: var(--jvp-blue);
 
-  font-size: 1.15rem;
-  font-weight: 800;
+  font-size: 1.13rem;
+  font-weight: 850;
   line-height: 1.1;
+  letter-spacing: -0.4px;
 
   white-space: nowrap;
 }
 
 .logo span {
   display: block;
-
-  margin-top: 3px;
+  margin-top: 4px;
 
   color: var(--navbar-muted);
 
-  font-size: .69rem;
+  font-size: 0.68rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-/* ==========================================================
+/* =========================================
    DESKTOP NAVIGATION
-========================================================== */
+========================================= */
 
 .nav-links {
   display: flex;
@@ -127,57 +126,53 @@
   flex: 1 1 auto;
   min-width: 0;
 
-  gap: 1.3rem;
-  margin-left: 1.5rem;
+  gap: 1.15rem;
+  margin-left: 1.7rem;
   margin-right: 1rem;
 }
-
-/* Main navigation links */
 
 .nav-links > a {
   position: relative;
 
-  padding: 7px 0;
+  padding: 9px 0;
 
   color: var(--navbar-text);
 
-  font-size: .86rem;
-  font-weight: 600;
+  font-size: 0.83rem;
+  font-weight: 650;
 
-  text-decoration: none;
   white-space: nowrap;
 
-  transition: color .3s ease;
+  transition: color 0.25s ease;
 }
 
 .nav-links > a:hover {
   color: var(--jvp-blue);
 }
 
-/* Navigation underline */
-
 .nav-links > a::after {
   content: "";
 
   position: absolute;
   left: 0;
-  bottom: 0;
+  bottom: 2px;
 
   width: 0;
-  height: 2px;
+  height: 3px;
 
-  background: var(--jvp-blue);
+  border-radius: 5px;
+  background: var(--jvp-gold);
 
-  transition: width .3s ease;
+  transition: width 0.25s ease;
 }
 
 .nav-links > a:hover::after {
   width: 100%;
 }
 
-/* ==========================================================
+/* =========================================
    DROPDOWN
-========================================================== */
+========================================= */
 
 .dropdown {
   position: relative;
@@ -187,9 +182,9 @@
 .dropdown-toggle {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 
-  padding: 7px 0;
+  padding: 9px 0;
 
   border: none;
   background: transparent;
@@ -197,13 +192,13 @@
   color: var(--navbar-text);
 
   font-family: inherit;
-  font-size: .86rem;
-  font-weight: 600;
+  font-size: 0.83rem;
+  font-weight: 650;
 
-  cursor: pointer;
   white-space: nowrap;
+  cursor: pointer;
 
-  transition: color .3s ease;
+  transition: color 0.25s ease;
 }
 
 .dropdown-toggle:hover {
@@ -211,30 +206,27 @@
 }
 
 .dropdown-icon {
-  font-size: .65rem;
-  transition: transform .3s ease;
+  font-size: 0.65rem;
+  transition: transform 0.25s ease;
 }
 
 .dropdown-icon.rotate {
   transform: rotate(180deg);
 }
 
-/* Desktop dropdown menu */
-
 .dropdown-menu {
   position: absolute;
-
-  top: calc(100% + 14px);
+  top: calc(100% + 15px);
   left: 50%;
 
-  width: 195px;
+  width: 205px;
 
   transform: translateX(-50%) translateY(-8px);
 
-  background: var(--navbar-white);
+  background: #FFFFFF;
 
   border: 1px solid var(--navbar-border);
-  border-radius: 13px;
+  border-radius: 12px;
 
   overflow: hidden;
 
@@ -242,12 +234,12 @@
   visibility: hidden;
   pointer-events: none;
 
-  box-shadow: 0 15px 35px rgba(15, 23, 42, .12);
+  box-shadow: 0 18px 40px rgba(3, 47, 94, 0.14);
 
   transition:
-    opacity .25s ease,
-    visibility .25s ease,
-    transform .25s ease;
+    opacity 0.25s ease,
+    visibility 0.25s ease,
+    transform 0.25s ease;
 }
 
 .dropdown-menu.show {
@@ -260,125 +252,109 @@
 
 .dropdown-menu a {
   display: block;
-
-  padding: 11px 16px;
+  padding: 12px 17px;
 
   color: #334155;
 
-  font-size: .84rem;
-  font-weight: 500;
-
-  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 550;
 
   transition:
-    background .25s ease,
-    color .25s ease,
-    padding-left .25s ease;
+    background 0.2s ease,
+    color 0.2s ease,
+    padding-left 0.2s ease;
 }
 
 .dropdown-menu a:hover {
-  padding-left: 22px;
+  padding-left: 23px;
 
-  background: #f8fafc;
+  background: #F5F7FA;
   color: var(--jvp-blue);
 }
 
-/* ==========================================================
-   NAVBAR ACTIONS
-   LOGIN AND JOIN JVP STAY ON THE RIGHT
-========================================================== */
+/* =========================================
+   DESKTOP ACTIONS
+========================================= */
 
 .navbar-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
 
-  gap: 9px;
+  gap: 10px;
 
   flex: 0 0 auto;
   margin-left: auto;
 }
-
-/* ==========================================================
-   DESKTOP LOGIN BUTTON
-========================================================== */
 
 .login-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 
-  padding: 8px 16px;
+  padding: 9px 18px;
 
   border: 1.5px solid var(--jvp-blue);
-  border-radius: 999px;
+  border-radius: 8px;
 
   color: var(--jvp-blue);
 
-  font-size: .82rem;
-  font-weight: 700;
-
-  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 750;
   white-space: nowrap;
 
   transition:
-    background .3s ease,
-    color .3s ease;
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
 }
 
 .login-btn:hover {
   background: var(--jvp-blue);
-  color: var(--navbar-white);
+  color: #FFFFFF;
+  transform: translateY(-2px);
 }
-
-/* ==========================================================
-   DESKTOP JOIN BUTTON
-========================================================== */
 
 .join-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
 
-  padding: 9px 17px;
+  padding: 10px 18px;
 
-  border-radius: 999px;
+  border: 1px solid var(--jvp-gold);
+  border-radius: 8px;
 
-  background: linear-gradient(
-    135deg,
-    var(--jvp-blue),
-    var(--jvp-blue-light)
-  );
+  background: var(--jvp-gold);
+  color: var(--jvp-blue);
 
-  color: var(--navbar-white);
-
-  font-size: .82rem;
-  font-weight: 700;
-
-  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 800;
   white-space: nowrap;
 
-  box-shadow: 0 7px 18px rgba(0, 75, 141, .22);
+  box-shadow: 0 6px 16px rgba(221, 179, 47, 0.2);
 
   transition:
-    transform .3s ease,
-    box-shadow .3s ease;
+    transform 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .join-btn:hover {
+  background: #EBC64C;
   transform: translateY(-2px);
 
-  box-shadow: 0 12px 25px rgba(0, 75, 141, .3);
+  box-shadow: 0 9px 20px rgba(221, 179, 47, 0.3);
 }
 
 .join-btn svg {
-  font-size: .85rem;
+  font-size: 0.85rem;
 }
 
-/* ==========================================================
-   HAMBURGER BUTTON
-========================================================== */
+/* =========================================
+   MOBILE MENU BUTTON
+========================================= */
 
 .menu-btn {
   display: none;
@@ -391,50 +367,38 @@
 
   padding: 0;
 
-  border: 0;
+  border: 1px solid var(--navbar-border);
   border-radius: 9px;
 
-  background: transparent;
+  background: #FFFFFF;
   color: var(--jvp-blue);
 
-  font-size: 1.5rem;
-  line-height: 1;
+  font-size: 1.45rem;
 
   cursor: pointer;
   flex-shrink: 0;
 
-  z-index: 1200;
-
   transition:
-    background .25s ease,
-    color .25s ease,
-    transform .25s ease;
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .menu-btn:hover {
-  background: rgba(0, 75, 141, .08);
-  color: var(--jvp-blue-light);
+  background: var(--jvp-blue);
+  color: #FFFFFF;
 }
-
-/* ==========================================================
-   MOBILE ACTIONS
-========================================================== */
 
 .mobile-actions {
   display: none;
 }
 
-/* ==========================================================
-   LARGE LAPTOPS
-========================================================== */
+/* =========================================
+   LAPTOPS
+========================================= */
 
 @media (max-width: 1200px) {
   .navbar-container {
     width: 96%;
-  }
-
-  .logo {
-    gap: 8px;
   }
 
   .logo img {
@@ -443,42 +407,34 @@
   }
 
   .logo h2 {
-    font-size: 1.05rem;
+    font-size: 1.03rem;
   }
 
   .logo span {
-    font-size: .64rem;
+    font-size: 0.62rem;
   }
 
   .nav-links {
-    gap: .85rem;
+    gap: 0.8rem;
     margin-left: 1rem;
-    margin-right: .65rem;
+    margin-right: 0.6rem;
   }
 
   .nav-links > a,
   .dropdown-toggle {
-    font-size: .79rem;
+    font-size: 0.76rem;
   }
 
-  .login-btn {
-    padding: 7px 12px;
-    font-size: .76rem;
-  }
-
+  .login-btn,
   .join-btn {
-    padding: 8px 13px;
-    font-size: .76rem;
-  }
-
-  .navbar-actions {
-    gap: 6px;
+    padding: 8px 12px;
+    font-size: 0.75rem;
   }
 }
 
-/* ==========================================================
-   TABLETS AND PHONES
-========================================================== */
+/* =========================================
+   TABLETS AND MOBILE
+========================================= */
 
 @media (max-width: 992px) {
   .navbar {
@@ -487,14 +443,10 @@
 
   .navbar-container {
     width: 94%;
-    min-height: var(--navbar-tablet-height);
   }
-
-  /* Logo */
 
   .logo {
     flex: 1 1 auto;
-    min-width: 0;
     gap: 9px;
   }
 
@@ -508,33 +460,17 @@
   }
 
   .logo span {
-    font-size: .66rem;
+    font-size: 0.65rem;
   }
-
-  /* Hide desktop action buttons */
 
   .navbar-actions .login-btn,
   .navbar-actions .join-btn {
     display: none;
   }
 
-  /* Hamburger */
-
   .menu-btn {
     display: flex;
-
-    width: 42px;
-    height: 42px;
-
-    min-width: 42px;
-    min-height: 42px;
-
-    flex: 0 0 42px;
-
-    font-size: 1.5rem;
   }
-
-  /* Mobile navigation panel */
 
   .nav-links {
     position: fixed;
@@ -545,15 +481,12 @@
     width: 100%;
     height: calc(100dvh - var(--navbar-tablet-height));
 
-    padding: 1.15rem 1.4rem;
+    padding: 20px 24px 30px;
 
     display: flex;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-
-    flex: none;
-    min-width: 0;
 
     gap: 0;
     margin: 0;
@@ -561,9 +494,9 @@
     overflow-y: auto;
     overscroll-behavior: contain;
 
-    background: var(--navbar-white);
+    background: #FFFFFF;
 
-    box-shadow: 0 15px 40px rgba(15, 23, 42, .12);
+    box-shadow: 0 18px 35px rgba(3, 47, 94, 0.13);
 
     transform: translateX(100%);
 
@@ -571,8 +504,8 @@
     pointer-events: none;
 
     transition:
-      transform .35s ease,
-      visibility .35s ease;
+      transform 0.3s ease,
+      visibility 0.3s ease;
   }
 
   .nav-links.active {
@@ -582,24 +515,25 @@
     pointer-events: auto;
   }
 
-  /* Mobile links */
-
   .nav-links > a {
     width: 100%;
 
-    padding: 13px 4px;
+    padding: 14px 5px;
 
     border-bottom: 1px solid var(--navbar-border);
 
     color: var(--navbar-text);
-    font-size: .88rem;
+    font-size: 0.9rem;
   }
 
   .nav-links > a::after {
     display: none;
   }
 
-  /* Mobile dropdown */
+  .nav-links > a:hover {
+    color: var(--jvp-blue);
+    background: #F8FAFC;
+  }
 
   .dropdown {
     width: 100%;
@@ -610,11 +544,11 @@
 
     justify-content: space-between;
 
-    padding: 13px 4px;
+    padding: 14px 5px;
 
     border-bottom: 1px solid var(--navbar-border);
 
-    font-size: .88rem;
+    font-size: 0.9rem;
   }
 
   .dropdown-menu {
@@ -634,10 +568,9 @@
     display: none;
 
     border: none;
-    border-radius: 9px;
+    border-radius: 8px;
 
-    background: #f8fafc;
-
+    background: #F5F7FA;
     box-shadow: none;
   }
 
@@ -647,29 +580,25 @@
   }
 
   .dropdown-menu a {
-    padding: 11px 20px;
+    padding: 12px 20px;
+    border-bottom: 1px solid #E5EAF0;
 
-    border-bottom: 1px solid #e5e7eb;
-
-    font-size: .84rem;
+    font-size: 0.86rem;
   }
 
   .dropdown-menu a:last-child {
     border-bottom: none;
   }
 
-  /* Mobile action buttons */
-
   .mobile-actions {
     display: flex;
     flex-direction: column;
+    gap: 11px;
 
-    gap: 10px;
-
-    margin-top: 22px;
+    margin-top: 24px;
     padding-top: 20px;
 
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--navbar-border);
   }
 
   .mobile-login-btn,
@@ -677,66 +606,35 @@
     display: flex;
     align-items: center;
     justify-content: center;
-
-    gap: 8px;
+    gap: 9px;
 
     width: 100%;
-    padding: 11px;
+    padding: 12px;
 
-    border-radius: 999px;
+    border-radius: 8px;
 
-    font-size: .87rem;
-    font-weight: 700;
-
-    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 750;
   }
 
   .mobile-login-btn {
     border: 1.5px solid var(--jvp-blue);
 
-    background: var(--navbar-white);
+    background: #FFFFFF;
     color: var(--jvp-blue);
   }
 
   .mobile-join-btn {
-    background: linear-gradient(
-      135deg,
-      var(--jvp-blue),
-      var(--jvp-blue-light)
-    );
+    border: 1px solid var(--jvp-gold);
 
-    color: var(--navbar-white);
-
-    box-shadow: 0 8px 20px rgba(0, 75, 141, .2);
+    background: var(--jvp-gold);
+    color: var(--jvp-blue);
   }
 }
 
-/* ==========================================================
-   PHONES
-========================================================== */
-
-@media (max-width: 768px) {
-  .navbar-container {
-    width: 94%;
-  }
-
-  .logo img {
-    width: 42px;
-    height: 42px;
-  }
-
-  .logo h2 {
-    font-size: 1rem;
-  }
-
-  .logo span {
-    font-size: .63rem;
-  }
-}
-
-/* ==========================================================
+/* =========================================
    SMALL PHONES
-========================================================== */
+========================================= */
 
 @media (max-width: 576px) {
   .navbar {
@@ -745,7 +643,6 @@
 
   .navbar-container {
     width: 94%;
-    min-height: var(--navbar-mobile-height);
     gap: 8px;
   }
 
@@ -754,12 +651,12 @@
   }
 
   .logo img {
-    width: 38px;
-    height: 38px;
+    width: 39px;
+    height: 39px;
   }
 
   .logo h2 {
-    font-size: .96rem;
+    font-size: 0.96rem;
   }
 
   .logo span {
@@ -771,39 +668,22 @@
   }
 
   .menu-btn {
-    display: flex;
-
     width: 40px;
     height: 40px;
-
-    min-width: 40px;
-    min-height: 40px;
-
-    flex: 0 0 40px;
-
-    font-size: 1.4rem;
+    font-size: 1.35rem;
   }
 
   .nav-links {
     top: var(--navbar-mobile-height);
     height: calc(100dvh - var(--navbar-mobile-height));
 
-    padding: 1rem 1.2rem;
+    padding: 16px 19px 28px;
   }
 }
-
-/* ==========================================================
-   EXTRA SMALL PHONES
-========================================================== */
 
 @media (max-width: 380px) {
   .navbar-container {
     width: 96%;
-    gap: 5px;
-  }
-
-  .logo {
-    gap: 6px;
   }
 
   .logo img {
@@ -812,25 +692,19 @@
   }
 
   .logo h2 {
-    font-size: .9rem;
+    font-size: 0.9rem;
   }
 
   .menu-btn {
     width: 38px;
     height: 38px;
-
-    min-width: 38px;
-    min-height: 38px;
-
-    flex-basis: 38px;
-
-    font-size: 1.3rem;
+    font-size: 1.25rem;
   }
 }
 
-/* ==========================================================
-   ELECTIONS NAVIGATION LINK
-========================================================== */
+/* =========================================
+   EXISTING ELECTIONS LINK SUPPORT
+========================================= */
 
 .elections-nav-link {
   position: relative;
@@ -846,25 +720,26 @@
   width: 0;
   height: 2px;
 
-  background: var(--jvp-blue);
+  background: var(--jvp-gold);
 
-  transition: width .25s ease;
+  transition: width 0.25s ease;
 }
 
 .elections-nav-link:hover::after {
   width: 100%;
 }
 
-/* ==========================================================
+/* =========================================
    ACCESSIBILITY
-========================================================== */
+========================================= */
 
 @media (prefers-reduced-motion: reduce) {
   .navbar,
   .nav-links,
   .dropdown-menu,
   .dropdown-icon,
-  .menu-btn {
+  .menu-btn,
+  .join-btn {
     transition: none !important;
   }
 }

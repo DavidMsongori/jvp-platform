@@ -1,5 +1,10 @@
+
 import { useEffect, useMemo } from "react";
-import { CalendarDays, MapPin, ArrowRight } from "lucide-react";
+import {
+  CalendarDays,
+  MapPin,
+  ArrowRight,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { useEvent } from "../../context/EventContext";
@@ -42,8 +47,8 @@ function formatDate(event) {
 }
 
 /**
- * Safely converts both old string locations
- * and the new structured location object.
+ * Supports both legacy string locations
+ * and structured location objects.
  */
 function getLocation(event) {
   const location =
@@ -55,12 +60,10 @@ function getLocation(event) {
     return "Coast Region";
   }
 
-  // Old event format
   if (typeof location === "string") {
     return location;
   }
 
-  // New event format
   if (typeof location === "object") {
     return (
       location?.name ||
@@ -98,12 +101,9 @@ function Events() {
   } = useEvent();
 
   /*
-   * IMPORTANT:
-   * Keep this effect with an empty dependency array.
-   *
-   * loadEvents may be recreated by EventContext when its
-   * internal state changes. Including it in the dependency
-   * array can therefore cause an infinite fetch loop.
+   * Keep this effect running only once.
+   * Including loadEvents in dependencies could
+   * cause repeated requests if its reference changes.
    */
   useEffect(() => {
     let mounted = true;
@@ -135,7 +135,6 @@ function Events() {
       mounted = false;
     };
 
-    // Intentionally runs only once when the homepage mounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -156,9 +155,10 @@ function Events() {
     >
       <div className="home-events__container">
 
-        {/* Header */}
+        {/* SECTION HEADER */}
         <div className="home-events__header">
-          <div>
+
+          <div className="home-events__heading">
             <span className="home-events__eyebrow">
               WHAT'S HAPPENING
             </span>
@@ -178,25 +178,35 @@ function Events() {
             className="home-events__view-all"
           >
             View all events
-            <ArrowRight size={16} />
+            <ArrowRight size={17} />
           </Link>
+
         </div>
 
-        {/* Loading */}
+        {/* LOADING STATE */}
         {loading ? (
           <div
             className="home-events__loading"
             aria-label="Loading events"
+            aria-busy="true"
           >
-            <span />
-            <span />
-            <span />
+            {[1, 2, 3].map((item) => (
+              <div
+                className="home-events__skeleton"
+                key={item}
+              >
+                <span />
+                <span />
+                <span />
+              </div>
+            ))}
           </div>
 
         ) : upcomingEvents.length > 0 ? (
 
-          /* Events */
+          /* UPCOMING EVENTS */
           <div className="home-events__grid">
+
             {upcomingEvents.map((event, index) => {
               const date = formatDate(event);
 
@@ -211,8 +221,9 @@ function Events() {
                   }
                 >
 
-                  {/* Date / Featured */}
+                  {/* CARD HEADER */}
                   <div className="home-event-card__top">
+
                     <div className="home-event-card__date">
                       <span>
                         {date.month}
@@ -225,13 +236,16 @@ function Events() {
 
                     {event?.featured && (
                       <span className="home-event-card__featured">
-                        Featured
+                        <span className="home-event-card__featured-dot" />
+                        Featured Event
                       </span>
                     )}
+
                   </div>
 
-                  {/* Content */}
+                  {/* EVENT DETAILS */}
                   <div className="home-event-card__content">
+
                     <h3>
                       {event?.title ||
                         event?.name ||
@@ -239,7 +253,7 @@ function Events() {
                     </h3>
 
                     <div className="home-event-card__location">
-                      <MapPin size={14} />
+                      <MapPin size={16} />
 
                       <span>
                         {getLocation(event)}
@@ -251,31 +265,34 @@ function Events() {
                         {event.description}
                       </p>
                     )}
+
                   </div>
 
-                  {/* Link */}
+                  {/* EVENT LINK */}
                   <Link
                     to={getEventLink(event)}
                     className="home-event-card__link"
                   >
                     View event
-                    <ArrowRight size={15} />
+                    <ArrowRight size={16} />
                   </Link>
 
                 </article>
               );
             })}
+
           </div>
 
         ) : (
 
-          /* Empty */
+          /* EMPTY STATE */
           <div className="home-events__empty">
+
             <div className="home-events__empty-icon">
-              <CalendarDays size={22} />
+              <CalendarDays size={25} />
             </div>
 
-            <div>
+            <div className="home-events__empty-content">
               <h3>
                 No upcoming events
               </h3>
@@ -286,10 +303,14 @@ function Events() {
               </p>
             </div>
 
-            <Link to="/events">
+            <Link
+              to="/events"
+              className="home-events__empty-link"
+            >
               Explore events
-              <ArrowRight size={15} />
+              <ArrowRight size={16} />
             </Link>
+
           </div>
         )}
 

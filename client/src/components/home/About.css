@@ -1,139 +1,237 @@
 
-/* =====================================================
-   JVP ABOUT SECTION
-   Compact | Centered | Pastel Grey-Yellow
-===================================================== */
+/* =========================================================
+   JVP CONNECT — ABOUT SECTION
+   NAVY BLUE | GOLD | WHITE
+========================================================= */
 
 .home-about {
   position: relative;
   width: 100%;
-  padding: 38px 24px 42px;
-  background: #f3f1e5;
-  color: #183b2b;
+
+  padding: 85px 24px 80px;
+
+  background: #ffffff;
+  color: #142235;
+
   overflow: hidden;
   box-sizing: border-box;
 }
 
-/* MAIN CONTAINER */
+/* =========================================================
+   MAIN CONTAINER
+========================================================= */
 
 .home-about__container {
+  position: relative;
+
   width: 100%;
-  max-width: 1120px;
+  max-width: 1250px;
+
   margin: 0 auto;
 }
 
-/* SECTION INTRODUCTION */
+/* =========================================================
+   SECTION INTRODUCTION
+========================================================= */
 
 .home-about__content {
   width: 100%;
-  max-width: 850px;
-  margin: 0 auto;
+  max-width: 900px;
+
+  margin: 0 auto 45px;
+
   text-align: center;
 }
 
 .home-about__eyebrow {
-  display: block;
-  margin: 0 0 9px;
-  color: #16834a;
-  font-size: 0.7rem;
-  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  margin: 0 0 15px;
+  padding: 7px 15px;
+
+  color: #032f5e;
+  background: rgba(221, 179, 47, 0.15);
+
+  border-left: 3px solid #ddb32f;
+  border-radius: 3px;
+
+  font-size: 0.72rem;
+  font-weight: 850;
   letter-spacing: 2px;
-  text-align: center;
 }
 
 .home-about__content h2 {
-  max-width: 800px;
-  margin: 0 auto 10px;
-  color: #173c2b;
-  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
-  line-height: 1.14;
-  letter-spacing: -1.2px;
-  font-weight: 800;
+  max-width: 850px;
+
+  margin: 0 auto 18px;
+
+  color: #032f5e;
+
+  font-size: clamp(2rem, 3.7vw, 3rem);
+  line-height: 1.2;
+  letter-spacing: -1.3px;
+  font-weight: 850;
+
   text-align: center;
 }
 
 .home-about__content h2 span {
-  color: #16834a;
+  color: #c59a20;
 }
 
 .home-about__lead {
-  max-width: 720px;
+  max-width: 780px;
+
   margin: 0 auto;
-  color: #526256;
-  font-size: 0.9rem;
-  line-height: 1.6;
-  font-weight: 500;
+
+  color: #64748b;
+
+  font-size: 1rem;
+  line-height: 1.8;
+  font-weight: 450;
+
   text-align: center;
 }
 
-/* FOCUS AREAS */
+/* =========================================================
+   FOCUS AREAS GRID
+========================================================= */
 
 .home-about__focus {
   display: grid;
+
   grid-template-columns: repeat(4, minmax(0, 1fr));
+
   gap: 22px;
+
   width: 100%;
-  margin: 25px auto 22px;
+  margin: 0 auto 35px;
 }
 
-/* No cards or background panels */
+/* =========================================================
+   FOCUS AREA CARDS
+========================================================= */
 
 .home-about__focus-item {
+  min-width: 0;
+
   display: flex;
   flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  text-align: center;
+
+  overflow: hidden;
+
+  background: #ffffff;
+
+  border: 1px solid #e7edf4;
+  border-radius: 11px;
+
+  box-shadow: 0 5px 20px rgba(3, 47, 94, 0.055);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
 }
 
-/* Smaller images */
+.home-about__focus-item:hover {
+  transform: translateY(-5px);
+
+  border-color: rgba(221, 179, 47, 0.7);
+
+  box-shadow: 0 12px 28px rgba(3, 47, 94, 0.11);
+}
+
+/* =========================================================
+   FOCUS AREA IMAGES
+========================================================= */
 
 .home-about__focus-image {
+  position: relative;
+
   width: 100%;
-  height: 135px;
-  margin-bottom: 11px;
+  height: 175px;
+
   overflow: hidden;
-  border-radius: 8px;
-  background: #e2e2d7;
+
+  background: #edf2f8;
+}
+
+.home-about__focus-image::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    to top,
+    rgba(3, 47, 94, 0.15),
+    transparent 45%
+  );
+
+  pointer-events: none;
 }
 
 .home-about__focus-image img {
   display: block;
+
   width: 100%;
   height: 100%;
+
   object-fit: cover;
+
   transition: transform 0.5s ease;
 }
 
-.home-about__focus-item:hover .home-about__focus-image img {
-  transform: scale(1.04);
+.home-about__focus-item:hover
+.home-about__focus-image img {
+  transform: scale(1.06);
 }
 
-/* Focus area title */
+/* =========================================================
+   FOCUS AREA DETAILS
+========================================================= */
+
+.home-about__focus-details {
+  position: relative;
+
+  flex: 1;
+
+  padding: 19px 17px 21px;
+
+  text-align: left;
+
+  border-top: 3px solid #ddb32f;
+}
 
 .home-about__focus-item h3 {
-  margin: 0 0 5px;
-  color: #183b2b;
-  font-size: 0.9rem;
-  line-height: 1.3;
-  font-weight: 800;
-}
+  margin: 0 0 9px;
 
-/* Focus area description */
+  color: #032f5e;
+
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 850;
+}
 
 .home-about__focus-item p {
-  max-width: 220px;
   margin: 0;
-  color: #727b72;
-  font-size: 0.76rem;
-  line-height: 1.5;
+
+  color: #64748b;
+
+  font-size: 0.84rem;
+  line-height: 1.65;
 }
 
-/* DISCOVER JVP BUTTON */
+/* =========================================================
+   DISCOVER JVP BUTTON
+========================================================= */
 
 .home-about__action {
   display: flex;
   justify-content: center;
+
   width: 100%;
 }
 
@@ -141,28 +239,38 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  min-height: 39px;
-  padding: 0 20px;
-  border: 1px solid #16834a;
-  border-radius: 6px;
-  background: #16834a;
+
+  gap: 10px;
+
+  min-height: 47px;
+  padding: 0 25px;
+
+  border: 1px solid #032f5e;
+  border-radius: 7px;
+
+  background: #032f5e;
   color: #ffffff;
-  font-size: 0.8rem;
+
+  font-size: 0.88rem;
   font-weight: 800;
+
   text-decoration: none;
+
   transition:
     background 0.25s ease,
+    border-color 0.25s ease,
     transform 0.25s ease,
     box-shadow 0.25s ease;
 }
 
 .home-about__button:hover {
-  background: #11683a;
-  border-color: #11683a;
-  color: #ffffff;
+  background: #ddb32f;
+  border-color: #ddb32f;
+  color: #032f5e;
+
   transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(22, 131, 74, 0.16);
+
+  box-shadow: 0 6px 16px rgba(3, 47, 94, 0.12);
 }
 
 .home-about__button svg {
@@ -170,109 +278,127 @@
 }
 
 .home-about__button:hover svg {
-  transform: translateX(3px);
+  transform: translateX(4px);
 }
 
-/* TABLET */
+/* =========================================================
+   TABLET
+========================================================= */
 
-@media (max-width: 850px) {
+@media (max-width: 1000px) {
   .home-about {
-    padding: 35px 20px 38px;
+    padding: 70px 22px;
   }
 
   .home-about__focus {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 23px 18px;
-    margin-top: 22px;
-    margin-bottom: 20px;
+    gap: 22px;
   }
 
   .home-about__focus-image {
-    height: 145px;
+    height: 190px;
   }
 
-  .home-about__content h2 {
-    font-size: clamp(1.8rem, 4.5vw, 2.3rem);
+  .home-about__content {
+    margin-bottom: 35px;
   }
 }
 
-/* MOBILE */
+/* =========================================================
+   MOBILE
+========================================================= */
 
 @media (max-width: 580px) {
   .home-about {
-    padding: 32px 16px 35px;
+    padding: 55px 16px;
+  }
+
+  .home-about__content {
+    margin-bottom: 28px;
   }
 
   .home-about__eyebrow {
-    margin-bottom: 8px;
-    font-size: 0.65rem;
+    margin-bottom: 12px;
+    font-size: 0.66rem;
   }
 
   .home-about__content h2 {
-    margin-bottom: 9px;
-    font-size: clamp(1.65rem, 7vw, 2rem);
+    margin-bottom: 13px;
+
+    font-size: clamp(1.8rem, 7vw, 2.25rem);
     letter-spacing: -0.8px;
   }
 
   .home-about__lead {
-    font-size: 0.84rem;
-    line-height: 1.55;
+    font-size: 0.9rem;
+    line-height: 1.7;
   }
 
   .home-about__focus {
-    gap: 20px 12px;
-    margin: 20px auto 19px;
+    gap: 15px 12px;
+    margin-bottom: 28px;
   }
 
   .home-about__focus-image {
-    height: 112px;
-    margin-bottom: 9px;
-    border-radius: 7px;
+    height: 125px;
+  }
+
+  .home-about__focus-details {
+    padding: 14px 12px 16px;
   }
 
   .home-about__focus-item h3 {
-    font-size: 0.8rem;
+    font-size: 0.86rem;
+  }
+
+  .home-about__focus-item p {
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .home-about__button {
+    min-height: 43px;
+    padding: 0 20px;
+    font-size: 0.82rem;
+  }
+}
+
+/* =========================================================
+   SMALL PHONES
+========================================================= */
+
+@media (max-width: 380px) {
+  .home-about {
+    padding: 45px 13px;
+  }
+
+  .home-about__focus {
+    gap: 13px 9px;
+  }
+
+  .home-about__focus-image {
+    height: 108px;
+  }
+
+  .home-about__focus-details {
+    padding: 12px 9px 14px;
+  }
+
+  .home-about__focus-item h3 {
+    font-size: 0.79rem;
   }
 
   .home-about__focus-item p {
     font-size: 0.7rem;
-    line-height: 1.45;
-  }
-
-  .home-about__button {
-    min-height: 38px;
-    padding: 0 17px;
-    font-size: 0.76rem;
   }
 }
 
-/* SMALL PHONES */
-
-@media (max-width: 380px) {
-  .home-about {
-    padding: 28px 13px 32px;
-  }
-
-  .home-about__focus {
-    gap: 18px 10px;
-  }
-
-  .home-about__focus-image {
-    height: 100px;
-  }
-
-  .home-about__focus-item h3 {
-    font-size: 0.76rem;
-  }
-
-  .home-about__focus-item p {
-    font-size: 0.66rem;
-  }
-}
-
-/* ACCESSIBILITY */
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
+  .home-about__focus-item,
   .home-about__focus-image img,
   .home-about__button,
   .home-about__button svg {

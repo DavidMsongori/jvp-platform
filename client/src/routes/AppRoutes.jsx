@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 /* ==========================================
@@ -13,198 +14,199 @@ import { PERMISSIONS } from "../utils/permissions";
    PUBLIC WEBSITE
 ========================================== */
 
-import Home from "../pages/Home";
-import About from "../pages/about/About";
-import Programs from "../pages/programs/Programs";
-import Events from "../pages/events/Events";
-import Event from "../pages/events/Event";
-import News from "../pages/news/News";
-import NewsArticle from "../pages/news/NewsArticle";
-import Membership from "../pages/membership/Membership";
-import Summit from "../pages/summit/SummitPage";
-import SummitRegistration from "../pages/summit/SummitRegistration";
-import SummitTicketLookup from "../pages/summit/SummitTicketLookup";
-import SummitVerifyTicket from "../pages/summit/SummitVerifyTicket";
-import SummitPlanningCommittee from "../pages/summit/SummitPlanningCommittee";
-import ExhibitorRegistration from "../pages/summit/ExhibitorRegistration";
-import SummitGuests from "../pages/summit/SummitGuests";
-import SummitPosterForm from "../pages/summit-poster/SummitPosterForm";
-import SummitPosterStatus from "../pages/summit-poster/SummitPosterStatus";
-import Contact from "../pages/contact/Contact";
-import Leadership from "../pages/leadership/Leadership";
-import AdvisorsDirectory from "../pages/leadership/AdvisorsDirectory";
-import PresidentPage from "../pages/leadership/PresidentPage";
-import DeputyPresidentPage from "../pages/leadership/DeputyPresidentPage";
-import PrimeCabinetSecretaryPage from "../pages/leadership/PrimeCabinetSecretaryPage";
-import AttorneyGeneralPage from "../pages/leadership/AttorneyGeneralPage";
-import SecretaryToCabinetPage from "../pages/leadership/SecretaryToCabinetPage";
-import ExecutiveTeam from "../pages/leadership/ExecutiveTeam";
-import YouthAssembly from "../pages/leadership/YouthAssembly";
-import CountyLeadership from "../pages/leadership/CountyLeadership";
-import ProgramDetails from "../pages/programs/ProgramDetails";
-import Programmes2027 from "../pages/programs/Programmes2027";
+const Home = lazy(() => import("../pages/Home"));
+const About = lazy(() => import("../pages/about/About"));
+const Programs = lazy(() => import("../pages/programs/Programs"));
+const Events = lazy(() => import("../pages/events/Events"));
+const Event = lazy(() => import("../pages/events/Event"));
+const News = lazy(() => import("../pages/news/News"));
+const NewsArticle = lazy(() => import("../pages/news/NewsArticle"));
+const Membership = lazy(() => import("../pages/membership/Membership"));
+const Summit = lazy(() => import("../pages/summit/SummitPage"));
+const SummitRegistration = lazy(() => import("../pages/summit/SummitRegistration"));
+const SummitTicketLookup = lazy(() => import("../pages/summit/SummitTicketLookup"));
+const SummitVerifyTicket = lazy(() => import("../pages/summit/SummitVerifyTicket"));
+const SummitPlanningCommittee = lazy(() => import("../pages/summit/SummitPlanningCommittee"));
+const ExhibitorRegistration = lazy(() => import("../pages/summit/ExhibitorRegistration"));
+const SummitGuests = lazy(() => import("../pages/summit/SummitGuests"));
+const SummitPosterForm = lazy(() => import("../pages/summit-poster/SummitPosterForm"));
+const SummitPosterStatus = lazy(() => import("../pages/summit-poster/SummitPosterStatus"));
+const Contact = lazy(() => import("../pages/contact/Contact"));
+const Leadership = lazy(() => import("../pages/leadership/Leadership"));
+const AdvisorsDirectory = lazy(() => import("../pages/leadership/AdvisorsDirectory"));
+const PresidentPage = lazy(() => import("../pages/leadership/PresidentPage"));
+const DeputyPresidentPage = lazy(() => import("../pages/leadership/DeputyPresidentPage"));
+const PrimeCabinetSecretaryPage = lazy(() => import("../pages/leadership/PrimeCabinetSecretaryPage"));
+const AttorneyGeneralPage = lazy(() => import("../pages/leadership/AttorneyGeneralPage"));
+const SecretaryToCabinetPage = lazy(() => import("../pages/leadership/SecretaryToCabinetPage"));
+const ExecutiveTeam = lazy(() => import("../pages/leadership/ExecutiveTeam"));
+const YouthAssembly = lazy(() => import("../pages/leadership/YouthAssembly"));
+const CountyLeadership = lazy(() => import("../pages/leadership/CountyLeadership"));
+const ProgramDetails = lazy(() => import("../pages/programs/ProgramDetails"));
+const Programmes2027 = lazy(() => import("../pages/programs/Programmes2027"));
 
-import JVPAtOne from "../pages/JVPAtOne";
-import JVPAtOneReister from "../pages/JVPAtOneRegister";
-import JVPAtOneLeadersRegister from "../pages/JVPAtOneLeadersRegister";
-import JVPAtOneGallery from "../pages/JVPAtOneGallery";
+const JVPAtOne = lazy(() => import("../pages/JVPAtOne"));
+const JVPAtOneReister = lazy(() => import("../pages/JVPAtOneRegister"));
+const JVPAtOneLeadersRegister = lazy(() => import("../pages/JVPAtOneLeadersRegister"));
+const JVPAtOneGallery = lazy(() => import("../pages/JVPAtOneGallery"));
 
-import Awards from "../pages/awards/Awards";
-import AwardVoting from "../pages/awards/AwardVoting";
-import PublicAwardResults from "../pages/awards/PublicAwardResults";
+const Awards = lazy(() => import("../pages/awards/Awards"));
+const AwardVoting = lazy(() => import("../pages/awards/AwardVoting"));
+const PublicAwardResults = lazy(() => import("../pages/awards/PublicAwardResults"));
 
 /* ==========================================
    PUBLIC ELECTIONS
 ========================================== */
 
-import PublicElection from "../pages/elections/PublicElection";
-import ElectionDetails from "../pages/elections/ElectionDetails";
+const PublicElection = lazy(() => import("../pages/elections/PublicElection"));
+const ElectionDetails = lazy(() => import("../pages/elections/ElectionDetails"));
 
 /* ==========================================
    AUTHENTICATION
 ========================================== */
 
-import Login from "../pages/auth/Login";
-import Register from "../pages/auth/Register";
-import ActivateMembership from "../pages/auth/ActivateMembership";
-import VerifyOTP from "../pages/auth/VerifyOTP";
-import CreatePassword from "../pages/auth/CreatePassword";
-import ForgotPassword from "../pages/auth/ForgotPassword";
-import ResetPassword from "../pages/auth/ResetPassword";
+const Login = lazy(() => import("../pages/auth/Login"));
+const Register = lazy(() => import("../pages/auth/Register"));
+const ActivateMembership = lazy(() => import("../pages/auth/ActivateMembership"));
+const VerifyOTP = lazy(() => import("../pages/auth/VerifyOTP"));
+const CreatePassword = lazy(() => import("../pages/auth/CreatePassword"));
+const ForgotPassword = lazy(() => import("../pages/auth/ForgotPassword"));
+const ResetPassword = lazy(() => import("../pages/auth/ResetPassword"));
 
 /* ==========================================
    PAYMENT
 ========================================== */
 
-import Payment from "../pages/payment/Payment";
-import PaymentSuccess from "../pages/payment/PaymentSuccess";
-import PaymentFailed from "../pages/payment/PaymentFailed";
-import RenewMembership from "../pages/membership/RenewMembership";
+const Payment = lazy(() => import("../pages/payment/Payment"));
+const PaymentSuccess = lazy(() => import("../pages/payment/PaymentSuccess"));
+const PaymentFailed = lazy(() => import("../pages/payment/PaymentFailed"));
+const RenewMembership = lazy(() => import("../pages/membership/RenewMembership"));
 
 /* ==========================================
    MEMBER LAYOUT
 ========================================== */
 
-import DashboardLayout from "../layouts/DashboardLayout";
+const DashboardLayout = lazy(() => import("../layouts/DashboardLayout"));
 
 /* ==========================================
    MEMBER PAGES
 ========================================== */
 
-import Dashboard from "../pages/dashboard/Dashboard";
-import Profile from "../pages/profile/Profile";
-import MembershipCardPage from "../features/member-card/MembershipCardPage";
+const Dashboard = lazy(() => import("../pages/dashboard/Dashboard"));
+const Profile = lazy(() => import("../pages/profile/Profile"));
+const MembershipCardPage = lazy(() => import("../features/member-card/MembershipCardPage"));
 
-import EventsDashboard from "../pages/dashboard/Events";
-import EventDetails from "../pages/dashboard/EventDetails";
-import ProgramsDashboard from "../pages/dashboard/Programs";
-import Certificates from "../pages/dashboard/Certificates";
-import Notifications from "../pages/dashboard/Notifications";
-import Settings from "../pages/dashboard/settings/Settings";
+const EventsDashboard = lazy(() => import("../pages/dashboard/Events"));
+const EventDetails = lazy(() => import("../pages/dashboard/EventDetails"));
+const ProgramsDashboard = lazy(() => import("../pages/dashboard/Programs"));
+const Certificates = lazy(() => import("../pages/dashboard/Certificates"));
+const Notifications = lazy(() => import("../pages/dashboard/Notifications"));
+const Settings = lazy(() => import("../pages/dashboard/settings/Settings"));
 
-import LeadershipCard from "../pages/leadership/LeadershipCard";
+const LeadershipCard = lazy(() => import("../pages/leadership/LeadershipCard"));
 
 /* ==========================================
    MEMBER ELECTIONS
 ========================================== */
 
-import Elections from "../pages/elections/Elections";
-import ElectionApplication from "../pages/elections/ElectionApplication";
-import MyApplications from "../pages/elections/MyApplications";
-import Aspirants from "../pages/elections/Aspirants";
-import Voting from "../pages/elections/Voting";
-import MyVotes from "../pages/elections/MyVotes";
+const Elections = lazy(() => import("../pages/elections/Elections"));
+const ElectionApplication = lazy(() => import("../pages/elections/ElectionApplication"));
+const MyApplications = lazy(() => import("../pages/elections/MyApplications"));
+const Aspirants = lazy(() => import("../pages/elections/Aspirants"));
+const Voting = lazy(() => import("../pages/elections/Voting"));
+const MyVotes = lazy(() => import("../pages/elections/MyVotes"));
 
 /* ==========================================
    LEADERSHIP WORKSPACE
 ========================================== */
 
-import LeadershipLayout from "../pages/leadership/LeadershipLayout";
-import LeadershipOverview from "../pages/leadership/LeadershipOverview";
+const LeadershipLayout = lazy(() => import("../pages/leadership/LeadershipLayout"));
+const LeadershipOverview = lazy(() => import("../pages/leadership/LeadershipOverview"));
 
-import LeadershipMembers from "../pages/leadership/LeadershipMembers";
-import LeadershipMeetings from "../pages/leadership/LeadershipMeetings";
-import LeadershipAnnouncements from "../pages/leadership/LeadershipAnnouncements";
-import LeadershipReports from "../pages/leadership/LeadershipReports";
-import LeadershipDocuments from "../pages/leadership/LeadershipDocuments";
-import LeadershipCommittees from "../pages/leadership/LeadershipCommittees";
-import LeadershipAnalytics from "../pages/leadership/LeadershipAnalytics";
-import LeadershipSettings from "../pages/leadership/LeadershipSettings";
-import LeadershipMeetingDetails from "../pages/LeadershipMeetingDetails";
+const LeadershipMembers = lazy(() => import("../pages/leadership/LeadershipMembers"));
+const LeadershipMeetings = lazy(() => import("../pages/leadership/LeadershipMeetings"));
+const LeadershipAnnouncements = lazy(() => import("../pages/leadership/LeadershipAnnouncements"));
+const LeadershipReports = lazy(() => import("../pages/leadership/LeadershipReports"));
+const LeadershipDocuments = lazy(() => import("../pages/leadership/LeadershipDocuments"));
+const LeadershipCommittees = lazy(() => import("../pages/leadership/LeadershipCommittees"));
+const LeadershipAnalytics = lazy(() => import("../pages/leadership/LeadershipAnalytics"));
+const LeadershipSettings = lazy(() => import("../pages/leadership/LeadershipSettings"));
+const LeadershipMeetingDetails = lazy(() => import("../pages/LeadershipMeetingDetails"));
 
 /* ==========================================
    ADMIN LAYOUT & PAGES
 ========================================== */
 
-import AdminLayout from "../layouts/AdminLayout";
+const AdminLayout = lazy(() => import("../layouts/AdminLayout"));
 
-import AdminDashboard from "../pages/admin/AdminDashboard";
-import Members from "../pages/admin/Members";
-import MemberDetails from "../pages/admin/MemberDetails";
-import Payments from "../pages/admin/Payments";
-import LeadershipPage from "../pages/admin/leadership/LeadershipPage";
-import NewsAdmin from "../pages/admin/news/NewsAdmin";
-import NewsEditor from "../pages/admin/news/NewsEditor";
-import ContactInbox from "../pages/admin/contact/ContactInbox";
+const AdminDashboard = lazy(() => import("../pages/admin/AdminDashboard"));
+const Members = lazy(() => import("../pages/admin/Members"));
+const MemberDetails = lazy(() => import("../pages/admin/MemberDetails"));
+const Payments = lazy(() => import("../pages/admin/Payments"));
+const LeadershipPage = lazy(() => import("../pages/admin/leadership/LeadershipPage"));
+const NewsAdmin = lazy(() => import("../pages/admin/news/NewsAdmin"));
+const NewsEditor = lazy(() => import("../pages/admin/news/NewsEditor"));
+const ContactInbox = lazy(() => import("../pages/admin/contact/ContactInbox"));
 
-import AdminEvents from "../pages/admin/events/Events";
-import CreateEvent from "../pages/admin/events/CreateEvent";
-import EditEvent from "../pages/admin/events/EditEvent";
-import ViewEvent from "../pages/admin/events/ViewEvent";
+const AdminEvents = lazy(() => import("../pages/admin/events/Events"));
+const CreateEvent = lazy(() => import("../pages/admin/events/CreateEvent"));
+const EditEvent = lazy(() => import("../pages/admin/events/EditEvent"));
+const ViewEvent = lazy(() => import("../pages/admin/events/ViewEvent"));
 
-import JVPAtOneDashboard from "../pages/admin/JVPAtOneDashboard";
-import JVPAtOneRegistrationsAdmin from "../pages/admin/JVPAtOneRegistrationsAdmin";
-import JVPAtOneLeadersAdmin from "../pages/admin/JVPAtOneLeadersAdmin";
-import JVPAtOnePhotosAdmin from "../pages/admin/JVPAtOnePhotosAdmin";
+const JVPAtOneDashboard = lazy(() => import("../pages/admin/JVPAtOneDashboard"));
+const JVPAtOneRegistrationsAdmin = lazy(() => import("../pages/admin/JVPAtOneRegistrationsAdmin"));
+const JVPAtOneLeadersAdmin = lazy(() => import("../pages/admin/JVPAtOneLeadersAdmin"));
+const JVPAtOnePhotosAdmin = lazy(() => import("../pages/admin/JVPAtOnePhotosAdmin"));
 
-import AwardsAdmin from "../pages/awards/admin/AwardsAdmin";
-import AwardManagement from "../pages/awards/admin/AwardManagement";
-import AwardCategoryForm from "../pages/awards/admin/AwardCategoryForm";
-import AwardContestantManagement from "../pages/awards/admin/AwardContestantManagement";
-import AwardVotingManagement from "../pages/awards/admin/AwardVotingManagement";
-import AwardResults from "../pages/awards/admin/AwardResults";
+const AwardsAdmin = lazy(() => import("../pages/awards/admin/AwardsAdmin"));
+const AwardManagement = lazy(() => import("../pages/awards/admin/AwardManagement"));
+const AwardCategoryForm = lazy(() => import("../pages/awards/admin/AwardCategoryForm"));
+const AwardContestantManagement = lazy(() => import("../pages/awards/admin/AwardContestantManagement"));
+const AwardVotingManagement = lazy(() => import("../pages/awards/admin/AwardVotingManagement"));
+const AwardResults = lazy(() => import("../pages/awards/admin/AwardResults"));
 
 
-import SummitDashboard from "../pages/admin/summit/SummitDashboard";
-import SummitRegistrations from "../pages/admin/summit/SummitRegistrations";
-import SummitRegistrationDetails from "../pages/admin/summit/SummitRegistrationDetails";
-import SummitCheckIn from "../pages/admin/summit/SummitCheckIn";
-import AdminExhibitors from "../pages/admin/summit/AdminExhibitors";
-import AdminSummitPosters from "../pages/admin/AdminSummitPosters";
+const SummitDashboard = lazy(() => import("../pages/admin/summit/SummitDashboard"));
+const SummitRegistrations = lazy(() => import("../pages/admin/summit/SummitRegistrations"));
+const SummitRegistrationDetails = lazy(() => import("../pages/admin/summit/SummitRegistrationDetails"));
+const SummitCheckIn = lazy(() => import("../pages/admin/summit/SummitCheckIn"));
+const AdminExhibitors = lazy(() => import("../pages/admin/summit/AdminExhibitors"));
+const AdminSummitPosters = lazy(() => import("../pages/admin/AdminSummitPosters"));
 
-import AdminElections from "../pages/admin/elections/AdminElections";
-import CreateElection from "../pages/admin/elections/CreateElection";
-import AdminElectionDetails from "../pages/admin/elections/AdminElectionDetails";
-import EditElection from "../pages/admin/elections/EditElection";
-import ElectionApplications from "../pages/admin/elections/ElectionApplications";
-import ElectionAspirants from "../pages/admin/elections/ElectionAspirants";
-import ElectionResults from "../pages/admin/elections/ElectionResults";
+const AdminElections = lazy(() => import("../pages/admin/elections/AdminElections"));
+const CreateElection = lazy(() => import("../pages/admin/elections/CreateElection"));
+const AdminElectionDetails = lazy(() => import("../pages/admin/elections/AdminElectionDetails"));
+const EditElection = lazy(() => import("../pages/admin/elections/EditElection"));
+const ElectionApplications = lazy(() => import("../pages/admin/elections/ElectionApplications"));
+const ElectionAspirants = lazy(() => import("../pages/admin/elections/ElectionAspirants"));
+const ElectionResults = lazy(() => import("../pages/admin/elections/ElectionResults"));
 
-import AdminPrograms from "../pages/admin/programs/Programs";
-import ProgramForm from "../pages/admin/programs/ProgramForm";
-import ProgramImpactForm from "../pages/admin/programs/ProgramImpactForm";
+const AdminPrograms = lazy(() => import("../pages/admin/programs/Programs"));
+const ProgramForm = lazy(() => import("../pages/admin/programs/ProgramForm"));
+const ProgramImpactForm = lazy(() => import("../pages/admin/programs/ProgramImpactForm"));
 
 /* ==========================================
    FINANCE WORKSPACE
 ========================================== */
 
-import FinanceLayout from "../pages/finance/FinanceLayout";
-import FinanceDashboard from "../pages/finance/FinanceDashboard";
-import FinancePayments from "../pages/finance/FinancePayments";
-import ManualMpesa from "../pages/finance/ManualMpesa";
-import FinanceReports from "../pages/finance/FinanceReports";
+const FinanceLayout = lazy(() => import("../pages/finance/FinanceLayout"));
+const FinanceDashboard = lazy(() => import("../pages/finance/FinanceDashboard"));
+const FinancePayments = lazy(() => import("../pages/finance/FinancePayments"));
+const ManualMpesa = lazy(() => import("../pages/finance/ManualMpesa"));
+const FinanceReports = lazy(() => import("../pages/finance/FinanceReports"));
 
-import OfficeAssignments from "../pages/admin/OfficeAssignments";
+const OfficeAssignments = lazy(() => import("../pages/admin/OfficeAssignments"));
 
 /* ==========================================
    OTHER
 ========================================== */
 
-import NotFound from "../pages/NotFound";
+const NotFound = lazy(() => import("../pages/NotFound"));
 
 function AppRoutes() {
   return (
     <BrowserRouter>
+      <Suspense fallback={<div className="route-loading">Loading page...</div>}>
       <Routes>
 
         {/* =====================================
@@ -1186,7 +1188,8 @@ function AppRoutes() {
           element={<NotFound />}
         />
 
-      </Routes>
+            </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

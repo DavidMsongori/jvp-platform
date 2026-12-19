@@ -1,10 +1,10 @@
-
+﻿
 import { ChevronRight, Sprout } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import "./ProgramsHero.css";
 
-import heroImage from "../../assets/images/coastal-hero.jpg";
+import heroImage from "../../assets/images/coastal-hero.webp";
 
 function ProgramsHero() {
   return (

@@ -1,34 +1,54 @@
 
 /* =========================================
-   JOIN THE MOVEMENT
+   JVP JOIN THE MOVEMENT
 ========================================= */
 
 .join-movement {
+  position: relative;
   width: 100%;
-  padding: 38px 24px 0;
-  background: #e5e7eb;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  padding: 75px 24px 0;
+  overflow: hidden;
+  background: #032f5e;
+  color: #ffffff;
   text-align: center;
+}
+
+/* DECORATIVE BACKGROUND */
+
+.join-movement::before,
+.join-movement::after {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border: 1px solid rgba(244, 197, 66, 0.12);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.join-movement::before {
+  top: -190px;
+  left: -120px;
+}
+
+.join-movement::after {
+  right: -150px;
+  bottom: 20px;
 }
 
 /* MAIN CONTAINER */
 
 .join-movement__container {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 900px;
   margin: 0 auto;
-  padding: 0 0 32px;
-
+  padding-bottom: 48px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 20px;
-
-  text-align: center;
+  gap: 27px;
 }
 
 /* CONTENT */
@@ -36,50 +56,40 @@
 .join-movement__content {
   width: 100%;
   max-width: 720px;
-  margin: 0 auto;
-
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
 }
 
 .join-movement__eyebrow {
-  display: block;
-  margin-bottom: 10px;
-
-  color: #145c3c;
+  display: inline-block;
+  margin-bottom: 13px;
+  color: #f4c542;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  letter-spacing: 2.5px;
 }
 
 .join-movement__content h2 {
   width: 100%;
-  margin: 0 0 12px;
-
-  color: #173b2c;
-  font-size: clamp(28px, 4vw, 40px);
+  margin: 0 0 16px;
+  color: #ffffff;
+  font-size: clamp(30px, 4vw, 43px);
   font-weight: 800;
   line-height: 1.2;
-
-  text-align: center;
+  letter-spacing: -1.2px;
 }
 
 .join-movement__content h2 span {
-  color: #145c3c;
+  color: #f4c542;
 }
 
 .join-movement__content p {
   max-width: 650px;
   margin: 0 auto;
-
-  color: #555f59;
-  font-size: 15px;
-  line-height: 1.65;
-
-  text-align: center;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+  line-height: 1.8;
 }
 
 /* ACTION BUTTONS */
@@ -87,142 +97,153 @@
 .join-movement__actions {
   width: 100%;
   display: flex;
-  flex-direction: row;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 13px;
 }
 
 .join-movement__primary,
 .join-movement__secondary {
-  min-height: 44px;
-  padding: 0 20px;
-
+  min-height: 47px;
+  padding: 0 22px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-
-  border-radius: 6px;
+  gap: 10px;
+  border-radius: 5px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   text-decoration: none;
-
-  transition: all 0.25s ease;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
 }
 
-/* PRIMARY BUTTON */
+/* PRIMARY */
 
 .join-movement__primary {
-  color: #ffffff;
-  background: #145c3c;
-  border: 1px solid #145c3c;
+  color: #032f5e;
+  background: #f4c542;
+  border: 1px solid #f4c542;
 }
 
 .join-movement__primary:hover {
-  background: #0d4029;
-  border-color: #0d4029;
-  transform: translateY(-2px);
+  background: #ffffff;
+  border-color: #ffffff;
+  transform: translateY(-3px);
 }
 
-/* SECONDARY BUTTON */
+.join-movement__primary svg:last-child {
+  transition: transform 0.25s ease;
+}
+
+.join-movement__primary:hover svg:last-child {
+  transform: translateX(4px);
+}
+
+/* SECONDARY */
 
 .join-movement__secondary {
-  color: #145c3c;
+  color: #ffffff;
   background: transparent;
-  border: 1px solid #145c3c;
+  border: 1px solid rgba(255, 255, 255, 0.55);
 }
 
 .join-movement__secondary:hover {
-  color: #ffffff;
-  background: #145c3c;
-  transform: translateY(-2px);
+  color: #032f5e;
+  background: #ffffff;
+  border-color: #ffffff;
+  transform: translateY(-3px);
 }
 
 /* COUNTY FOOTER */
 
 .join-movement__footer {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  min-height: 54px;
-  padding: 12px 20px;
-
+  min-height: 60px;
+  padding: 14px 20px;
   display: flex;
-  flex-direction: row;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-
-  border-top: 1px solid rgba(20, 92, 60, 0.15);
-
-  color: #59635d;
+  gap: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.82);
   font-size: 11px;
   font-weight: 600;
-  text-align: center;
+  letter-spacing: 0.3px;
 }
 
 .join-movement__dot {
-  width: 4px;
-  height: 4px;
-  flex: 0 0 4px;
-
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
   border-radius: 50%;
-  background: #145c3c;
+  background: #f4c542;
 }
 
-/* TABLET */
+/* =========================================
+   TABLET
+========================================= */
 
 @media (max-width: 768px) {
   .join-movement {
-    padding: 32px 20px 0;
+    padding: 62px 20px 0;
   }
 
   .join-movement__container {
-    gap: 18px;
-    padding-bottom: 27px;
-  }
-
-  .join-movement__content p {
-    font-size: 14px;
-  }
-}
-
-/* MOBILE */
-
-@media (max-width: 480px) {
-  .join-movement {
-    padding: 28px 16px 0;
-  }
-
-  .join-movement__container {
-    gap: 17px;
-    padding-bottom: 24px;
-  }
-
-  .join-movement__content h2 {
-    font-size: 27px;
+    gap: 23px;
+    padding-bottom: 38px;
   }
 
   .join-movement__content p {
     font-size: 13px;
-    line-height: 1.6;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+  .join-movement {
+    padding: 52px 17px 0;
+  }
+
+  .join-movement__container {
+    gap: 22px;
+    padding-bottom: 32px;
+  }
+
+  .join-movement__content h2 {
+    font-size: 29px;
+    letter-spacing: -0.7px;
+  }
+
+  .join-movement__content p {
+    font-size: 13px;
+    line-height: 1.7;
   }
 
   .join-movement__actions {
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
   }
 
   .join-movement__primary,
   .join-movement__secondary {
     width: 100%;
-    max-width: 260px;
+    max-width: 280px;
   }
 
   .join-movement__footer {
-    gap: 7px;
-    padding: 12px 8px;
+    gap: 8px;
+    padding: 13px 5px;
     font-size: 10px;
     line-height: 1.6;
   }

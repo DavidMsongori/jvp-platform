@@ -1,33 +1,17 @@
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
-
 
 import {
   registerJVPAtOne,
   getJVPAtOnePhotos,
 } from "../services/jvpAtOneService";
 
-import { Link } from "react-router-dom";
-
 import "./JVPAtOne.css";
 
 const EVENT_DATE = new Date("2026-12-22T00:00:00+03:00");
-
-const wards = {
-  "Lamu East": ["Faza", "Kiunga", "Basuba"],
-  "Lamu West": [
-    "Shela",
-    "Mkomani",
-    "Hindi",
-    "Mkunumbi",
-    "Hongwe",
-    "Bahari",
-    "Witu",
-    "Mpeketoni",
-  ],
-};
 
 function getCountdown() {
   const remaining = Math.max(0, EVENT_DATE.getTime() - Date.now());
@@ -140,6 +124,89 @@ export default function JVPAtOne() {
 
       <main className="jvp-anniversary">
 
+        {/* ANNIVERSARY HERO */}
+        <section className="jvp-hero" aria-labelledby="jvp-hero-title">
+          <div className="jvp-hero-inner">
+            <div className="jvp-hero-copy">
+              <span className="jvp-hero-eyebrow">
+                JUMUIYA YA VIJANA WA PWANI PRESENTS
+              </span>
+
+              <h1 id="jvp-hero-title">
+                JVP <span>@ 1</span>
+              </h1>
+
+              <h2>
+                One Year of Purpose.
+                <span>A Lifetime of Possibilities.</span>
+              </h2>
+
+              <p className="jvp-hero-description">
+                Celebrating our first anniversary and the journey of
+                youth leadership, connection and shared ambition.
+              </p>
+
+              <div className="jvp-hero-details">
+                <div className="jvp-hero-detail">
+                  <span className="jvp-hero-detail-icon">DATE</span>
+                  <div>
+                    <strong>Tuesday, 22 December 2026</strong>
+                    <small>Our First Anniversary</small>
+                  </div>
+                </div>
+
+                <div className="jvp-hero-detail">
+                  <span className="jvp-hero-detail-icon">PLACE</span>
+                  <div>
+                    <strong>Lamu County, Kenya</strong>
+                    <small>Mpeketoni Boys School, Lamu West</small>
+                  </div>
+                </div>
+              </div>
+
+              <div className="jvp-hero-actions">
+                <Link
+                  to="/jvp-at-one/register"
+                  className="jvp-button jvp-button-gold"
+                >
+                  Register for JVP @ 1
+                </Link>
+
+                <a
+                  href="#countdown"
+                  className="jvp-button jvp-button-outline"
+                >
+                  Explore Celebration
+                </a>
+              </div>
+            </div>
+
+            <div className="jvp-anniversary-visual">
+              <div className="jvp-anniversary-ring">
+                <div className="jvp-anniversary-mark">
+                  <span className="jvp-anniversary-small">JVP</span>
+                  <strong className="jvp-anniversary-number">1</strong>
+                  <span className="jvp-anniversary-st">ST</span>
+                  <span className="jvp-anniversary-label">
+                    ANNIVERSARY
+                  </span>
+                  <span className="jvp-anniversary-year">
+                    2025 — 2026
+                  </span>
+                </div>
+              </div>
+
+              <span className="jvp-hero-visual-caption">
+                ONE YEAR. ONE MOVEMENT. SHARED PURPOSE.
+              </span>
+            </div>
+          </div>
+
+          <a className="jvp-hero-scroll" href="#countdown">
+            <span>SCROLL TO EXPLORE</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+        </section>
 
         {/* COUNTDOWN */}
         <section
@@ -165,7 +232,6 @@ export default function JVPAtOne() {
           </div>
         </section>
 
-       
         {/* LIVE GALLERY */}
         <section className="jvp-section" id="gallery">
           <div className="jvp-section-heading">
@@ -244,7 +310,6 @@ export default function JVPAtOne() {
           </div>
         </section>
 
-
         {/* ANNIVERSARY EVENT AND REGISTRATION */}
         <section
           className="jvp-section jvp-celebration"
@@ -275,32 +340,30 @@ export default function JVPAtOne() {
             </div>
           </div>
 
-          
-<div className="jvp-registration-invitation">
-  <h3>Be Part of JVP @ 1</h3>
+          <div className="jvp-registration-invitation">
+            <h3>Be Part of JVP @ 1</h3>
 
-  <p>
-    Whether you are a leader or a young person from Lamu County,
-    register to be part of our first anniversary celebration.
-  </p>
+            <p>
+              Whether you are a leader or a young person from Lamu County,
+              register to be part of our first anniversary celebration.
+            </p>
 
-  <div className="jvp-registration-actions">
-    <Link
-      to="/jvp-at-one/register"
-      className="jvp-button jvp-button-gold"
-    >
-      Youth Registration
-    </Link>
+            <div className="jvp-registration-actions">
+              <Link
+                to="/jvp-at-one/register"
+                className="jvp-button jvp-button-gold"
+              >
+                Youth Registration
+              </Link>
 
-    <Link
-      to="/jvp-at-one/leaders/register"
-      className="jvp-button jvp-button-gold"
-    >
-      Leaders Registration
-    </Link>
-  </div>
-</div>
-
+              <Link
+                to="/jvp-at-one/leaders/register"
+                className="jvp-button jvp-button-gold"
+              >
+                Leaders Registration
+              </Link>
+            </div>
+          </div>
         </section>
       </main>
 

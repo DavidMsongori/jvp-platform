@@ -1,24 +1,23 @@
 
-/* =========================================
-   JVP @ 1 ANNIVERSARY WEBSITE
-   Complete stylesheet for JVPAtOne.jsx
-========================================= */
-
-/* ---------- Theme ---------- */
+/* =====================================================
+   JVP @ 1 ANNIVERSARY
+   Official JVP Navy | Gold | White
+===================================================== */
 
 :root {
-  --jvp-primary: #103b73;
-  --jvp-primary-dark: #0b2c59;
-  --jvp-primary-light: #edf3fb;
-  --jvp-gold: #e9b72e;
-  --jvp-gold-light: #fff4d5;
-  --jvp-text: #142d4e;
-  --jvp-muted: #657387;
-  --jvp-background: #f7f8fa;
+  --jvp-primary: #032f5e;
+  --jvp-primary-dark: #021f40;
+  --jvp-primary-light: #eaf0f7;
+  --jvp-gold: #ddb32f;
+  --jvp-gold-bright: #f4c542;
+  --jvp-gold-light: #fff7df;
+  --jvp-text: #173451;
+  --jvp-muted: #64758a;
+  --jvp-background: #f6f8fb;
   --jvp-white: #ffffff;
-  --jvp-border: #e5eaf1;
+  --jvp-border: #e1e7ef;
   --jvp-radius: 14px;
-  --jvp-shadow: 0 5px 18px rgba(16, 59, 115, 0.07);
+  --jvp-shadow: 0 8px 25px rgba(3, 47, 94, 0.08);
 }
 
 .jvp-anniversary,
@@ -31,13 +30,7 @@
   overflow: hidden;
   background: var(--jvp-background);
   color: var(--jvp-text);
-  font-family:
-    Inter,
-    "Segoe UI",
-    Roboto,
-    Helvetica,
-    Arial,
-    sans-serif;
+  font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 .jvp-anniversary img,
@@ -59,19 +52,27 @@
   font: inherit;
 }
 
-/* ---------- Hero ---------- */
+/* =====================================================
+   HERO
+===================================================== */
 
 .jvp-hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(50px, 7vw, 92px) clamp(20px, 6vw, 80px);
-  background: linear-gradient(
-    125deg,
-    #0b2c59 0%,
-    #103b73 48%,
-    #137b87 100%
-  );
+  padding: clamp(55px, 7vw, 100px) clamp(20px, 6vw, 85px);
+  background:
+    radial-gradient(
+      circle at 85% 45%,
+      rgba(244, 197, 66, 0.10),
+      transparent 28%
+    ),
+    linear-gradient(
+      125deg,
+      #021f40 0%,
+      #032f5e 55%,
+      #064477 100%
+    );
   color: var(--jvp-white);
 }
 
@@ -80,29 +81,32 @@
   position: absolute;
   z-index: -1;
   content: "";
-  width: 390px;
-  height: 390px;
-  right: -140px;
-  top: -220px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(244, 197, 66, 0.16);
   border-radius: 50%;
   pointer-events: none;
 }
 
+.jvp-hero::before {
+  width: 470px;
+  height: 470px;
+  top: -240px;
+  right: -120px;
+}
+
 .jvp-hero::after {
-  width: 520px;
-  height: 520px;
-  right: -205px;
-  top: -285px;
+  width: 620px;
+  height: 620px;
+  top: -315px;
+  right: -195px;
 }
 
 .jvp-hero-inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.65fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.7fr);
   align-items: center;
-  gap: clamp(30px, 5vw, 70px);
+  gap: clamp(35px, 6vw, 85px);
   width: 100%;
-  max-width: 1180px;
+  max-width: 1200px;
   margin: 0 auto;
 }
 
@@ -110,60 +114,252 @@
   min-width: 0;
 }
 
-.jvp-eyebrow {
-  display: inline-block;
-  color: #f6cf57;
+.jvp-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--jvp-gold-bright);
   font-size: 11px;
   font-weight: 850;
-  letter-spacing: 0.17em;
+  letter-spacing: 0.18em;
   line-height: 1.7;
-  text-transform: uppercase;
+}
+
+.jvp-hero-eyebrow::before {
+  display: block;
+  width: 28px;
+  height: 2px;
+  background: var(--jvp-gold);
+  content: "";
 }
 
 .jvp-hero h1 {
-  max-width: 780px;
-  margin: 18px 0;
-  font-size: clamp(38px, 5.8vw, 76px);
-  font-weight: 900;
-  line-height: 1.02;
-  letter-spacing: -0.055em;
-  overflow-wrap: anywhere;
+  margin: 23px 0 15px;
+  color: var(--jvp-white);
+  font-size: clamp(60px, 8vw, 105px);
+  font-weight: 950;
+  line-height: 0.95;
+  letter-spacing: -0.075em;
 }
 
 .jvp-hero h1 span {
-  display: block;
-  margin-top: 8px;
-  color: #f6cf57;
+  color: var(--jvp-gold-bright);
 }
 
-.jvp-hero-copy > p {
-  max-width: 640px;
+.jvp-hero-copy h2 {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0 0 20px;
+  color: var(--jvp-white);
+  font-size: clamp(21px, 2.5vw, 32px);
+  font-weight: 850;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+
+.jvp-hero-copy h2 span {
+  color: var(--jvp-gold-bright);
+}
+
+.jvp-hero-description {
+  max-width: 600px;
   margin: 0;
-  color: #e1ebf8;
-  font-size: clamp(14px, 1.5vw, 17px);
-  line-height: 1.8;
+  color: #dce7f3;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.jvp-hero-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25px;
+  margin-top: 30px;
+}
+
+.jvp-hero-detail {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.jvp-hero-detail-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(244, 197, 66, 0.4);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--jvp-gold-bright);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.jvp-hero-detail > div {
+  min-width: 0;
+}
+
+.jvp-hero-detail strong {
+  display: block;
+  color: var(--jvp-white);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.jvp-hero-detail small {
+  display: block;
+  margin-top: 3px;
+  color: #c3d3e5;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .jvp-hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 32px;
 }
 
-/* ---------- Buttons ---------- */
+/* Hero anniversary visual */
+
+.jvp-anniversary-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.jvp-anniversary-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
+  padding: 15px;
+  border: 1px solid rgba(244, 197, 66, 0.45);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.025);
+  box-shadow:
+    0 0 0 12px rgba(244, 197, 66, 0.045),
+    0 0 0 25px rgba(255, 255, 255, 0.025);
+}
+
+.jvp-anniversary-mark {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 25px;
+  border: 2px solid var(--jvp-gold);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 50% 35%,
+      rgba(244, 197, 66, 0.13),
+      transparent 65%
+    );
+  box-shadow: inset 0 0 0 8px rgba(255, 255, 255, 0.035);
+  text-align: center;
+}
+
+.jvp-anniversary-small {
+  color: var(--jvp-white);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.28em;
+}
+
+.jvp-anniversary-number {
+  display: block;
+  color: var(--jvp-gold-bright);
+  font-size: clamp(115px, 14vw, 170px);
+  font-weight: 950;
+  line-height: 0.9;
+  letter-spacing: -0.09em;
+}
+
+.jvp-anniversary-st {
+  position: absolute;
+  top: 35%;
+  right: 24%;
+  color: var(--jvp-white);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.jvp-anniversary-label {
+  margin-top: 8px;
+  color: var(--jvp-white);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.19em;
+}
+
+.jvp-anniversary-year {
+  margin-top: 10px;
+  color: var(--jvp-gold-bright);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.jvp-hero-visual-caption {
+  margin-top: 35px;
+  color: #d8e3f0;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.16em;
+  text-align: center;
+}
+
+.jvp-hero-scroll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: fit-content;
+  margin: 48px auto 0;
+  color: #d5e1ef;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.15em;
+  text-decoration: none;
+}
+
+.jvp-hero-scroll span:last-child {
+  color: var(--jvp-gold-bright);
+  font-size: 18px;
+}
+
+.jvp-hero-scroll:hover {
+  color: var(--jvp-gold-bright);
+}
+
+/* =====================================================
+   BUTTONS
+===================================================== */
 
 .jvp-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
-  padding: 12px 18px;
+  min-height: 44px;
+  padding: 12px 20px;
   border: 1px solid transparent;
   border-radius: 999px;
   cursor: pointer;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 850;
   line-height: 1.35;
   text-align: center;
   text-decoration: none;
@@ -179,14 +375,14 @@
 }
 
 .jvp-button-gold {
-  background: var(--jvp-gold);
-  color: #172f50;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  background: var(--jvp-gold-bright);
+  color: var(--jvp-primary-dark);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
 }
 
 .jvp-button-gold:hover {
-  background: #f6ca48;
-  color: #102a4c;
+  background: #ffda65;
+  color: var(--jvp-primary-dark);
 }
 
 .jvp-button-outline {
@@ -196,81 +392,29 @@
 }
 
 .jvp-button-outline:hover {
-  border-color: var(--jvp-gold);
+  border-color: var(--jvp-gold-bright);
   background: rgba(255, 255, 255, 0.08);
+  color: var(--jvp-white);
 }
 
-/* ---------- Anniversary emblem ---------- */
-
-.jvp-anniversary-mark {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: min(100%, 290px);
-  aspect-ratio: 1;
-  margin: 0 auto;
-  padding: 22px;
-  border: 2px solid #f4cb50;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 50% 30%,
-    rgba(255, 255, 255, 0.14),
-    rgba(255, 255, 255, 0.015) 68%
-  );
-  box-shadow:
-    0 0 0 10px rgba(244, 203, 80, 0.08),
-    inset 0 0 0 8px rgba(255, 255, 255, 0.07);
-  text-align: center;
-}
-
-.jvp-one {
-  color: #f6cf57;
-  font-size: clamp(78px, 10vw, 116px);
-  font-weight: 950;
-  line-height: 0.9;
-  letter-spacing: -0.08em;
-}
-
-.jvp-one span {
-  display: inline-block;
-  margin-left: 4px;
-  font-size: 0.28em;
-  vertical-align: top;
-  letter-spacing: 0;
-}
-
-.jvp-anniversary-mark strong {
-  margin-top: 12px;
-  font-size: 14px;
-  font-weight: 900;
-  letter-spacing: 0.18em;
-}
-
-.jvp-anniversary-mark small {
-  margin-top: 8px;
-  color: #dce9f7;
-  font-size: 9px;
-  font-weight: 650;
-  letter-spacing: 0.1em;
-}
-
-/* ---------- General sections ---------- */
+/* =====================================================
+   GENERAL SECTIONS
+===================================================== */
 
 .jvp-section {
-  padding: clamp(42px, 6vw, 72px) clamp(18px, 5vw, 72px);
+  padding: clamp(48px, 6vw, 78px) clamp(18px, 5vw, 72px);
   scroll-margin-top: 80px;
 }
 
 .jvp-section-heading {
   max-width: 700px;
-  margin: 0 auto 30px;
+  margin: 0 auto 34px;
   text-align: center;
 }
 
 .jvp-kicker {
   display: inline-block;
-  color: #a47a0c;
+  color: #9a710b;
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.17em;
@@ -281,7 +425,7 @@
 .jvp-section-heading h2 {
   margin: 10px 0 12px;
   color: var(--jvp-primary);
-  font-size: clamp(27px, 3.8vw, 40px);
+  font-size: clamp(28px, 3.8vw, 42px);
   font-weight: 900;
   line-height: 1.12;
   letter-spacing: -0.04em;
@@ -292,10 +436,312 @@
   margin: 0 auto;
   color: var(--jvp-muted);
   font-size: 14px;
-  line-height: 1.75;
+  line-height: 1.8;
 }
 
-/* ---------- Compact social media cards ---------- */
+/* =====================================================
+   COUNTDOWN
+===================================================== */
+
+.jvp-countdown-section {
+  background: #edf2f8;
+}
+
+.jvp-countdown {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.jvp-countdown-item {
+  padding: 24px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: var(--jvp-primary);
+  box-shadow: var(--jvp-shadow);
+  color: var(--jvp-white);
+  text-align: center;
+}
+
+.jvp-countdown-item strong {
+  display: block;
+  color: var(--jvp-gold-bright);
+  font-size: clamp(30px, 4.5vw, 46px);
+  font-weight: 950;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.jvp-countdown-item span {
+  display: block;
+  margin-top: 9px;
+  color: #e2ebf5;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+/* =====================================================
+   GALLERY
+===================================================== */
+
+.jvp-gallery-placeholder {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 13px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.jvp-gallery-placeholder > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: 185px;
+  padding: 17px;
+  overflow: hidden;
+  border: 1px solid rgba(3, 47, 94, 0.1);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #032f5e, #174f80);
+  color: var(--jvp-white);
+  box-shadow: var(--jvp-shadow);
+}
+
+.jvp-gallery-placeholder > div:nth-child(even) {
+  background: linear-gradient(145deg, #b68b1c, #f4c542);
+  color: var(--jvp-primary-dark);
+}
+
+.jvp-gallery-placeholder span {
+  margin-bottom: auto;
+  color: var(--jvp-gold-bright);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.jvp-gallery-placeholder > div:nth-child(even) span {
+  color: var(--jvp-primary);
+}
+
+.jvp-gallery-placeholder strong {
+  margin-top: 24px;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1.45;
+}
+
+/* Live gallery */
+
+.jvp-gallery-placeholder.jvp-gallery-live {
+  align-items: stretch;
+}
+
+.jvp-gallery-live .jvp-gallery-photo {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 230px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 13px;
+  background: var(--jvp-primary);
+  box-shadow: var(--jvp-shadow);
+  color: var(--jvp-white);
+}
+
+.jvp-gallery-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 230px;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.jvp-gallery-photo:hover img {
+  transform: scale(1.045);
+}
+
+.jvp-gallery-photo-caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 32px 13px 14px;
+  background: linear-gradient(
+    transparent,
+    rgba(2, 31, 64, 0.94)
+  );
+  color: var(--jvp-white);
+}
+
+.jvp-gallery-photo-caption strong {
+  display: block;
+  margin: 0;
+  color: var(--jvp-white);
+  font-size: 13px;
+}
+
+.jvp-gallery-photo-caption p {
+  margin: 5px 0 0;
+  color: #e4ebf4;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.jvp-note {
+  max-width: 900px;
+  margin: 18px auto 0;
+  color: var(--jvp-muted);
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.jvp-gallery-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+.jvp-gallery-actions .jvp-button {
+  text-decoration: none;
+}
+
+/* =====================================================
+   CELEBRATION
+===================================================== */
+
+.jvp-celebration {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 65px);
+  padding: clamp(48px, 6vw, 80px) clamp(18px, 5vw, 72px);
+  background: #eaf0f7;
+}
+
+.jvp-celebration-copy {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.jvp-celebration-copy .jvp-eyebrow {
+  color: #9a710b;
+}
+
+.jvp-celebration-copy h2 {
+  margin: 12px 0;
+  color: var(--jvp-primary);
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.jvp-celebration-copy > p {
+  margin: 0;
+  color: #52677f;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.jvp-event-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-top: 23px;
+}
+
+.jvp-event-detail > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 43px;
+  width: 43px;
+  height: 43px;
+  border: 1px solid rgba(221, 179, 47, 0.35);
+  border-radius: 12px;
+  background: var(--jvp-primary);
+  color: var(--jvp-gold-bright);
+  font-size: 19px;
+}
+
+.jvp-event-detail > div {
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.jvp-event-detail strong {
+  display: block;
+  color: var(--jvp-primary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.jvp-event-detail small {
+  display: block;
+  margin-top: 4px;
+  color: var(--jvp-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Registration invitation */
+
+.jvp-registration-invitation {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 32px;
+  border: 1px solid var(--jvp-border);
+  border-top: 4px solid var(--jvp-gold);
+  border-radius: 17px;
+  background: var(--jvp-white);
+  box-shadow: 0 12px 32px rgba(3, 47, 94, 0.09);
+  text-align: center;
+}
+
+.jvp-registration-invitation h3 {
+  margin: 0 0 12px;
+  color: var(--jvp-primary);
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.jvp-registration-invitation p {
+  margin: 0;
+  color: var(--jvp-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.jvp-registration-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.jvp-registration-actions .jvp-button {
+  min-width: 180px;
+}
+
+/* =====================================================
+   SOCIAL CARDS
+   Retained for existing shared page styling
+===================================================== */
 
 .jvp-social-grid {
   display: grid;
@@ -316,7 +762,7 @@
   border: 1px solid var(--jvp-border);
   border-radius: 12px;
   background: var(--jvp-white);
-  box-shadow: 0 3px 12px rgba(16, 59, 115, 0.045);
+  box-shadow: 0 3px 12px rgba(3, 47, 94, 0.045);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
@@ -324,7 +770,7 @@
 
 .jvp-social-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(16, 59, 115, 0.09);
+  box-shadow: var(--jvp-shadow);
 }
 
 .jvp-social-icon {
@@ -340,7 +786,6 @@
   color: var(--jvp-primary);
   font-size: 20px;
   font-weight: 900;
-  line-height: 1;
 }
 
 .jvp-social-card h3 {
@@ -358,8 +803,6 @@
   line-height: 1.55;
 }
 
-/* Social profile links */
-
 .jvp-social-card > a {
   display: inline-flex;
   align-items: center;
@@ -372,15 +815,12 @@
   color: var(--jvp-white);
   font-size: 11px;
   font-weight: 800;
-  line-height: 1.4;
   text-decoration: none;
 }
 
 .jvp-social-card > a:hover {
   background: var(--jvp-primary-dark);
 }
-
-/* Embedded Facebook feed */
 
 .jvp-social-card .meta-embed-frame {
   width: 100%;
@@ -403,8 +843,6 @@
   border: 0;
 }
 
-/* Instagram embed */
-
 .jvp-social-card .instagram-media {
   width: 100% !important;
   max-width: 100% !important;
@@ -423,296 +861,10 @@
   max-width: 100%;
 }
 
-/* General note below social cards */
-
-.jvp-note {
-  max-width: 900px;
-  margin: 18px auto 0;
-  color: var(--jvp-muted);
-  font-size: 12px;
-  line-height: 1.7;
-  text-align: center;
-}
-
-/* ---------- Countdown ---------- */
-
-.jvp-countdown-section {
-  background: #edf3f9;
-  padding-top: clamp(85px, 10vw, 120px);
-}
-
-.jvp-countdown {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-}
-
-.jvp-countdown-item {
-  padding: 22px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 13px;
-  background: var(--jvp-primary);
-  box-shadow: 0 5px 14px rgba(16, 59, 115, 0.09);
-  color: var(--jvp-white);
-  text-align: center;
-}
-
-.jvp-countdown-item strong {
-  display: block;
-  color: #f6cf57;
-  font-size: clamp(27px, 4.5vw, 44px);
-  font-weight: 950;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.jvp-countdown-item span {
-  display: block;
-  margin-top: 8px;
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-/* ---------- Gallery ---------- */
-
-.jvp-gallery-placeholder {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-}
-
-.jvp-gallery-placeholder > div {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-width: 0;
-  min-height: 180px;
-  padding: 16px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: linear-gradient(145deg, #16416b, #12858b);
-  color: var(--jvp-white);
-  box-shadow: 0 4px 12px rgba(16, 59, 115, 0.08);
-}
-
-.jvp-gallery-placeholder > div:nth-child(2) {
-  background: linear-gradient(145deg, #a66d08, #e6b833);
-  color: #172f50;
-}
-
-.jvp-gallery-placeholder > div:nth-child(3) {
-  background: linear-gradient(145deg, #185d47, #54a47b);
-}
-
-.jvp-gallery-placeholder > div:nth-child(4) {
-  background: linear-gradient(145deg, #463d80, #ba6990);
-}
-
-.jvp-gallery-placeholder > div:nth-child(5) {
-  background: linear-gradient(145deg, #0b2c59, #2878a0);
-}
-
-.jvp-gallery-placeholder span {
-  margin-bottom: auto;
-  font-size: 12px;
-  font-weight: 850;
-  letter-spacing: 0.12em;
-  opacity: 0.8;
-}
-
-.jvp-gallery-placeholder strong {
-  margin-top: 24px;
-  font-size: 13px;
-  font-weight: 850;
-  line-height: 1.4;
-}
-
-/* ---------- Anniversary event section ---------- */
-
-/* ---------- Anniversary event section ---------- */
-
-.jvp-celebration {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
-  align-items: center;
-  gap: clamp(28px, 5vw, 60px);
-  padding: clamp(42px, 6vw, 76px) clamp(18px, 5vw, 72px);
-  background: #edf5ef;
-  color: #173b2e;
-}
-
-.jvp-celebration-copy {
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.jvp-celebration-copy .jvp-eyebrow {
-  color: #a77913;
-}
-
-.jvp-celebration-copy h2 {
-  margin: 12px 0;
-  color: #124734;
-  font-size: clamp(30px, 4vw, 46px);
-  font-weight: 900;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
-}
-
-.jvp-celebration-copy > p {
-  margin: 0;
-  color: #40594b;
-  font-size: 15px;
-  line-height: 1.8;
-}
-
-.jvp-event-detail {
-  display: flex;
-  align-items: flex-start;
-  gap: 13px;
-  margin-top: 22px;
-}
-
-.jvp-event-detail > span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: #145c3c;
-  color: #ffffff;
-  font-size: 20px;
-}
-
-.jvp-event-detail > div {
-  min-width: 0;
-  padding-top: 2px;
-}
-
-.jvp-event-detail strong {
-  display: block;
-  color: #173b2e;
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.jvp-event-detail small {
-  display: block;
-  margin-top: 4px;
-  color: #52675b;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-/* Registration invitation */
-
-.jvp-registration-invitation {
-  width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 30px;
-  border: 1px solid #d8e7dc;
-  border-radius: 18px;
-  background: #ffffff;
-  box-shadow: 0 10px 30px rgba(20, 92, 60, 0.08);
-  text-align: center;
-}
-
-.jvp-registration-invitation h3 {
-  margin: 0 0 12px;
-  color: #145c3c;
-  font-size: 25px;
-  font-weight: 900;
-}
-
-.jvp-registration-invitation p {
-  margin: 0;
-  color: #52675b;
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-/* Registration buttons */
-
-.jvp-registration-actions {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 24px;
-}
-
-.jvp-registration-actions .jvp-button {
-  min-width: 190px;
-  text-align: center;
-  text-decoration: none;
-}
-
-.jvp-registration-actions .jvp-button:last-child {
-  background: #145c3c;
-  color: #ffffff;
-}
-
-.jvp-registration-actions .jvp-button:last-child:hover {
-  background: #0c422b;
-  color: #ffffff;
-}
-
-/* Responsive */
-
-@media (max-width: 950px) {
-  .jvp-celebration {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.9fr);
-    gap: 28px;
-  }
-}
-
-@media (max-width: 650px) {
-  .jvp-celebration {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-    padding: 42px 18px;
-  }
-
-  .jvp-celebration-copy h2 {
-    font-size: 32px;
-  }
-
-  .jvp-celebration-copy > p {
-    font-size: 14px;
-  }
-
-  .jvp-registration-invitation {
-    padding: 24px 18px;
-  }
-
-  .jvp-registration-invitation h3 {
-    font-size: 22px;
-  }
-
-  .jvp-registration-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .jvp-registration-actions .jvp-button {
-    width: 100%;
-  }
-}
-
-/* ---------- Registration form ---------- */
+/* =====================================================
+   REGISTRATION FORM
+   Retained for existing form styling
+===================================================== */
 
 .jvp-registration-form {
   display: flex;
@@ -723,12 +875,12 @@
   padding: clamp(20px, 3vw, 30px);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  background: var(--jvp-primary);
+  box-shadow: var(--jvp-shadow);
 }
 
 .jvp-registration-form .jvp-kicker {
-  color: #f6cf57;
+  color: var(--jvp-gold-bright);
 }
 
 .jvp-registration-form h3 {
@@ -741,7 +893,7 @@
 
 .jvp-registration-form label {
   margin: 12px 0 6px;
-  color: #f4d778;
+  color: var(--jvp-gold-bright);
   font-size: 12px;
   font-weight: 800;
 }
@@ -753,16 +905,13 @@
   min-width: 0;
   min-height: 43px;
   padding: 11px 12px;
-  border: 1px solid rgba(16, 59, 115, 0.15);
+  border: 1px solid rgba(3, 47, 94, 0.15);
   border-radius: 8px;
   outline: none;
   background: var(--jvp-white);
-  color: #172f50;
+  color: var(--jvp-primary-dark);
   font-size: 13px;
   line-height: 1.4;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
 }
 
 .jvp-registration-form input::placeholder {
@@ -772,7 +921,7 @@
 .jvp-registration-form input:focus,
 .jvp-registration-form select:focus {
   border-color: var(--jvp-gold);
-  box-shadow: 0 0 0 3px rgba(233, 183, 46, 0.2);
+  box-shadow: 0 0 0 3px rgba(221, 179, 47, 0.2);
 }
 
 .jvp-registration-form select:disabled {
@@ -788,7 +937,7 @@
 
 .jvp-form-message {
   margin: 12px 0 0;
-  color: #f6cf57;
+  color: var(--jvp-gold-bright);
   font-size: 12px;
   font-weight: 750;
   line-height: 1.6;
@@ -802,31 +951,18 @@
   line-height: 1.65;
 }
 
-/* ---------- Responsive: tablets ---------- */
+/* =====================================================
+   TABLET RESPONSIVENESS
+===================================================== */
 
 @media (max-width: 950px) {
   .jvp-hero-inner {
-    grid-template-columns: minmax(0, 1.2fr) minmax(200px, 0.8fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(220px, 0.85fr);
     gap: 28px;
   }
 
-  .jvp-anniversary-mark {
-    width: min(100%, 250px);
-  }
-
-  .jvp-social-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .jvp-social-card {
-    padding: 15px;
-  }
-
-  .jvp-social-card .meta-embed-frame,
-  .jvp-social-card .meta-embed-frame iframe {
-    height: 220px !important;
-    max-height: 220px;
+  .jvp-anniversary-ring {
+    width: min(100%, 280px);
   }
 
   .jvp-gallery-placeholder {
@@ -834,68 +970,84 @@
   }
 
   .jvp-gallery-placeholder > div {
-    min-height: 160px;
+    min-height: 165px;
+  }
+
+  .jvp-social-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .jvp-celebration {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.9fr);
     gap: 28px;
   }
 }
 
-/* ---------- Responsive: mobile ---------- */
+/* =====================================================
+   MOBILE RESPONSIVENESS
+===================================================== */
 
 @media (max-width: 650px) {
   .jvp-hero {
-    padding: 44px 20px 48px;
+    padding: 48px 20px 38px;
   }
 
   .jvp-hero-inner {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    gap: 42px;
   }
 
   .jvp-hero h1 {
-    font-size: clamp(38px, 10vw, 58px);
+    margin-top: 20px;
+    font-size: clamp(58px, 13vw, 78px);
   }
 
-  .jvp-hero-copy > p {
-    font-size: 14px;
-    line-height: 1.75;
+  .jvp-hero-copy h2 {
+    font-size: 23px;
+  }
+
+  .jvp-hero-description {
+    font-size: 13px;
+  }
+
+  .jvp-hero-details {
+    flex-direction: column;
+    gap: 17px;
+    margin-top: 25px;
   }
 
   .jvp-hero-actions {
-    gap: 10px;
-    margin-top: 22px;
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 26px;
   }
 
-  .jvp-button {
-    padding: 11px 14px;
-    font-size: 12px;
+  .jvp-hero-actions .jvp-button {
+    width: 100%;
   }
 
-  .jvp-anniversary-mark {
-    width: 205px;
+  .jvp-anniversary-ring {
+    width: min(78vw, 275px);
   }
 
-  .jvp-one {
-    font-size: 85px;
+  .jvp-anniversary-number {
+    font-size: 125px;
   }
 
-  .jvp-anniversary-mark strong {
-    font-size: 12px;
-  }
-
-  .jvp-anniversary-mark small {
+  .jvp-hero-visual-caption {
+    margin-top: 28px;
     font-size: 8px;
   }
 
+  .jvp-hero-scroll {
+    margin-top: 42px;
+  }
+
   .jvp-section {
-    padding: 42px 18px;
+    padding: 45px 18px;
   }
 
   .jvp-section-heading {
-    margin-bottom: 24px;
+    margin-bottom: 25px;
   }
 
   .jvp-section-heading h2 {
@@ -906,58 +1058,17 @@
     font-size: 13px;
   }
 
-  .jvp-social-grid {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 440px;
-    gap: 14px;
-  }
-
-  .jvp-social-card {
-    padding: 15px;
-    border-radius: 12px;
-  }
-
-  .jvp-social-icon {
-    width: 32px;
-    height: 32px;
-    margin-bottom: 8px;
-    font-size: 19px;
-  }
-
-  .jvp-social-card h3 {
-    font-size: 16px;
-  }
-
-  .jvp-social-card > p {
-    font-size: 12px;
-  }
-
-  .jvp-social-card .meta-embed-frame,
-  .jvp-social-card .meta-embed-frame iframe {
-    height: 220px !important;
-    max-height: 220px;
-  }
-
-  .jvp-note {
-    font-size: 11px;
-    text-align: left;
-  }
-
   .jvp-countdown {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
   .jvp-countdown-item {
-    padding: 18px 8px;
+    padding: 19px 8px;
   }
 
   .jvp-countdown-item strong {
     font-size: 35px;
-  }
-
-  .jvp-countdown-item span {
-    font-size: 10px;
   }
 
   .jvp-gallery-placeholder {
@@ -974,10 +1085,27 @@
     font-size: 12px;
   }
 
+  .jvp-gallery-live .jvp-gallery-photo {
+    min-height: 190px;
+  }
+
+  .jvp-gallery-photo img {
+    min-height: 190px;
+  }
+
+  .jvp-note {
+    font-size: 11px;
+  }
+
+  .jvp-gallery-actions .jvp-button {
+    width: 100%;
+    max-width: 320px;
+  }
+
   .jvp-celebration {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
-    padding: 42px 18px;
+    padding: 45px 18px;
   }
 
   .jvp-celebration-copy h2 {
@@ -988,17 +1116,47 @@
     font-size: 13px;
   }
 
-  .jvp-registration-form {
-    padding: 20px 16px;
-    border-radius: 12px;
+  .jvp-registration-invitation {
+    padding: 25px 18px;
   }
 
-  .jvp-registration-form h3 {
-    font-size: 21px;
+  .jvp-registration-invitation h3 {
+    font-size: 22px;
+  }
+
+  .jvp-registration-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .jvp-registration-actions .jvp-button {
+    width: 100%;
+  }
+
+  .jvp-social-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 440px;
+    gap: 14px;
+  }
+
+  .jvp-social-card {
+    padding: 15px;
+  }
+
+  .jvp-social-card .meta-embed-frame,
+  .jvp-social-card .meta-embed-frame iframe {
+    height: 220px !important;
+    max-height: 220px;
+  }
+
+  .jvp-registration-form {
+    padding: 20px 16px;
   }
 }
 
-/* ---------- Responsive: small phones ---------- */
+/* =====================================================
+   SMALL PHONES
+===================================================== */
 
 @media (max-width: 380px) {
   .jvp-hero {
@@ -1007,16 +1165,19 @@
   }
 
   .jvp-hero h1 {
-    font-size: 36px;
+    font-size: 54px;
   }
 
-  .jvp-hero-actions {
-    flex-direction: column;
-    align-items: stretch;
+  .jvp-hero-copy h2 {
+    font-size: 21px;
   }
 
-  .jvp-hero-actions .jvp-button {
-    width: 100%;
+  .jvp-anniversary-ring {
+    width: 225px;
+  }
+
+  .jvp-anniversary-number {
+    font-size: 105px;
   }
 
   .jvp-section {
@@ -1038,7 +1199,9 @@
   }
 }
 
-/* ---------- Accessibility ---------- */
+/* =====================================================
+   ACCESSIBILITY
+===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .jvp-anniversary *,
@@ -1048,50 +1211,5 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-
-.jvp-gallery-actions {
-  display: flex;
-  justify-content: center;
-  margin-top: 28px;
-}
-
-.jvp-gallery-actions .jvp-button {
-  text-decoration: none;
-  text-align: center;
-}
-
-@media (max-width: 600px) {
-  .jvp-gallery-actions .jvp-button {
-    width: 100%;
-    max-width: 320px;
-  }
-}
-
-.jvp-registration-actions {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 15px;
-  margin-top: 24px;
-}
-
-.jvp-registration-actions .jvp-button {
-  min-width: 190px;
-  text-align: center;
-  text-decoration: none;
-}
-
-@media (max-width: 600px) {
-  .jvp-registration-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .jvp-registration-actions .jvp-button {
-    width: 100%;
   }
 }

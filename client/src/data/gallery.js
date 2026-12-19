@@ -1,8 +1,8 @@
 export const gallery = [
-  "/images/gallery/gallery1.jpg",
-  "/images/gallery/gallery2.jpg",
-  "/images/gallery/gallery3.jpg",
-  "/images/gallery/gallery4.jpg",
-  "/images/gallery/gallery5.jpg",
-  "/images/gallery/gallery6.jpg",
+  "/images/gallery/gallery1.webp",
+  "/images/gallery/gallery2.webp",
+  "/images/gallery/gallery3.webp",
+  "/images/gallery/gallery4.webp",
+  "/images/gallery/gallery5.webp",
+  "/images/gallery/gallery6.webp",
 ];

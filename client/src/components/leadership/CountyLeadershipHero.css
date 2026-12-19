@@ -1,4 +1,4 @@
-.county-leadership-hero {
+﻿.county-leadership-hero {
   position: relative;
   min-height: 390px;
 
@@ -7,7 +7,7 @@
 
   overflow: hidden;
 
-  background-image: url("/images/leadership-hero.jpg");
+  background-image: url("/images/hero/hero.jpg");
   background-position: center;
   background-size: cover;
 

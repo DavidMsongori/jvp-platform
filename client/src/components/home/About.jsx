@@ -1,13 +1,13 @@
-
+﻿
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
 import "./About.css";
 
-import about1 from "../../assets/about/about1.jpg";
-import about2 from "../../assets/about/about2.jpg";
-import about3 from "../../assets/about/about3.jpg";
-import about4 from "../../assets/about/about4.jpg";
+import about1 from "../../assets/about/about1.webp";
+import about2 from "../../assets/about/about2.webp";
+import about3 from "../../assets/about/about3.webp";
+import about4 from "../../assets/about/about4.webp";
 
 const focusAreas = [
   {
@@ -65,7 +65,7 @@ function About() {
         <div className="home-about__focus">
 
           {focusAreas.map((item) => (
-            <div
+            <article
               className="home-about__focus-item"
               key={item.title}
             >
@@ -77,10 +77,11 @@ function About() {
                 />
               </div>
 
-              <h3>{item.title}</h3>
-
-              <p>{item.description}</p>
-            </div>
+              <div className="home-about__focus-details">
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </div>
+            </article>
           ))}
 
         </div>
@@ -92,7 +93,7 @@ function About() {
             className="home-about__button"
           >
             Discover JVP
-            <ArrowRight size={16} />
+            <ArrowRight size={17} />
           </Link>
         </div>
 
@@ -102,3 +103,4 @@ function About() {
 }
 
 export default About;
+

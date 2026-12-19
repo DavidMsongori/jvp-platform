@@ -11,7 +11,7 @@ function AboutHero() {
         <div className="about-hero__content">
 
           <div className="about-hero__eyebrow">
-            <Users size={13} />
+            <Users size={14} />
             <span>ABOUT JVP</span>
           </div>
 
@@ -21,15 +21,15 @@ function AboutHero() {
           </h1>
 
           <p>
-            Jumuiya ya Vijana wa Pwani brings together
-            young people across Kenya's Coast to lead,
-            connect, create opportunities and drive
-            meaningful change.
+            Jumuiya ya Vijana wa Pwani (JVP) brings
+            young people across Kenya's Coast together
+            to lead, connect, create opportunities and
+            drive meaningful change.
           </p>
 
           <div className="about-hero__breadcrumb">
             <Link to="/">Home</Link>
-            <ChevronRight size={13} />
+            <ChevronRight size={14} />
             <span>About JVP</span>
           </div>
 

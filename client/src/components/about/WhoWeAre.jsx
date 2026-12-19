@@ -1,13 +1,13 @@
-
+﻿
 import { Link } from "react-router-dom";
 import { ArrowRight, MapPin } from "lucide-react";
 
 import "./WhoWeAre.css";
 
-import about1 from "../../assets/about/about1.jpg";
-import about2 from "../../assets/about/about2.jpg";
-import about3 from "../../assets/about/about3.jpg";
-import about4 from "../../assets/about/about4.jpg";
+import about1 from "../../assets/about/about1.webp";
+import about2 from "../../assets/about/about2.webp";
+import about3 from "../../assets/about/about3.webp";
+import about4 from "../../assets/about/about4.webp";
 
 const focusAreas = [
   {
@@ -29,11 +29,11 @@ const focusAreas = [
     alt: "JVP youth participating in a leadership activity",
   },
   {
-    title: "Blue Economy",
-    description: "Unlocking opportunities in our coastal and marine resources.",
-    image: about4,
-    alt: "Coastal youth working together",
-  },
+  title: "Blue Economy",
+  description: "Unlocking opportunities in our coastal and marine resources.",
+  image: about4,
+  alt: "Coastal youth working together",
+},
 ];
 
 function WhoWeAre() {
@@ -99,3 +99,4 @@ function WhoWeAre() {
 }
 
 export default WhoWeAre;
+

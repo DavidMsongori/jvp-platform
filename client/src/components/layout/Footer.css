@@ -1,18 +1,16 @@
 
-/* =========================================================
-   JVP CONNECT — MODERN FOOTER
-   BLUE-GREY THEME
-========================================================= */
+/* =========================================
+   JVP CONNECT — INSTITUTIONAL FOOTER
+========================================= */
 
 .footer {
   width: 100%;
   margin: 0;
 
-  background: #738aa1;
-  color: #ffffff;
+  background: #032F5E;
+  color: #FFFFFF;
 
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-
+  border-top: 4px solid #DDB32F;
   box-sizing: border-box;
 }
 
@@ -22,31 +20,30 @@
   box-sizing: border-box;
 }
 
-/* =========================================================
-   MAIN
-========================================================= */
+/* =========================================
+   MAIN FOOTER
+========================================= */
 
 .footer-container {
-  width: 100%;
-  max-width: 1180px;
+  width: min(1300px, 92%);
 
   margin: 0 auto;
-  padding: 42px 20px 34px;
+  padding: 65px 0 48px;
 
   display: grid;
 
   grid-template-columns:
-    minmax(280px, 1.65fr)
-    minmax(120px, 0.8fr)
-    minmax(150px, 1fr)
-    minmax(210px, 1.1fr);
+    minmax(260px, 1.6fr)
+    minmax(130px, 0.8fr)
+    minmax(160px, 1fr)
+    minmax(220px, 1.1fr);
 
   gap: 45px;
 }
 
-/* =========================================================
+/* =========================================
    BRAND
-========================================================= */
+========================================= */
 
 .footer-brand {
   min-width: 0;
@@ -55,63 +52,63 @@
 .footer-logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 
-  color: #ffffff;
-  text-decoration: none;
+  color: #FFFFFF;
 }
 
 .footer-logo img {
-  display: block;
-
-  width: 43px;
-  height: 43px;
+  width: 54px;
+  height: 54px;
 
   object-fit: contain;
+  padding: 3px;
+
+  border-radius: 10px;
+  background: #FFFFFF;
 }
 
 .footer-logo div {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .footer-logo strong {
-  color: #ffffff;
+  color: #FFFFFF;
 
-  font-size: 15px;
+  font-size: 19px;
   line-height: 1.1;
   font-weight: 850;
-  letter-spacing: -0.02em;
 }
 
 .footer-logo span {
-  color: rgba(255, 255, 255, 0.85);
+  color: #DDB32F;
 
-  font-size: 8px;
-  line-height: 1.2;
-  font-weight: 600;
+  font-size: 10px;
+  line-height: 1.3;
+  font-weight: 650;
 }
 
 .footer-description {
-  max-width: 330px;
+  max-width: 360px;
 
-  margin: 15px 0 17px;
+  margin: 20px 0 22px;
 
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.78);
 
-  font-size: 10px;
-  line-height: 1.65;
+  font-size: 13px;
+  line-height: 1.85;
 }
 
-/* =========================================================
-   SOCIALS
-========================================================= */
+/* =========================================
+   SOCIAL MEDIA
+========================================= */
 
 .footer-socials {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 9px;
 }
 
 .footer-socials a {
@@ -119,58 +116,74 @@
   align-items: center;
   justify-content: center;
 
-  width: 28px;
-  height: 28px;
+  width: 37px;
+  height: 37px;
 
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 9px;
 
-  background: rgba(255, 255, 255, 0.10);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
 
-  text-decoration: none;
-  font-size: 11px;
+  font-size: 14px;
 
   transition:
-    background 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease,
-    transform 0.18s ease;
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
 }
 
 .footer-socials a:hover {
-  background: #16825d;
-  border-color: #16825d;
-  color: #ffffff;
+  background: #DDB32F;
+  border-color: #DDB32F;
+  color: #032F5E;
 
-  transform: translateY(-2px);
+  transform: translateY(-3px);
 }
 
-/* =========================================================
-   COLUMNS
-========================================================= */
+/* =========================================
+   FOOTER COLUMNS
+========================================= */
 
 .footer-column {
   min-width: 0;
 }
 
 .footer-column h4 {
-  margin: 3px 0 15px;
+  position: relative;
 
-  color: #ffffff;
+  margin: 5px 0 24px;
+  padding-bottom: 12px;
 
-  font-size: 10px;
-  line-height: 1.2;
-  font-weight: 850;
+  color: #FFFFFF;
+
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 800;
 
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.8px;
+}
+
+.footer-column h4::after {
+  content: "";
+
+  position: absolute;
+  left: 0;
+  bottom: 0;
+
+  width: 34px;
+  height: 3px;
+
+  border-radius: 5px;
+  background: #DDB32F;
 }
 
 .footer-column ul {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 
   margin: 0;
   padding: 0;
@@ -179,39 +192,37 @@
 }
 
 .footer-column li {
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.78);
 
-  font-size: 9px;
-  line-height: 1.35;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .footer-column li a {
-  color: rgba(255, 255, 255, 0.85);
-
-  text-decoration: none;
+  color: rgba(255, 255, 255, 0.78);
 
   transition:
-    color 0.18s ease,
-    padding-left 0.18s ease;
+    color 0.2s ease,
+    padding-left 0.2s ease;
 }
 
 .footer-column li a:hover {
-  color: #ffffff;
-  padding-left: 2px;
+  color: #DDB32F;
+  padding-left: 4px;
 }
 
-/* =========================================================
+/* =========================================
    CONTACT
-========================================================= */
+========================================= */
 
 .footer-contact ul {
-  gap: 10px;
+  gap: 15px;
 }
 
 .footer-contact li {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 11px;
 }
 
 .footer-contact-icon {
@@ -219,35 +230,37 @@
   align-items: center;
   justify-content: center;
 
-  width: 25px;
-  height: 25px;
+  width: 32px;
+  height: 32px;
 
   flex-shrink: 0;
 
-  border-radius: 6px;
+  border: 1px solid rgba(221, 179, 47, 0.3);
+  border-radius: 8px;
 
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  background: rgba(221, 179, 47, 0.12);
+  color: #DDB32F;
 
-  font-size: 10px;
+  font-size: 13px;
 }
 
+.footer-contact li > span:last-child,
 .footer-contact li a {
   min-width: 0;
+  padding-top: 5px;
 
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.85);
 
-  text-decoration: none;
   overflow-wrap: anywhere;
 }
 
 .footer-contact li a:hover {
-  color: #ffffff;
+  color: #DDB32F;
 }
 
-/* =========================================================
-   JOIN
-========================================================= */
+/* =========================================
+   JOIN JVP
+========================================= */
 
 .footer-join {
   display: inline-flex;
@@ -256,61 +269,61 @@
   gap: 20px;
 
   width: 100%;
-  max-width: 180px;
+  max-width: 190px;
 
-  margin-top: 17px;
-  padding: 9px 11px;
+  margin-top: 23px;
+  padding: 12px 15px;
 
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 7px;
+  border: 1px solid #DDB32F;
+  border-radius: 8px;
 
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  background: #DDB32F;
+  color: #032F5E;
 
-  text-decoration: none;
-
-  font-size: 9px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 850;
 
   transition:
-    background 0.18s ease,
-    border-color 0.18s ease;
+    background 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .footer-join span {
-  font-size: 13px;
+  font-size: 17px;
   line-height: 1;
 
-  transition: transform 0.18s ease;
+  transition: transform 0.25s ease;
 }
 
 .footer-join:hover {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: #ffffff;
+  background: #F0CB53;
+  transform: translateY(-2px);
+
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
 
 .footer-join:hover span {
-  transform: translateX(3px);
+  transform: translateX(4px);
 }
 
-/* =========================================================
-   BOTTOM
-========================================================= */
+/* =========================================
+   FOOTER BOTTOM
+========================================= */
 
 .footer-bottom {
   width: 100%;
 
-  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  background: #022648;
 }
 
 .footer-bottom-container {
-  width: 100%;
-  max-width: 1180px;
+  width: min(1300px, 92%);
 
-  min-height: 48px;
+  min-height: 65px;
 
   margin: 0 auto;
-  padding: 0 20px;
 
   display: flex;
   align-items: center;
@@ -321,43 +334,43 @@
 .footer-bottom p {
   margin: 0;
 
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.7);
 
-  font-size: 8px;
-  line-height: 1.4;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .footer-bottom-links {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 10px;
 
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.7);
 
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .footer-bottom-links a {
-  color: #ffffff;
-  text-decoration: none;
+  color: #FFFFFF;
+  transition: color 0.2s ease;
 }
 
 .footer-bottom-links a:hover {
-  color: #dce9f4;
+  color: #DDB32F;
 }
 
 .footer-bottom-links span:nth-child(2) {
-  color: rgba(255, 255, 255, 0.55);
+  color: #DDB32F;
 }
 
-/* =========================================================
-   TABLET
-========================================================= */
+/* =========================================
+   TABLETS
+========================================= */
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .footer-container {
-    grid-template-columns: 1.5fr 1fr 1fr;
-    gap: 30px;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 35px;
   }
 
   .footer-brand {
@@ -365,21 +378,21 @@
   }
 
   .footer-description {
-    max-width: 520px;
+    max-width: 550px;
   }
 }
 
-/* =========================================================
+/* =========================================
    MOBILE
-========================================================= */
+========================================= */
 
-@media (max-width: 620px) {
+@media (max-width: 650px) {
   .footer-container {
     grid-template-columns: 1fr 1fr;
 
-    gap: 28px 24px;
+    gap: 35px 24px;
 
-    padding: 32px 16px 27px;
+    padding: 45px 0 35px;
   }
 
   .footer-brand {
@@ -387,50 +400,61 @@
   }
 
   .footer-logo img {
-    width: 39px;
-    height: 39px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .footer-logo strong {
+    font-size: 17px;
   }
 
   .footer-description {
-    margin-top: 12px;
-    margin-bottom: 14px;
+    margin: 16px 0 18px;
 
-    font-size: 9px;
-    line-height: 1.6;
-  }
-
-  .footer-socials a {
-    width: 27px;
-    height: 27px;
+    font-size: 12px;
   }
 
   .footer-column h4 {
-    margin-bottom: 12px;
+    margin-bottom: 19px;
+    font-size: 11px;
   }
 
   .footer-column ul {
-    gap: 7px;
+    gap: 10px;
+  }
+
+  .footer-column li {
+    font-size: 11px;
+  }
+
+  .footer-contact li {
+    gap: 8px;
+  }
+
+  .footer-contact-icon {
+    width: 28px;
+    height: 28px;
   }
 
   .footer-bottom-container {
     min-height: auto;
 
-    padding: 13px 16px;
+    padding: 17px 0;
 
     flex-direction: column;
     align-items: flex-start;
-    gap: 5px;
+    gap: 9px;
   }
 }
 
-/* =========================================================
+/* =========================================
    SMALL PHONES
-========================================================= */
+========================================= */
 
 @media (max-width: 400px) {
   .footer-container {
     grid-template-columns: 1fr;
-    gap: 23px;
+    gap: 28px;
   }
 
   .footer-brand {
@@ -446,9 +470,9 @@
   }
 }
 
-/* =========================================================
+/* =========================================
    REDUCED MOTION
-========================================================= */
+========================================= */
 
 @media (prefers-reduced-motion: reduce) {
   .footer-socials a,

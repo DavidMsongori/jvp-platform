@@ -1,10 +1,10 @@
-.assembly-hero {
+﻿.assembly-hero {
   position: relative;
   width: 100%;
   min-height: 360px;
   overflow: hidden;
 
-  background-image: url("/images/leadership-hero.jpg");
+  background-image: url("/images/hero/hero.jpg");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;

@@ -1,61 +1,78 @@
-.container{
 
-    width:min(var(--container),90%);
+/* =========================================
+   JVP CONNECT — LAYOUT UTILITIES
+========================================= */
 
-    margin:auto;
-
+.container {
+  width: min(var(--container), 92%);
+  margin: 0 auto;
 }
 
-.section{
-
-    padding:120px 0;
-
+.section {
+  padding: 90px 0;
 }
 
-.text-center{
-
-    text-align:center;
-
+.text-center {
+  text-align: center;
 }
 
-.grid-2{
-
-    display:grid;
-
-    grid-template-columns:repeat(2,1fr);
-
-    gap:60px;
-
-}
-
-.grid-3{
-
-    display:grid;
-
-    grid-template-columns:repeat(3,1fr);
-
-    gap:30px;
-
-}
-
-.grid-4{
-
-    display:grid;
-
-    grid-template-columns:repeat(4,1fr);
-
-    gap:30px;
-
-}
-
-@media(max-width:992px){
+/* =========================================
+   GRID SYSTEM
+========================================= */
 
 .grid-2,
 .grid-3,
-.grid-4{
-
-grid-template-columns:1fr;
-
+.grid-4 {
+  display: grid;
+  width: 100%;
 }
 
+.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 35px;
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* =========================================
+   RESPONSIVE LAYOUTS
+========================================= */
+
+@media (max-width: 992px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .section {
+    padding: 70px 0;
+  }
+}
+
+@media (max-width: 650px) {
+  .grid-2,
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .section {
+    padding: 55px 0;
+  }
+
+  .container {
+    width: 92%;
+  }
 }

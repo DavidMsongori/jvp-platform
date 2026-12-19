@@ -1,38 +1,69 @@
-:root{
 
-    /* COLORS */
+:root {
+  /* =====================================
+     JVP BRAND COLOURS
+  ====================================== */
 
-    --primary:#16a34a;
-    --primary-dark:#15803d;
+  --primary: #032F5E;
+  --primary-dark: #021F3F;
+  --primary-light: #164B7D;
 
-    --secondary:#0f766e;
+  --secondary: #DDB32F;
+  --secondary-dark: #B89118;
+  --secondary-light: #F4D46A;
 
-    --dark:#0f172a;
+  --gold: #DDB32F;
+  --navy: #032F5E;
 
-    --gray:#64748b;
+  /* =====================================
+     SUPPORTING COLOURS
+  ====================================== */
 
-    --light:#f8fafc;
+  --success: #168653;
+  --warning: #D99A16;
+  --danger: #DC2626;
+  --info: #2878B9;
 
-    --white:#ffffff;
+  /* =====================================
+     NEUTRAL COLOURS
+  ====================================== */
 
-    /* SHADOWS */
+  --dark: #142235;
+  --gray: #64748B;
+  --gray-light: #94A3B8;
 
-    --shadow-sm:0 10px 25px rgba(0,0,0,.08);
+  --light: #F5F7FA;
+  --white: #FFFFFF;
 
-    --shadow-md:0 15px 35px rgba(0,0,0,.12);
+  --background: #F5F7FA;
+  --surface: #FFFFFF;
 
-    --shadow-lg:0 25px 55px rgba(0,0,0,.18);
+  --text-primary: #142235;
+  --text-secondary: #64748B;
 
-    /* BORDER */
+  --border: #E2E8F0;
 
-    --radius:22px;
+  /* =====================================
+     SHADOWS
+  ====================================== */
 
-    /* TRANSITION */
+  --shadow-sm: 0 2px 8px rgba(15, 35, 60, 0.05);
+  --shadow-md: 0 8px 24px rgba(15, 35, 60, 0.09);
+  --shadow-lg: 0 18px 45px rgba(15, 35, 60, 0.13);
 
-    --transition:.35s ease;
+  /* =====================================
+     LAYOUT
+  ====================================== */
 
-    /* WIDTH */
+  --container: 1300px;
 
-    --container:1300px;
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
 
+  /* =====================================
+     TRANSITIONS
+  ====================================== */
+
+  --transition: 0.3s ease;
 }

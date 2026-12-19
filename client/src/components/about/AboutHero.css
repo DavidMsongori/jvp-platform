@@ -1,41 +1,64 @@
 
 /* =====================================================
-   JVP ABOUT PAGE HERO
-   Compact | Centered | Pastel Grey
+   JVP ABOUT HERO
+   Navy Blue | Gold | White
 ===================================================== */
 
 .about-hero {
   position: relative;
   width: 100%;
   margin-top: 86px;
-  padding: 48px 20px 36px;
-  background: #e5e7eb;
-  color: #17251e;
+  padding: 65px 20px 48px;
+  background:
+    radial-gradient(
+      circle at 85% 20%,
+      rgba(221, 179, 47, 0.10),
+      transparent 30%
+    ),
+    linear-gradient(135deg, #f8fafc 0%, #ffffff 65%, #f1f5f9 100%);
+  color: #032f5e;
   overflow: hidden;
   box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
-/* MAIN CONTAINER */
+.about-hero::before {
+  content: "";
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  right: -130px;
+  top: -170px;
+  border: 1px solid rgba(3, 47, 94, 0.08);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.about-hero::after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  left: -130px;
+  bottom: -150px;
+  border: 1px solid rgba(221, 179, 47, 0.2);
+  border-radius: 50%;
+  pointer-events: none;
+}
 
 .about-hero__container {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 1050px;
+  max-width: 1120px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* CENTERED CONTENT */
-
 .about-hero__content {
   width: 100%;
-  max-width: 850px;
+  max-width: 880px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -43,78 +66,72 @@
   text-align: center;
 }
 
-/* EYEBROW */
-
 .about-hero__eyebrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  color: #16834a;
-  font-size: 10px;
-  font-weight: 800;
+  gap: 9px;
+  margin-bottom: 16px;
+  color: #032f5e;
+  font-size: 11px;
+  font-weight: 850;
   letter-spacing: 2px;
 }
 
-/* HEADING */
+.about-hero__eyebrow svg {
+  color: #c99e1d;
+}
 
 .about-hero__content h1 {
-  max-width: 850px;
-  margin: 0 auto 12px;
-  color: #173c2b;
-  font-size: clamp(2rem, 4.5vw, 3.5rem);
-  line-height: 1.12;
-  font-weight: 800;
-  letter-spacing: -1.5px;
-  text-align: center;
+  max-width: 900px;
+  margin: 0 auto 17px;
+  color: #032f5e;
+  font-size: clamp(2.3rem, 5vw, 4rem);
+  line-height: 1.1;
+  font-weight: 850;
+  letter-spacing: -2px;
 }
 
 .about-hero__content h1 span {
-  color: #16834a;
+  color: #c99e1d;
 }
-
-/* DESCRIPTION */
 
 .about-hero__content p {
-  max-width: 680px;
+  max-width: 720px;
   margin: 0 auto;
-  color: #46534b;
-  font-size: 0.92rem;
-  line-height: 1.7;
+  color: #64748b;
+  font-size: 1rem;
+  line-height: 1.8;
   font-weight: 500;
-  text-align: center;
 }
-
-/* BREADCRUMB */
 
 .about-hero__breadcrumb {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-top: 20px;
-  color: #16834a;
-  font-size: 11px;
-  font-weight: 700;
+  gap: 9px;
+  margin-top: 24px;
+  color: #c99e1d;
+  font-size: 12px;
+  font-weight: 750;
 }
 
 .about-hero__breadcrumb a {
-  color: #66736b;
+  color: #64748b;
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
 .about-hero__breadcrumb a:hover {
-  color: #16834a;
+  color: #032f5e;
 }
 
 .about-hero__breadcrumb svg {
-  color: #8b978f;
+  color: #c99e1d;
 }
 
 .about-hero__breadcrumb span {
-  color: #16834a;
+  color: #032f5e;
 }
 
 /* TABLET */
@@ -122,11 +139,11 @@
 @media (max-width: 992px) {
   .about-hero {
     margin-top: 78px;
-    padding: 42px 20px 32px;
+    padding: 55px 22px 42px;
   }
 
   .about-hero__content h1 {
-    font-size: clamp(2rem, 5vw, 2.8rem);
+    font-size: clamp(2.2rem, 5.5vw, 3.2rem);
   }
 }
 
@@ -135,28 +152,28 @@
 @media (max-width: 680px) {
   .about-hero {
     margin-top: 72px;
-    padding: 36px 16px 28px;
+    padding: 44px 17px 34px;
   }
 
   .about-hero__eyebrow {
-    margin-bottom: 10px;
-    font-size: 9px;
+    margin-bottom: 12px;
+    font-size: 10px;
   }
 
   .about-hero__content h1 {
-    font-size: clamp(1.7rem, 7vw, 2.4rem);
+    font-size: clamp(1.9rem, 7vw, 2.6rem);
     letter-spacing: -1px;
-    line-height: 1.15;
+    line-height: 1.16;
   }
 
   .about-hero__content p {
-    font-size: 0.84rem;
-    line-height: 1.65;
+    font-size: 0.88rem;
+    line-height: 1.7;
   }
 
   .about-hero__breadcrumb {
-    margin-top: 15px;
-    font-size: 10px;
+    margin-top: 18px;
+    font-size: 11px;
   }
 }
 
@@ -164,15 +181,15 @@
 
 @media (max-width: 420px) {
   .about-hero {
-    padding: 32px 13px 25px;
+    padding: 38px 13px 30px;
   }
 
   .about-hero__content h1 {
-    font-size: 1.65rem;
+    font-size: 1.75rem;
   }
 
   .about-hero__content p {
-    font-size: 0.79rem;
+    font-size: 0.82rem;
   }
 }
 

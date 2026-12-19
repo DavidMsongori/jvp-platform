@@ -1,8 +1,8 @@
-import "./AuthHero.css";
+﻿import "./AuthHero.css";
 
 import logo from "../../assets/images/jvp-logo.png";
 
-import hero from "../../assets/images/coastal-hero.jpg";
+import hero from "../../assets/images/coastal-hero.webp";
 
 function AuthHero() {
 

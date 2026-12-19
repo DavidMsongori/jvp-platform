@@ -53,8 +53,6 @@ function OurJourney() {
   return (
     <section className="journey">
       <div className="journey-container">
-
-        {/* Section Introduction */}
         <div className="journey-header">
           <span className="journey-eyebrow">
             OUR JOURNEY
@@ -72,7 +70,6 @@ function OurJourney() {
           </p>
         </div>
 
-        {/* Horizontal Timeline */}
         <div className="journey-timeline">
           <div className="journey-line" />
 
@@ -82,7 +79,7 @@ function OurJourney() {
             return (
               <article
                 className="journey-item"
-                key={item.title}
+                key={`${item.year}-${item.title}`}
               >
                 <div className="journey-marker">
                   <Icon size={19} strokeWidth={1.8} />
@@ -102,14 +99,12 @@ function OurJourney() {
           })}
         </div>
 
-        {/* Journey Call to Action */}
         <div className="journey-impact">
           <Link to="/events" className="journey-link">
             See what we're doing
             <ArrowRight size={16} />
           </Link>
         </div>
-
       </div>
     </section>
   );

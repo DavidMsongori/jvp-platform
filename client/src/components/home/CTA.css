@@ -1,32 +1,71 @@
 
+/* =========================================================
+   JVP CONNECT — HOMEPAGE CALL TO ACTION
+   NAVY BLUE • GOLD • WHITE
+========================================================= */
+
 .home-cta {
+  position: relative;
   width: 100%;
-  padding: 65px 20px 0;
-  background: #e5e7eb;
-  color: #17211d;
+  overflow: hidden;
+  padding: 75px 22px 0;
+  background: #032f5e;
+  color: #ffffff;
   box-sizing: border-box;
 }
 
-/* MAIN CONTAINER */
+/* SUBTLE BACKGROUND DECORATION */
+
+.home-cta::before {
+  position: absolute;
+  top: -180px;
+  right: -120px;
+  width: 430px;
+  height: 430px;
+  border: 1px solid rgba(221, 179, 47, 0.13);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.home-cta::after {
+  position: absolute;
+  top: -115px;
+  right: -55px;
+  width: 300px;
+  height: 300px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+/* =========================================================
+   MAIN CONTAINER
+========================================================= */
 
 .home-cta__container {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 900px;
-  min-height: 250px;
+  max-width: 1050px;
+  min-height: 280px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 25px;
+  gap: 27px;
   text-align: center;
 }
 
-/* CONTENT */
+/* =========================================================
+   CONTENT
+========================================================= */
 
 .home-cta__content {
   width: 100%;
-  max-width: 760px;
+  max-width: 790px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -35,67 +74,71 @@
 .home-cta__eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
-  color: #247b57;
+  gap: 10px;
+  margin-bottom: 17px;
+  color: #ddb32f;
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  font-weight: 850;
+  letter-spacing: 0.17em;
 }
 
 .home-cta__eyebrow::before,
 .home-cta__eyebrow::after {
-  content: "";
-  width: 22px;
+  width: 24px;
   height: 2px;
   border-radius: 2px;
-  background: #247b57;
+  background: #ddb32f;
+  content: "";
 }
 
 .home-cta__content h2 {
-  max-width: 760px;
+  max-width: 790px;
   margin: 0;
-  color: #17211d;
-  font-size: clamp(30px, 4vw, 46px);
-  line-height: 1.12;
+  color: #ffffff;
+  font-size: clamp(32px, 4.2vw, 49px);
+  font-weight: 850;
+  line-height: 1.15;
   letter-spacing: -0.045em;
 }
 
 .home-cta__content h2 span {
-  color: #247b57;
+  color: #ddb32f;
 }
 
 .home-cta__content p {
-  max-width: 620px;
-  margin: 16px auto 0;
-  color: #59635e;
+  max-width: 650px;
+  margin: 17px auto 0;
+  color: rgba(255, 255, 255, 0.78);
   font-size: 13px;
-  line-height: 1.8;
+  line-height: 1.85;
 }
 
-/* ACTIONS */
+/* =========================================================
+   ACTION BUTTONS
+========================================================= */
 
 .home-cta__actions {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 13px;
   width: auto;
 }
 
 .home-cta__primary,
 .home-cta__secondary {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 43px;
-  padding: 0 20px;
+  gap: 9px;
+  min-height: 47px;
+  padding: 0 22px;
   box-sizing: border-box;
+  border: 1px solid transparent;
   border-radius: 7px;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 850;
   text-decoration: none;
   transition:
     transform 0.2s ease,
@@ -105,80 +148,111 @@
 }
 
 .home-cta__primary {
-  background: #176b49;
-  color: #ffffff;
+  background: #ddb32f;
+  color: #032f5e;
 }
 
 .home-cta__primary:hover {
-  background: #12553a;
-  transform: translateY(-2px);
+  background: #f0ca50;
+  transform: translateY(-3px);
 }
 
 .home-cta__secondary {
-  border: 1px solid #aab4ae;
+  border-color: rgba(255, 255, 255, 0.55);
   background: transparent;
-  color: #26332c;
+  color: #ffffff;
 }
 
 .home-cta__secondary:hover {
-  border-color: #247b57;
-  color: #176b49;
-  transform: translateY(-2px);
+  border-color: #ddb32f;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ddb32f;
+  transform: translateY(-3px);
 }
 
-/* BOTTOM REGION STRIP */
+/* =========================================================
+   COAST COUNTY STRIP
+========================================================= */
 
 .home-cta__bottom {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 1180px;
-  min-height: 52px;
-  margin: 38px auto 0;
+  max-width: 1240px;
+  min-height: 67px;
+  margin: 42px auto 0;
+  padding: 15px 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 9px;
-  border-top: 1px solid #cbd0d3;
-  color: #69736d;
+  gap: 17px;
+  border-top: 1px solid rgba(255, 255, 255, 0.17);
+  box-sizing: border-box;
+}
+
+.home-cta__bottom-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #ddb32f;
   font-size: 9px;
-  font-weight: 600;
-  text-align: center;
+  font-weight: 850;
+  letter-spacing: 0.08em;
 }
 
-.home-cta__dot {
-  width: 4px;
-  height: 4px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: #247b57;
+.home-cta__separator {
+  width: 1px;
+  height: 17px;
+  background: rgba(255, 255, 255, 0.25);
 }
 
-/* TABLET */
+.home-cta__county {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 10px;
+  font-weight: 650;
+  transition: color 0.2s ease;
+}
+
+.home-cta__county:hover {
+  color: #ddb32f;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
 
 @media (max-width: 850px) {
   .home-cta {
-    padding: 55px 18px 0;
+    padding: 65px 20px 0;
   }
 
   .home-cta__container {
-    min-height: auto;
+    min-height: 260px;
     gap: 24px;
   }
 
   .home-cta__content h2 {
-    font-size: 36px;
+    font-size: 39px;
+  }
+
+  .home-cta__bottom {
+    gap: 13px;
   }
 }
 
-/* MOBILE */
+/* =========================================================
+   MOBILE
+========================================================= */
 
-@media (max-width: 680px) {
+@media (max-width: 640px) {
   .home-cta {
-    padding: 48px 16px 0;
+    padding: 53px 16px 0;
   }
 
   .home-cta__container {
-    gap: 22px;
+    min-height: auto;
+    gap: 23px;
   }
 
   .home-cta__content {
@@ -186,54 +260,68 @@
   }
 
   .home-cta__eyebrow {
-    margin-bottom: 10px;
+    margin-bottom: 13px;
     font-size: 9px;
   }
 
   .home-cta__content h2 {
-    font-size: 29px;
+    font-size: 31px;
+    line-height: 1.2;
   }
 
   .home-cta__content p {
-    margin-top: 12px;
+    margin-top: 13px;
     font-size: 12px;
+    line-height: 1.75;
   }
 
   .home-cta__actions {
     width: 100%;
-    gap: 9px;
+    gap: 10px;
   }
 
   .home-cta__primary,
   .home-cta__secondary {
     flex: 1;
-    min-height: 42px;
+    min-height: 44px;
     padding: 0 10px;
+    gap: 6px;
+    font-size: 10px;
   }
 
   .home-cta__bottom {
-    min-height: 55px;
-    margin-top: 28px;
-    padding: 12px 0;
-    line-height: 1.6;
-    box-sizing: border-box;
+    min-height: auto;
+    margin-top: 34px;
+    padding: 18px 5px;
+    gap: 12px;
+    line-height: 1.5;
+  }
+
+  .home-cta__bottom-label {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .home-cta__separator {
+    display: none;
   }
 }
 
-/* SMALL MOBILE */
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
 
 @media (max-width: 420px) {
   .home-cta {
-    padding: 42px 12px 0;
+    padding: 45px 13px 0;
   }
 
   .home-cta__content h2 {
-    font-size: 26px;
+    font-size: 27px;
   }
 
   .home-cta__content p {
     font-size: 11px;
-    line-height: 1.7;
   }
 
   .home-cta__actions {
@@ -242,18 +330,27 @@
 
   .home-cta__primary,
   .home-cta__secondary {
-    min-height: 40px;
+    min-height: 42px;
     font-size: 9px;
   }
 
   .home-cta__bottom {
-    font-size: 8px;
+    gap: 10px;
+  }
+
+  .home-cta__county {
+    font-size: 9px;
   }
 }
 
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
 @media (prefers-reduced-motion: reduce) {
   .home-cta__primary,
-  .home-cta__secondary {
+  .home-cta__secondary,
+  .home-cta__county {
     transition: none;
   }
 }

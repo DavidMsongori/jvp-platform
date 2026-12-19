@@ -1,12 +1,12 @@
 
-/* ================================
-   OUR JOURNEY
-================================ */
+/* =========================================
+   JVP OUR JOURNEY
+========================================= */
 
 .journey {
   width: 100%;
-  background: #e5e7eb;
-  padding: 42px 24px 38px;
+  padding: 76px 24px 70px;
+  background: #f3f6fa;
   overflow: hidden;
 }
 
@@ -16,65 +16,69 @@
   margin: 0 auto;
 }
 
-/* ================================
-   SECTION HEADER
-================================ */
+/* =========================================
+   SECTION INTRODUCTION
+========================================= */
 
 .journey-header {
   max-width: 760px;
-  margin: 0 auto 35px;
+  margin: 0 auto 55px;
   text-align: center;
 }
 
 .journey-eyebrow {
   display: inline-block;
-  color: #28734d;
+  margin-bottom: 12px;
+  color: #b78b13;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 2.5px;
-  margin-bottom: 9px;
 }
 
 .journey-header h2 {
-  color: #173e2b;
-  font-size: clamp(30px, 4vw, 43px);
-  line-height: 1.15;
+  margin: 0 0 15px;
+  color: #032f5e;
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.16;
   font-weight: 800;
   letter-spacing: -1.5px;
-  margin: 0 0 11px;
 }
 
 .journey-header h2 span {
-  color: #278052;
+  color: #b78b13;
 }
 
 .journey-header p {
   max-width: 650px;
   margin: 0 auto;
-  color: #626b63;
+  color: #64748b;
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.8;
 }
 
-/* ================================
-   HORIZONTAL TIMELINE
-================================ */
+/* =========================================
+   TIMELINE
+========================================= */
 
 .journey-timeline {
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 20px;
-  padding-top: 0;
 }
 
 .journey-line {
   position: absolute;
-  top: 25px;
-  left: 10%;
-  right: 10%;
+  top: 27px;
+  left: 9%;
+  right: 9%;
   height: 2px;
-  background: #bdc9c0;
+  background: linear-gradient(
+    90deg,
+    #d6a928,
+    #032f5e,
+    #d6a928
+  );
   z-index: 0;
 }
 
@@ -86,198 +90,214 @@
 }
 
 .journey-marker {
-  width: 50px;
-  height: 50px;
-  margin: 0 auto 15px;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 20px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 3px solid #d6a928;
   border-radius: 50%;
   background: #ffffff;
-  border: 2px solid #31865a;
-  color: #28734d;
-  box-shadow: 0 3px 12px rgba(23, 62, 43, 0.07);
-  position: relative;
-  z-index: 2;
-  transition: all 0.3s ease;
+  color: #032f5e;
+  box-shadow: 0 5px 16px rgba(3, 47, 94, 0.1);
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
 }
 
 .journey-item:hover .journey-marker {
-  background: #28734d;
+  background: #032f5e;
   color: #ffffff;
-  transform: translateY(-3px);
+  transform: translateY(-4px);
 }
 
-/* ================================
-   MILESTONE CONTENT
-================================ */
+/* =========================================
+   MILESTONE CARDS
+========================================= */
 
 .journey-card {
-  padding: 0 8px;
+  min-height: 174px;
+  padding: 20px 13px;
+  background: #ffffff;
+  border: 1px solid #e1e8f0;
+  border-top: 3px solid #d6a928;
+  border-radius: 9px;
+  box-shadow: 0 5px 18px rgba(3, 47, 94, 0.045);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.journey-item:hover .journey-card {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px rgba(3, 47, 94, 0.09);
 }
 
 .journey-year {
   display: inline-block;
-  color: #28734d;
+  margin-bottom: 10px;
+  color: #b78b13;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.5px;
-  margin-bottom: 7px;
 }
 
 .journey-card h3 {
-  color: #173e2b;
-  font-size: 16px;
+  margin: 0 0 9px;
+  color: #032f5e;
+  font-size: 15px;
   font-weight: 800;
-  line-height: 1.35;
-  margin: 0 0 6px;
+  line-height: 1.4;
 }
 
 .journey-card p {
-  color: #687169;
-  font-size: 13px;
-  line-height: 1.6;
-  margin: 0 auto;
   max-width: 205px;
+  margin: 0 auto;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.7;
 }
 
-/* ================================
-   BOTTOM CALL TO ACTION
-================================ */
+/* =========================================
+   BOTTOM ACTION
+========================================= */
 
 .journey-impact {
   display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
-  text-align: center;
-  margin-top: 35px;
-  padding-top: 20px;
-  border-top: 1px solid #cbd1d5;
-  gap: 12px;
+  margin-top: 42px;
+  padding-top: 27px;
+  border-top: 1px solid #dce4ed;
 }
 
 .journey-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  padding: 12px 22px;
+  gap: 10px;
+  padding: 13px 23px;
+  border: 1px solid #032f5e;
   border-radius: 5px;
-  background: #17633f;
+  background: #032f5e;
   color: #ffffff;
   text-decoration: none;
   font-size: 13px;
   font-weight: 700;
-  transition: all 0.3s ease;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
 }
 
 .journey-link:hover {
-  background: #104b2e;
+  background: #06477f;
+  border-color: #06477f;
   transform: translateY(-2px);
 }
 
 .journey-link svg {
-  transition: transform 0.3s ease;
+  color: #f4c542;
+  transition: transform 0.25s ease;
 }
 
 .journey-link:hover svg {
   transform: translateX(4px);
 }
 
-/* ================================
+/* =========================================
    TABLET
-================================ */
+========================================= */
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .journey {
-    padding: 38px 20px;
+    padding: 65px 22px;
   }
 
   .journey-timeline {
-    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 18px;
   }
 
   .journey-line {
-    left: 9%;
-    right: 9%;
-  }
-
-  .journey-marker {
-    width: 46px;
-    height: 46px;
-    margin-bottom: 14px;
+    display: none;
   }
 
   .journey-card {
-    padding: 0 3px;
-  }
-
-  .journey-card h3 {
-    font-size: 14px;
-  }
-
-  .journey-card p {
-    font-size: 12px;
+    min-height: 165px;
   }
 }
 
-/* ================================
+/* =========================================
    MOBILE
-================================ */
+========================================= */
 
 @media (max-width: 600px) {
   .journey {
-    padding: 35px 0 30px;
+    padding: 52px 20px 48px;
   }
 
   .journey-header {
-    padding: 0 20px;
-    margin-bottom: 28px;
+    margin-bottom: 35px;
+    text-align: left;
   }
 
   .journey-header h2 {
-    font-size: 30px;
-    letter-spacing: -0.8px;
+    font-size: 31px;
+    letter-spacing: -0.9px;
   }
 
   .journey-header p {
     font-size: 13px;
-    line-height: 1.65;
+    line-height: 1.75;
   }
 
   .journey-timeline {
     display: flex;
+    flex-direction: column;
     gap: 0;
-    width: max-content;
-    min-width: 100%;
-    padding: 0 20px 12px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
-    scrollbar-color: #a9bda9 transparent;
+    padding-left: 4px;
   }
 
   .journey-item {
-    flex: 0 0 210px;
-    width: 210px;
-    scroll-snap-align: center;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 15px;
+    text-align: left;
+    padding-bottom: 24px;
   }
 
-  .journey-line {
-    top: 23px;
-    left: 125px;
-    right: 125px;
+  .journey-item:last-child {
+    padding-bottom: 0;
   }
 
   .journey-marker {
     width: 46px;
     height: 46px;
-    margin-bottom: 14px;
+    margin: 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  .journey-marker svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .journey-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 46px;
+    bottom: 0;
+    left: 22px;
+    width: 2px;
+    background: #d6a928;
   }
 
   .journey-card {
-    padding: 0 10px;
+    min-height: auto;
+    padding: 15px 16px;
   }
 
   .journey-card h3 {
@@ -285,27 +305,43 @@
   }
 
   .journey-card p {
+    max-width: none;
+    margin: 0;
     font-size: 12px;
-    max-width: 185px;
   }
 
   .journey-impact {
-    margin: 25px 20px 0;
-    padding-top: 18px;
+    margin-top: 32px;
+    padding-top: 24px;
   }
 }
 
-/* ================================
+/* =========================================
    SMALL PHONES
-================================ */
+========================================= */
 
 @media (max-width: 380px) {
+  .journey {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
   .journey-header h2 {
-    font-size: 27px;
+    font-size: 28px;
   }
 
   .journey-item {
-    flex-basis: 190px;
-    width: 190px;
+    grid-template-columns: 43px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .journey-marker {
+    width: 42px;
+    height: 42px;
+  }
+
+  .journey-item:not(:last-child)::after {
+    top: 42px;
+    left: 20px;
   }
 }

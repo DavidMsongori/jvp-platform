@@ -1,69 +1,140 @@
-.btn{
 
-    display:inline-flex;
+/* =========================================
+   JVP CONNECT — BUTTON SYSTEM
+========================================= */
 
-    justify-content:center;
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
 
-    align-items:center;
+  padding: 13px 25px;
 
-    text-decoration:none;
+  border: 1px solid transparent;
+  border-radius: 9px;
 
-    padding:16px 36px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 750;
 
-    border-radius:14px;
+  text-decoration: none;
+  cursor: pointer;
 
-    font-weight:700;
-
-    transition:var(--transition);
-
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
-.btn-primary{
-
-    background:var(--primary);
-
-    color:white;
-
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
 }
 
-.btn-primary:hover{
+/* =========================================
+   PRIMARY
+========================================= */
 
-    background:var(--primary-dark);
+.btn-primary {
+  background: var(--primary);
+  color: #FFFFFF;
 
-    transform:translateY(-4px);
-
+  box-shadow: 0 6px 16px rgba(3, 47, 94, 0.16);
 }
 
-.btn-secondary{
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+  color: #FFFFFF;
 
-    background:white;
-
-    color:var(--primary);
-
-    border:2px solid var(--primary);
-
+  transform: translateY(-2px);
+  box-shadow: 0 9px 22px rgba(3, 47, 94, 0.22);
 }
 
-.btn-secondary:hover{
+/* =========================================
+   SECONDARY
+========================================= */
 
-    background:var(--primary);
+.btn-secondary {
+  background: #FFFFFF;
+  color: var(--primary);
 
-    color:white;
-
+  border: 1.5px solid var(--primary);
 }
 
-.btn-outline{
+.btn-secondary:hover:not(:disabled) {
+  background: var(--primary);
+  color: #FFFFFF;
 
-    border:2px solid white;
-
-    color:white;
-
+  transform: translateY(-2px);
 }
 
-.btn-outline:hover{
+/* =========================================
+   GOLD
+========================================= */
 
-    background:white;
+.btn-gold {
+  background: var(--secondary);
+  color: var(--primary-dark);
 
-    color:var(--primary);
+  border-color: var(--secondary);
+}
 
+.btn-gold:hover:not(:disabled) {
+  background: var(--secondary-light);
+  border-color: var(--secondary-light);
+
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   OUTLINE
+========================================= */
+
+.btn-outline {
+  background: transparent;
+
+  border: 1.5px solid #FFFFFF;
+  color: #FFFFFF;
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: #FFFFFF;
+  color: var(--primary);
+}
+
+/* =========================================
+   SMALL BUTTON
+========================================= */
+
+.btn-sm {
+  padding: 9px 16px;
+  font-size: 0.82rem;
+}
+
+/* =========================================
+   LARGE BUTTON
+========================================= */
+
+.btn-lg {
+  padding: 15px 30px;
+  font-size: 1rem;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+  .btn {
+    padding: 12px 19px;
+    font-size: 0.87rem;
+  }
+
+  .btn-lg {
+    padding: 13px 22px;
+  }
 }
