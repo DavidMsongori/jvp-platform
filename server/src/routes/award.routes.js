@@ -7,6 +7,7 @@ import auth from "../middleware/auth.js";
 import authorize from "../middleware/authorize.js";
 import awardVotingAuth from "../middleware/awardVoting.middleware.js";
 
+import { uploadSingle } from "../middleware/upload.js";
 
 const router = express.Router();
 
@@ -93,17 +94,19 @@ router.delete(
    ADMIN / SECRETARIAT — CONTESTANT MANAGEMENT
 ========================================================== */
 
-// Manually add contestant
+// Manually add contestant with optional profile photo
 router.post(
   "/admin/:awardId/categories/:categoryId/contestants",
   ...adminAuth,
+  uploadSingle("photo"),
   awardController.addAwardContestant
 );
 
-// Update contestant
+// Update contestant details with optional profile photo
 router.patch(
   "/admin/:awardId/categories/:categoryId/contestants/:contestantId",
   ...adminAuth,
+  uploadSingle("photo"),
   awardController.updateAwardContestant
 );
 

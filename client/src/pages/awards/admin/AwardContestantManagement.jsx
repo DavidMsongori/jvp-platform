@@ -8,7 +8,6 @@ import {
   Search,
   RefreshCw,
   Users,
-  UserRound,
   Pencil,
   Trash2,
   X,
@@ -19,6 +18,8 @@ import {
   ShieldCheck,
   UserCheck,
   UserX,
+  ImagePlus,
+  Image,
 } from "lucide-react";
 
 import {
@@ -53,6 +54,14 @@ const INITIAL_FORM = {
   displayOrder: 0,
   status: "active",
 };
+
+const MAX_PHOTO_SIZE = 10 * 1024 * 1024;
+
+const ALLOWED_PHOTO_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
 
 /* ==========================================================
    HELPERS
@@ -108,6 +117,10 @@ function AwardContestantManagement() {
   const [editingContestantId, setEditingContestantId] = useState(null);
   const [form, setForm] = useState(INITIAL_FORM);
 
+  const [photoFile, setPhotoFile] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState("");
+  const [photoRemoved, setPhotoRemoved] = useState(false);
+
   const isEditing = Boolean(editingContestantId);
 
   /* --------------------------------------------------------
@@ -137,7 +150,9 @@ function AwardContestantManagement() {
       );
 
       if (!categoryData) {
-        throw new Error("The requested award category could not be found.");
+        throw new Error(
+          "The requested award category could not be found."
+        );
       }
 
       setAward(awardData);
@@ -152,6 +167,18 @@ function AwardContestantManagement() {
   useEffect(() => {
     loadAward();
   }, [loadAward]);
+
+  /* --------------------------------------------------------
+     PHOTO PREVIEW CLEANUP
+  -------------------------------------------------------- */
+
+  useEffect(() => {
+    return () => {
+      if (photoPreview?.startsWith("blob:")) {
+        URL.revokeObjectURL(photoPreview);
+      }
+    };
+  }, [photoPreview]);
 
   /* --------------------------------------------------------
      CONTESTANT DATA
@@ -203,6 +230,10 @@ function AwardContestantManagement() {
       displayOrder: contestants.length + 1,
     });
 
+    setPhotoFile(null);
+    setPhotoPreview("");
+    setPhotoRemoved(false);
+
     setEditingContestantId(null);
     setShowForm(false);
   };
@@ -217,6 +248,10 @@ function AwardContestantManagement() {
       ...INITIAL_FORM,
       displayOrder: contestants.length + 1,
     });
+
+    setPhotoFile(null);
+    setPhotoPreview("");
+    setPhotoRemoved(false);
 
     setShowForm(true);
   };
@@ -238,6 +273,10 @@ function AwardContestantManagement() {
       status: contestant.status || "active",
     });
 
+    setPhotoFile(null);
+    setPhotoPreview(contestant.profilePhoto || "");
+    setPhotoRemoved(false);
+
     setShowForm(true);
   };
 
@@ -249,6 +288,56 @@ function AwardContestantManagement() {
       [name]: value,
     }));
   };
+
+  /* --------------------------------------------------------
+     PHOTO HANDLING
+  -------------------------------------------------------- */
+
+  const handlePhotoChange = (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
+      setError("Please select a JPG, PNG, or WebP image.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_PHOTO_SIZE) {
+      setError("The contestant photo must not exceed 10MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setError("");
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
+    setPhotoRemoved(false);
+  };
+
+  const handleRemovePhoto = () => {
+    setPhotoFile(null);
+    setPhotoPreview("");
+    setPhotoRemoved(true);
+
+    setForm((current) => ({
+      ...current,
+      profilePhoto: "",
+    }));
+
+    const fileInput = document.getElementById(
+      "contestant-profile-photo"
+    );
+
+    if (fileInput) {
+      fileInput.value = "";
+    }
+  };
+
+  /* --------------------------------------------------------
+     SAVE CONTESTANT
+  -------------------------------------------------------- */
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -265,25 +354,43 @@ function AwardContestantManagement() {
     }
 
     if (!Number.isInteger(displayOrder) || displayOrder < 0) {
-      setError("Display order must be a whole number of zero or greater.");
+      setError(
+        "Display order must be a whole number of zero or greater."
+      );
       return;
     }
 
-    const contestantData = {
-      fullName,
-      position: form.position.trim(),
-      county: form.county,
-      profilePhoto: form.profilePhoto.trim(),
-      description: form.description.trim(),
-      displayOrder,
-    };
+    const contestantData = new FormData();
+
+    contestantData.append("fullName", fullName);
+    contestantData.append("position", form.position.trim());
+    contestantData.append("county", form.county);
+    contestantData.append(
+      "description",
+      form.description.trim()
+    );
+    contestantData.append(
+      "displayOrder",
+      String(displayOrder)
+    );
 
     if (form.member.trim()) {
-      contestantData.member = form.member.trim();
+      contestantData.append("member", form.member.trim());
     }
 
     if (isEditing) {
-      contestantData.status = form.status;
+      contestantData.append("status", form.status);
+    }
+
+    if (photoFile) {
+      contestantData.append("photo", photoFile);
+    } else if (photoRemoved) {
+      contestantData.append("profilePhoto", "");
+    } else if (isEditing && form.profilePhoto) {
+      contestantData.append(
+        "profilePhoto",
+        form.profilePhoto
+      );
     }
 
     setSaving(true);
@@ -297,7 +404,9 @@ function AwardContestantManagement() {
           contestantData
         );
 
-        setSuccess("Contestant details updated successfully.");
+        setSuccess(
+          "Contestant details updated successfully."
+        );
       } else {
         await addAwardContestant(
           awardId,
@@ -339,7 +448,10 @@ function AwardContestantManagement() {
         contestant._id
       );
 
-      setSuccess(`${contestant.fullName} was removed successfully.`);
+      setSuccess(
+        `${contestant.fullName} was removed successfully.`
+      );
+
       await loadAward();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -373,7 +485,9 @@ function AwardContestantManagement() {
         <div className="acm-error-state">
           <AlertCircle size={30} />
           <h2>Unable to load category</h2>
-          <p>{error || "The requested category could not be found."}</p>
+          <p>
+            {error || "The requested category could not be found."}
+          </p>
 
           <button
             type="button"
@@ -433,6 +547,7 @@ function AwardContestantManagement() {
             type="button"
             className="acm-button primary"
             onClick={openCreateForm}
+            disabled={saving}
           >
             <Plus size={17} />
             Add Contestant
@@ -445,9 +560,11 @@ function AwardContestantManagement() {
       <div className="acm-breadcrumb">
         <Link to="/admin/awards">Awards</Link>
         <span>/</span>
+
         <Link to={`/admin/awards/${awardId}`}>
           {award.title}
         </Link>
+
         <span>/</span>
         <strong>{category.name}</strong>
       </div>
@@ -462,7 +579,9 @@ function AwardContestantManagement() {
         <div className="acm-category-info">
           <span>MANAGING CONTESTANTS FOR</span>
           <h2>{category.name}</h2>
-          <p>{award.title} · {award.year}</p>
+          <p>
+            {award.title} · {award.year}
+          </p>
         </div>
 
         <span className={`acm-status ${category.status}`}>
@@ -509,6 +628,7 @@ function AwardContestantManagement() {
           <div className="acm-summary-icon total">
             <Users size={20} />
           </div>
+
           <div>
             <span>Total Contestants</span>
             <strong>{summary.total}</strong>
@@ -519,6 +639,7 @@ function AwardContestantManagement() {
           <div className="acm-summary-icon active">
             <UserCheck size={20} />
           </div>
+
           <div>
             <span>Active</span>
             <strong>{summary.active}</strong>
@@ -529,6 +650,7 @@ function AwardContestantManagement() {
           <div className="acm-summary-icon inactive">
             <UserX size={20} />
           </div>
+
           <div>
             <span>Inactive</span>
             <strong>{summary.inactive}</strong>
@@ -547,7 +669,9 @@ function AwardContestantManagement() {
               </span>
 
               <h2>
-                {isEditing ? "Edit Contestant" : "Add Selected Contestant"}
+                {isEditing
+                  ? "Edit Contestant"
+                  : "Add Selected Contestant"}
               </h2>
 
               <p>
@@ -569,7 +693,10 @@ function AwardContestantManagement() {
           <form onSubmit={handleSubmit}>
             <div className="acm-fields">
               <label className="acm-field">
-                <span>Full Name <b>*</b></span>
+                <span>
+                  Full Name <b>*</b>
+                </span>
+
                 <input
                   type="text"
                   name="fullName"
@@ -584,6 +711,7 @@ function AwardContestantManagement() {
 
               <label className="acm-field">
                 <span>Position / Recognition</span>
+
                 <input
                   type="text"
                   name="position"
@@ -597,6 +725,7 @@ function AwardContestantManagement() {
 
               <label className="acm-field">
                 <span>County</span>
+
                 <select
                   name="county"
                   value={form.county}
@@ -604,6 +733,7 @@ function AwardContestantManagement() {
                   disabled={saving}
                 >
                   <option value="">Select county</option>
+
                   {COASTAL_COUNTIES.map((county) => (
                     <option key={county} value={county}>
                       {county}
@@ -614,6 +744,7 @@ function AwardContestantManagement() {
 
               <label className="acm-field">
                 <span>JVP Member ID (Optional)</span>
+
                 <input
                   type="text"
                   name="member"
@@ -622,29 +753,89 @@ function AwardContestantManagement() {
                   placeholder="Enter Member record ID"
                   disabled={saving}
                 />
+
                 <small>
                   Leave blank for a contestant who is not being linked
                   to a Member record.
                 </small>
               </label>
 
-              <label className="acm-field full">
-                <span>Profile Photo URL</span>
-                <input
-                  type="url"
-                  name="profilePhoto"
-                  value={form.profilePhoto}
-                  onChange={handleFormChange}
-                  placeholder="https://..."
-                  disabled={saving}
-                />
-                <small>
-                  Optional. Use a publicly accessible image URL.
-                </small>
-              </label>
+              {/* PHOTO UPLOAD */}
+
+              <div className="acm-field full acm-photo-field">
+                <span>Contestant Profile Photo</span>
+
+                <div className="acm-photo-upload">
+                  <div className="acm-photo-preview">
+                    {photoPreview ? (
+                      <img
+                        src={photoPreview}
+                        alt="Contestant profile preview"
+                      />
+                    ) : (
+                      <div className="acm-photo-placeholder">
+                        <Image size={30} />
+                        <span>No photo selected</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="acm-photo-upload-controls">
+                    <label
+                      htmlFor="contestant-profile-photo"
+                      className="acm-button secondary acm-photo-select"
+                    >
+                      <ImagePlus size={17} />
+                      Choose Photo
+                    </label>
+
+                    <input
+                      id="contestant-profile-photo"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handlePhotoChange}
+                      disabled={saving}
+                      hidden
+                    />
+
+                    {photoPreview && (
+                      <button
+                        type="button"
+                        className="acm-button secondary"
+                        onClick={handleRemovePhoto}
+                        disabled={saving}
+                      >
+                        <Trash2 size={16} />
+                        Remove Photo
+                      </button>
+                    )}
+
+                    <small>
+                      JPG, PNG or WebP. Maximum file size: 10MB.
+                    </small>
+
+                    {photoFile && (
+                      <small className="acm-photo-filename">
+                        Selected: {photoFile.name}
+                      </small>
+                    )}
+
+                    {isEditing &&
+                      !photoFile &&
+                      photoPreview &&
+                      !photoRemoved && (
+                        <small>
+                          Current profile photo. Choose another image
+                          to replace it.
+                        </small>
+                      )}
+                  </div>
+                </div>
+              </div>
 
               <label className="acm-field full">
                 <span>Contestant Description</span>
+
                 <textarea
                   name="description"
                   value={form.description}
@@ -658,6 +849,7 @@ function AwardContestantManagement() {
 
               <label className="acm-field">
                 <span>Display Order</span>
+
                 <input
                   type="number"
                   name="displayOrder"
@@ -667,12 +859,14 @@ function AwardContestantManagement() {
                   step="1"
                   disabled={saving}
                 />
+
                 <small>Lower numbers appear first.</small>
               </label>
 
               {isEditing && (
                 <label className="acm-field">
                   <span>Contestant Status</span>
+
                   <select
                     name="status"
                     value={form.status}
@@ -708,7 +902,10 @@ function AwardContestantManagement() {
                 >
                   {saving ? (
                     <>
-                      <RefreshCw size={16} className="acm-spinning" />
+                      <RefreshCw
+                        size={16}
+                        className="acm-spinning"
+                      />
                       Saving...
                     </>
                   ) : (
@@ -730,6 +927,7 @@ function AwardContestantManagement() {
         <div className="acm-list-header">
           <div>
             <h2>Selected Contestants</h2>
+
             <p>
               Manage the contestants who will appear under this category.
             </p>
@@ -738,6 +936,7 @@ function AwardContestantManagement() {
           <div className="acm-list-filters">
             <div className="acm-search">
               <Search size={16} />
+
               <input
                 type="search"
                 placeholder="Search contestants..."
@@ -804,11 +1003,27 @@ function AwardContestantManagement() {
                           src={contestant.profilePhoto}
                           alt={contestant.fullName}
                           onError={(event) => {
-                            event.currentTarget.style.display = "none";
+                            const parent =
+                              event.currentTarget.parentElement;
+
+                            event.currentTarget.remove();
+
+                            if (parent && !parent.querySelector("span")) {
+                              const fallback =
+                                document.createElement("span");
+
+                              fallback.textContent = getInitials(
+                                contestant.fullName
+                              );
+
+                              parent.appendChild(fallback);
+                            }
                           }}
                         />
                       ) : (
-                        <span>{getInitials(contestant.fullName)}</span>
+                        <span>
+                          {getInitials(contestant.fullName)}
+                        </span>
                       )}
                     </div>
 
@@ -865,10 +1080,14 @@ function AwardContestantManagement() {
                       disabled={saving || Boolean(removingId)}
                     >
                       {isRemoving ? (
-                        <RefreshCw size={15} className="acm-spinning" />
+                        <RefreshCw
+                          size={15}
+                          className="acm-spinning"
+                        />
                       ) : (
                         <Trash2 size={15} />
                       )}
+
                       {isRemoving ? "Removing..." : "Remove"}
                     </button>
                   </div>

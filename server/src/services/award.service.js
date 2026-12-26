@@ -5,6 +5,11 @@ import Award from "../models/Award.js";
 import AwardVote from "../models/AwardVote.js";
 import Member from "../models/Member.js";
 
+import {
+  uploadImage,
+  deleteImage,
+} from "../config/cloudinary.js";
+
 /* =========================================================
    HELPERS
 ========================================================= */
@@ -146,6 +151,20 @@ const validateDisplayOrder = (value) => {
       400
     );
   }
+
+  const safelyDeleteContestantPhoto = async (publicId) => {
+  if (!publicId) return;
+
+  try {
+    await deleteImage(publicId);
+  } catch (error) {
+    // Image cleanup must not undo a successful database update.
+    console.error(
+      "Failed to delete contestant photo from Cloudinary:",
+      error.message
+    );
+  }
+};
 
   return number;
 };
@@ -560,9 +579,17 @@ export const deleteAwardCategory = async ({
     );
   }
 
-  award.categories.pull(category._id);
+ const photoPublicIds = category.contestants
+  .map((contestant) => contestant.profilePhotoPublicId)
+  .filter(Boolean);
 
-  await award.save();
+award.categories.pull(category._id);
+
+await award.save();
+
+await Promise.all(
+  photoPublicIds.map(safelyDeleteContestantPhoto)
+);
 
   return {
     success: true,
@@ -583,6 +610,7 @@ export const addAwardContestant = async ({
   position = "",
   county,
   profilePhoto = "",
+  photoFile,
   description = "",
   displayOrder = 0,
   createdBy,
@@ -599,19 +627,13 @@ export const addAwardContestant = async ({
 
   if (memberId) {
     if (!isValidId(memberId)) {
-      throw createHttpError(
-        "Invalid member ID.",
-        400
-      );
+      throw createHttpError("Invalid member ID.", 400);
     }
 
     member = await Member.findById(memberId);
 
     if (!member) {
-      throw createHttpError(
-        "JVP member not found.",
-        404
-      );
+      throw createHttpError("JVP member not found.", 404);
     }
 
     const alreadyLinked = category.contestants.some(
@@ -669,25 +691,57 @@ export const addAwardContestant = async ({
 
   validateCounty(contestantCounty);
 
+  const cleanDisplayOrder =
+    validateDisplayOrder(displayOrder);
+
+  let uploadedPhoto = null;
+
+  // Upload the selected photo directly to Cloudinary.
+  if (photoFile?.buffer) {
+    uploadedPhoto = await uploadImage(photoFile.buffer, {
+      folder: "jvp-connect/awards/contestants",
+    });
+  }
+
   category.contestants.push({
     member: member?._id || null,
     fullName: cleanName,
     position:
       typeof position === "string" ? position.trim() : "",
     county: contestantCounty,
+
     profilePhoto:
-      profilePhoto || member?.profilePhoto || "",
+      uploadedPhoto?.secureUrl ||
+      profilePhoto ||
+      member?.profilePhoto ||
+      "",
+
+    profilePhotoPublicId:
+      uploadedPhoto?.publicId || "",
+
     description:
       typeof description === "string"
         ? description.trim()
         : "",
-    displayOrder: validateDisplayOrder(displayOrder),
+
+    displayOrder: cleanDisplayOrder,
     status: "active",
   });
 
   award.updatedBy = createdBy;
 
-  await award.save();
+  try {
+    await award.save();
+  } catch (error) {
+    // Remove the newly uploaded image if saving fails.
+    if (uploadedPhoto?.publicId) {
+      await safelyDeleteContestantPhoto(
+        uploadedPhoto.publicId
+      );
+    }
+
+    throw error;
+  }
 
   return category.contestants[
     category.contestants.length - 1
@@ -707,6 +761,7 @@ export const updateAwardContestant = async ({
   position,
   county,
   profilePhoto,
+  photoFile,
   description,
   displayOrder,
   status,
@@ -735,7 +790,8 @@ export const updateAwardContestant = async ({
     const duplicate = category.contestants.some(
       (item) =>
         item._id.toString() !== contestantId.toString() &&
-        normalizeName(item.fullName) === normalizeName(fullName)
+        normalizeName(item.fullName) ===
+          normalizeName(fullName)
     );
 
     if (duplicate) {
@@ -756,10 +812,6 @@ export const updateAwardContestant = async ({
   if (county !== undefined) {
     validateCounty(county);
     contestant.county = county || undefined;
-  }
-
-  if (profilePhoto !== undefined) {
-    contestant.profilePhoto = profilePhoto;
   }
 
   if (description !== undefined) {
@@ -785,9 +837,54 @@ export const updateAwardContestant = async ({
     contestant.status = status;
   }
 
+  const previousPhotoPublicId =
+    contestant.profilePhotoPublicId || "";
+
+  let uploadedPhoto = null;
+
+  // A newly selected file takes priority over the existing photo.
+  if (photoFile?.buffer) {
+    uploadedPhoto = await uploadImage(photoFile.buffer, {
+      folder: "jvp-connect/awards/contestants",
+    });
+
+    contestant.profilePhoto = uploadedPhoto.secureUrl;
+    contestant.profilePhotoPublicId = uploadedPhoto.publicId;
+  } else if (profilePhoto !== undefined) {
+  const previousPhotoUrl = contestant.profilePhoto;
+
+  contestant.profilePhoto = profilePhoto;
+
+  if (profilePhoto !== previousPhotoUrl) {
+    contestant.profilePhotoPublicId = "";
+  }
+}
+
   award.updatedBy = updatedBy;
 
-  await award.save();
+  try {
+    await award.save();
+  } catch (error) {
+    // Preserve the old image if the database update fails.
+    if (uploadedPhoto?.publicId) {
+      await safelyDeleteContestantPhoto(
+        uploadedPhoto.publicId
+      );
+    }
+
+    throw error;
+  }
+
+  // Only delete the previous image after the new data is saved.
+  if (
+    uploadedPhoto?.publicId &&
+    previousPhotoPublicId &&
+    previousPhotoPublicId !== uploadedPhoto.publicId
+  ) {
+    await safelyDeleteContestantPhoto(
+      previousPhotoPublicId
+    );
+  }
 
   return contestant;
 };
@@ -821,9 +918,15 @@ export const removeAwardContestant = async ({
     );
   }
 
+  const photoPublicId =
+    contestant.profilePhotoPublicId || "";
+
   category.contestants.pull(contestant._id);
 
   await award.save();
+
+  // Delete the Cloudinary image only after successful removal.
+  await safelyDeleteContestantPhoto(photoPublicId);
 
   return {
     success: true,

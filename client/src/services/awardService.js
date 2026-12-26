@@ -1,4 +1,3 @@
-
 import api from "./api";
 
 /**
@@ -6,6 +5,7 @@ import api from "./api";
  *
  * Uses the existing Axios instance for API requests.
  * Member voting requests use the dedicated Awards Voting JWT.
+ * Contestant management supports both JSON and multipart uploads.
  */
 
 // =======================================================
@@ -23,6 +23,15 @@ const votingConfig = (token) => {
     },
   };
 };
+
+/**
+ * Detect FormData without assuming every request is multipart.
+ *
+ * Axios/browser will automatically add the correct multipart
+ * Content-Type boundary when FormData is supplied.
+ */
+const isFormData = (data) =>
+  typeof FormData !== "undefined" && data instanceof FormData;
 
 // =======================================================
 // PUBLIC — AWARDS
@@ -118,10 +127,9 @@ export const getAwardResults = async (awardId) => {
   return response.data;
 };
 
-/* =========================================================
-   PUBLIC — LIVE AWARD RESULTS
-========================================================= */
-
+/**
+ * Fetch public live award results.
+ */
 export const getPublicLiveAwardResults = async (awardId) => {
   const response = await api.get(
     `/awards/${awardId}/results/live`
@@ -130,7 +138,9 @@ export const getPublicLiveAwardResults = async (awardId) => {
   return response.data;
 };
 
-
+/**
+ * Fetch administrative live award results.
+ */
 export const getAdminLiveAwardResults = async (awardId) => {
   const response = await api.get(
     `/awards/admin/${awardId}/results/live`
@@ -240,22 +250,49 @@ export const deleteAwardCategory = async (awardId, categoryId) => {
 
 /**
  * Manually add a contestant to a category.
+ *
+ * Accepts:
+ * - A regular JavaScript object for JSON requests.
+ * - FormData when uploading a contestant profile photo.
+ *
+ * For FormData, the photo field should be named "photo".
+ * Do not manually set the multipart Content-Type header.
  */
 export const addAwardContestant = async (
   awardId,
   categoryId,
   contestantData
 ) => {
+  const config = isFormData(contestantData)
+    ? {}
+    : {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      };
+
   const response = await api.post(
     `/awards/admin/${awardId}/categories/${categoryId}/contestants`,
-    contestantData
+    contestantData,
+    config
   );
 
   return response.data;
 };
 
 /**
- * Update contestant information or status.
+ * Update contestant information, status, or profile photo.
+ *
+ * Accepts:
+ * - A regular JavaScript object for JSON requests.
+ * - FormData when uploading or removing a contestant profile photo.
+ *
+ * For FormData:
+ * - "photo" contains a newly selected image.
+ * - "profilePhoto" can be an empty string to request photo removal.
+ * - Omit both fields to preserve the existing photo.
+ *
+ * Do not manually set the multipart Content-Type header.
  */
 export const updateAwardContestant = async (
   awardId,
@@ -263,9 +300,18 @@ export const updateAwardContestant = async (
   contestantId,
   contestantData
 ) => {
+  const config = isFormData(contestantData)
+    ? {}
+    : {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      };
+
   const response = await api.patch(
     `/awards/admin/${awardId}/categories/${categoryId}/contestants/${contestantId}`,
-    contestantData
+    contestantData,
+    config
   );
 
   return response.data;
@@ -335,6 +381,8 @@ const awardService = {
   castAwardVote,
   getMyAwardVotingHistory,
   getAwardResults,
+  getPublicLiveAwardResults,
+  getAdminLiveAwardResults,
 
   getAdminAwards,
   getAdminAwardById,

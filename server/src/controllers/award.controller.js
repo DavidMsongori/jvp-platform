@@ -278,12 +278,14 @@ export const deleteAwardCategory = async (req, res, next) => {
 ======================================================= */
 
 // Manually add a contestant
+// Manually add a contestant
 export const addAwardContestant = async (req, res, next) => {
   try {
     const contestant = await awardService.addAwardContestant({
       awardId: req.params.awardId,
       categoryId: req.params.categoryId,
       ...req.body,
+      photoFile: req.file || null,
       createdBy: req.user._id,
     });
 
@@ -298,6 +300,7 @@ export const addAwardContestant = async (req, res, next) => {
 };
 
 // Update contestant details
+// Update contestant details
 export const updateAwardContestant = async (req, res, next) => {
   try {
     const contestant = await awardService.updateAwardContestant({
@@ -305,6 +308,7 @@ export const updateAwardContestant = async (req, res, next) => {
       categoryId: req.params.categoryId,
       contestantId: req.params.contestantId,
       ...req.body,
+      photoFile: req.file || null,
       updatedBy: req.user._id,
     });
 

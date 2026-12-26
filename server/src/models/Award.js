@@ -43,6 +43,12 @@ const contestantSchema = new mongoose.Schema(
       default: "",
     },
 
+    profilePhotoPublicId: {
+  type: String,
+  trim: true,
+  default: "",
+},
+
     description: {
       type: String,
       trim: true,

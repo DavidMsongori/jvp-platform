@@ -1028,3 +1028,99 @@
     width: 100%;
   }
 }
+
+
+/* ==========================================================
+   CONTESTANT PHOTO UPLOADER
+========================================================== */
+
+.acm-photo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.acm-photo-upload {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  padding: 18px;
+  border: 1px dashed #b8c7d8;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.acm-photo-preview {
+  width: 130px;
+  height: 130px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #e8eef5;
+  border: 1px solid #dbe3ed;
+}
+
+.acm-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.acm-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #718096;
+  font-size: 12px;
+  text-align: center;
+}
+
+.acm-photo-upload-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.acm-photo-upload-controls small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.acm-photo-select {
+  cursor: pointer;
+}
+
+.acm-photo-filename {
+  color: #0056a6 !important;
+  font-weight: 600;
+}
+
+.acm-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.acm-avatar-fallback::after {
+  content: "JC";
+  color: #ffffff;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .acm-photo-upload {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .acm-photo-preview {
+    width: 110px;
+    height: 110px;
+  }
+}
