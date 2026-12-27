@@ -1,0 +1,159 @@
+.admin-settings-page {
+  padding: 30px;
+  color: #17324f;
+}
+
+.admin-settings-heading {
+  margin-bottom: 28px;
+}
+
+.admin-settings-eyebrow {
+  color: #0056a6;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.admin-settings-heading h1 {
+  margin: 8px 0;
+  color: #032f5e;
+  font-size: 28px;
+}
+
+.admin-settings-heading p {
+  margin: 0;
+  color: #64748b;
+}
+
+.admin-settings-profile {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+  margin-bottom: 25px;
+  background: #fff;
+  border: 1px solid #e5edf5;
+  border-radius: 16px;
+}
+
+.admin-settings-avatar {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #eaf2fb;
+  color: #0056a6;
+  font-size: 25px;
+}
+
+.admin-settings-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-settings-profile-info h2 {
+  margin: 0 0 5px;
+  color: #032f5e;
+  font-size: 19px;
+}
+
+.admin-settings-profile-info p {
+  margin: 0 0 8px;
+  color: #64748b;
+}
+
+.admin-settings-profile-info span {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #fff6d9;
+  color: #805c00;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-settings-card {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e5edf5;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+a.admin-settings-card:hover {
+  border-color: #0056a6;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(3, 47, 94, 0.07);
+}
+
+.admin-settings-card-icon {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #eaf3fc;
+  color: #0056a6;
+  font-size: 18px;
+}
+
+.admin-settings-card h3 {
+  margin: 0 0 7px;
+  color: #032f5e;
+  font-size: 15px;
+}
+
+.admin-settings-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.admin-settings-card small {
+  display: block;
+  margin-top: 8px;
+  color: #9a7212;
+  font-size: 11px;
+}
+
+.admin-settings-arrow {
+  margin-left: auto;
+  color: #0056a6;
+}
+
+.admin-settings-card-disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+@media (max-width: 768px) {
+  .admin-settings-page {
+    padding: 20px 15px;
+  }
+
+  .admin-settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-settings-card {
+    padding: 18px;
+  }
+}

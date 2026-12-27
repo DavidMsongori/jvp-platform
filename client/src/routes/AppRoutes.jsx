@@ -140,6 +140,7 @@ const LeadershipMeetingDetails = lazy(() => import("../pages/LeadershipMeetingDe
 const AdminLayout = lazy(() => import("../layouts/AdminLayout"));
 
 const AdminDashboard = lazy(() => import("../pages/admin/AdminDashboard"));
+const AdminSettings = lazy(() => import("../pages/admin/AdminSettings"));
 const Members = lazy(() => import("../pages/admin/Members"));
 const MemberDetails = lazy(() => import("../pages/admin/MemberDetails"));
 const Payments = lazy(() => import("../pages/admin/Payments"));
@@ -668,6 +669,30 @@ function AppRoutes() {
               </PermissionRoute>
             }
           />
+
+          {/* =====================================
+    ADMIN PROFILE
+====================================== */}
+
+<Route
+  path="profile"
+  element={<Profile />}
+/>
+
+{/* =====================================
+    ADMIN SETTINGS
+====================================== */}
+
+<Route
+  path="settings"
+  element={
+    <PermissionRoute
+      permission={PERMISSIONS.MANAGE_SETTINGS}
+    >
+      <AdminSettings />
+    </PermissionRoute>
+  }
+/>
 
           {/* =====================================
               MEMBERS

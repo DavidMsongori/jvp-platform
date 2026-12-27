@@ -143,7 +143,15 @@ export const ROLE_PERMISSIONS = {
 
     PERMISSIONS.VIEW_REPORTS,
 
+
+
+       /* SETTINGS */
+
+    PERMISSIONS.MANAGE_SETTINGS,
+
   ],
+
+  
 
 
   /* ========================================================
