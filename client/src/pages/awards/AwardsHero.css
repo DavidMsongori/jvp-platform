@@ -1,26 +1,34 @@
+
 /* =====================================================
    JVP AWARDS HERO
+   Navy / Gold / White
 ===================================================== */
 
 .awards-hero {
   position: relative;
   width: 100%;
   min-height: auto;
-
   margin-top: 86px;
   padding: 0;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   overflow: hidden;
   isolation: isolate;
-
   box-sizing: border-box;
-
-  background: #e5e7eb;
-  color: #17251e;
+  background:
+    radial-gradient(
+      circle at 85% 15%,
+      rgba(7, 81, 140, 0.55),
+      transparent 36%
+    ),
+    linear-gradient(
+      135deg,
+      #021f40 0%,
+      #032f5e 55%,
+      #064577 100%
+    );
+  color: #ffffff;
 }
 
 /* =====================================================
@@ -31,17 +39,12 @@
   position: absolute;
   top: 50%;
   left: 50%;
-
   width: min(48vw, 560px);
   height: min(100%, 540px);
-
   transform: translate(-50%, -50%);
-
   z-index: 1;
-
-  opacity: 0.25;
+  opacity: 0.18;
   pointer-events: none;
-
   display: flex;
   align-items: center;
   justify-content: center;
@@ -51,22 +54,18 @@
   display: block;
   width: 100%;
   height: 100%;
-
   object-fit: contain;
   overflow: hidden;
 }
 
 .awards-hero .coast-map-county {
-  fill: #16834a;
-  fill-opacity: 0.65;
-
+  fill: #f4c542;
+  fill-opacity: 0.38;
   stroke: #ffffff;
   stroke-width: 2;
-  stroke-opacity: 0.85;
-
+  stroke-opacity: 0.65;
   stroke-linejoin: round;
   stroke-linecap: round;
-
   vector-effect: non-scaling-stroke;
 }
 
@@ -77,17 +76,13 @@
 .awards-hero__container {
   position: relative;
   z-index: 2;
-
   width: 100%;
   max-width: 1200px;
-
   margin: 0 auto;
   padding: 54px 20px 46px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   box-sizing: border-box;
 }
 
@@ -98,16 +93,12 @@
 .awards-hero__content {
   position: relative;
   z-index: 3;
-
   width: 100%;
   max-width: 950px;
-
   margin: 0 auto;
-
   display: flex;
   flex-direction: column;
   align-items: center;
-
   text-align: center;
 }
 
@@ -119,11 +110,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   margin-bottom: 15px;
-
-  color: #16834a;
-
+  color: #f4c542;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 2.5px;
@@ -136,22 +124,17 @@
 
 .awards-hero__content h1 {
   width: 100%;
-
   margin: 0 0 15px;
-
-  color: #173c2b;
-
+  color: #ffffff;
   font-size: clamp(1.8rem, 5vw, 3.65rem);
   line-height: 1.12;
-
   font-weight: 800;
   letter-spacing: -1.5px;
-
   text-align: center;
 }
 
 .awards-hero__content h1 span {
-  color: #16834a;
+  color: #f4c542;
 }
 
 /* =====================================================
@@ -160,14 +143,10 @@
 
 .awards-hero__lead {
   max-width: 720px;
-
   margin: 0 auto 20px;
-
-  color: #46534b;
-
+  color: rgba(255, 255, 255, 0.86);
   font-size: 0.95rem;
   line-height: 1.7;
-
   text-align: center;
 }
 
@@ -180,13 +159,9 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-
   gap: 9px;
-
   margin: 0 auto 22px;
-
-  color: #173c2b;
-
+  color: #ffffff;
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -194,16 +169,14 @@
 .awards-hero__event-dot {
   width: 8px;
   height: 8px;
-
+  flex: 0 0 8px;
   border-radius: 50%;
-
-  background: #16834a;
-
-  box-shadow: 0 0 0 4px rgba(22, 131, 74, 0.12);
+  background: #f4c542;
+  box-shadow: 0 0 0 4px rgba(244, 197, 66, 0.16);
 }
 
 .awards-hero__event-divider {
-  color: #16834a;
+  color: #f4c542;
   font-weight: 900;
 }
 
@@ -216,72 +189,59 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-
   gap: 11px;
-
   margin: 0 auto 24px;
 }
 
 .awards-hero__primary,
 .awards-hero__secondary {
-  min-height: 40px;
-
-  padding: 0 17px;
-
+  min-height: 42px;
+  padding: 0 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   gap: 8px;
-
-  border-radius: 6px;
-
+  border-radius: 7px;
   font-size: 11px;
   font-weight: 800;
-
   text-decoration: none;
-
   transition:
     transform 0.2s ease,
     background 0.2s ease,
     border-color 0.2s ease,
-    color 0.2s ease;
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 /* Primary */
 
 .awards-hero__primary {
-  background: #16834a;
-  color: #ffffff;
-
-  border: 1px solid #16834a;
+  background: #f4c542;
+  color: #032f5e;
+  border: 1px solid #f4c542;
+  box-shadow: 0 8px 20px rgba(244, 197, 66, 0.14);
 }
 
 .awards-hero__primary:hover {
-  background: #11683a;
-  border-color: #11683a;
-
-  color: #ffffff;
-
+  background: #ffdc72;
+  border-color: #ffdc72;
+  color: #021f40;
   transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(244, 197, 66, 0.22);
 }
 
 /* Secondary */
 
 .awards-hero__secondary {
-  background: rgba(22, 131, 74, 0.07);
-
-  color: #16834a;
-
-  border: 1px solid rgba(22, 131, 74, 0.3);
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
 }
 
 .awards-hero__secondary:hover {
-  background: #16834a;
-  border-color: #16834a;
-
-  color: #ffffff;
-
+  background: rgba(244, 197, 66, 0.13);
+  border-color: #f4c542;
+  color: #ffdc72;
   transform: translateY(-2px);
 }
 
@@ -292,33 +252,26 @@
 .awards-hero__statement {
   width: 100%;
   max-width: 650px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   gap: 13px;
 }
 
 .awards-hero__statement p {
   margin: 0;
-
-  color: #59645d;
-
+  color: rgba(255, 255, 255, 0.78);
   font-size: 0.76rem;
   font-weight: 600;
   line-height: 1.6;
-
   text-align: center;
 }
 
 .awards-hero__statement-line {
   flex: 1;
-
   max-width: 65px;
   height: 1px;
-
-  background: rgba(22, 131, 74, 0.3);
+  background: rgba(244, 197, 66, 0.6);
 }
 
 /* =====================================================
@@ -351,7 +304,7 @@
   .awards-hero .coast-map {
     width: 55vw;
     height: min(100%, 420px);
-    opacity: 0.23;
+    opacity: 0.16;
   }
 }
 
@@ -377,24 +330,19 @@
   .awards-hero__content h1 {
     font-size: clamp(1.65rem, 6vw, 2.5rem);
     letter-spacing: -1px;
-
     margin-bottom: 12px;
   }
 
   .awards-hero__lead {
     max-width: 520px;
-
     margin-bottom: 17px;
-
     font-size: 0.86rem;
     line-height: 1.65;
   }
 
   .awards-hero__event {
     gap: 7px;
-
     margin-bottom: 19px;
-
     font-size: 0.7rem;
   }
 
@@ -405,9 +353,8 @@
 
   .awards-hero__primary,
   .awards-hero__secondary {
-    min-height: 37px;
+    min-height: 39px;
     padding: 0 12px;
-
     font-size: 9px;
   }
 
@@ -418,7 +365,7 @@
   .awards-hero .coast-map {
     width: 78vw;
     height: min(100%, 360px);
-    opacity: 0.22;
+    opacity: 0.15;
   }
 
   .awards-hero .coast-map-county {
@@ -451,9 +398,8 @@
 
   .awards-hero__primary,
   .awards-hero__secondary {
-    min-height: 35px;
+    min-height: 37px;
     padding: 0 10px;
-
     font-size: 8px;
   }
 
@@ -468,7 +414,7 @@
   .awards-hero .coast-map {
     width: 88vw;
     height: min(100%, 320px);
-    opacity: 0.2;
+    opacity: 0.14;
   }
 }
 
@@ -476,9 +422,20 @@
    ACCESSIBILITY
 ===================================================== */
 
+.awards-hero__primary:focus-visible,
+.awards-hero__secondary:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .awards-hero__primary,
   .awards-hero__secondary {
     transition: none;
+  }
+
+  .awards-hero__primary:hover,
+  .awards-hero__secondary:hover {
+    transform: none;
   }
 }

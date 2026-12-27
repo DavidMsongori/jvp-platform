@@ -1,45 +1,51 @@
 
 /* =====================================================
    JVP NEWSROOM — HERO
+   Official JVP Navy / Gold / White Branding
 ===================================================== */
-
-/* MAIN SECTION */
 
 .news-hero {
   position: relative;
   isolation: isolate;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   width: 100%;
   min-height: auto;
-
   margin-top: 86px;
   padding: 0;
-
   overflow: hidden;
   box-sizing: border-box;
 
-  background: #e5e7eb;
-  color: #17251e;
+  background:
+    radial-gradient(
+      circle at 82% 22%,
+      rgba(244, 197, 66, 0.16),
+      transparent 34%
+    ),
+    linear-gradient(
+      135deg,
+      #021F40 0%,
+      #032F5E 58%,
+      #0B477F 100%
+    );
+
+  color: #FFFFFF;
 }
 
-/* COAST REGION MAP */
+/* =====================================================
+   COAST REGION MAP
+===================================================== */
 
 .news-hero .coast-map {
   position: absolute;
   top: 50%;
   left: 50%;
-
   width: min(48vw, 560px);
   height: min(100%, 480px);
-
   transform: translate(-50%, -50%);
   z-index: 1;
-
-  opacity: 0.28;
+  opacity: 0.22;
   pointer-events: none;
 
   display: flex;
@@ -56,12 +62,12 @@
 }
 
 .news-hero .coast-map-county {
-  fill: #16834a;
-  fill-opacity: 0.65;
+  fill: #F4C542;
+  fill-opacity: 0.48;
 
-  stroke: #ffffff;
+  stroke: #FFFFFF;
   stroke-width: 2;
-  stroke-opacity: 0.85;
+  stroke-opacity: 0.8;
 
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -69,7 +75,9 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* MAIN CONTAINER */
+/* =====================================================
+   MAIN CONTAINER
+===================================================== */
 
 .news-hero__container {
   position: relative;
@@ -88,7 +96,9 @@
   box-sizing: border-box;
 }
 
-/* CENTRED CONTENT */
+/* =====================================================
+   HERO CONTENT
+===================================================== */
 
 .news-hero__content {
   position: relative;
@@ -102,11 +112,12 @@
   max-width: 900px;
 
   margin: 0 auto;
-
   text-align: center;
 }
 
-/* EYEBROW */
+/* =====================================================
+   EYEBROW
+===================================================== */
 
 .news-hero__eyebrow {
   display: inline-flex;
@@ -115,8 +126,14 @@
   gap: 7px;
 
   margin-bottom: 10px;
+  padding: 7px 12px;
 
-  color: #16834a;
+  border: 1px solid rgba(244, 197, 66, 0.5);
+  border-radius: 999px;
+
+  background: rgba(244, 197, 66, 0.09);
+
+  color: #FFDC72;
 
   font-size: 10px;
   line-height: 1;
@@ -128,16 +145,19 @@
 
 .news-hero__eyebrow svg {
   flex-shrink: 0;
+  color: #F4C542;
 }
 
-/* HEADING */
+/* =====================================================
+   HEADING
+===================================================== */
 
 .news-hero__content h1 {
   width: 100%;
 
   margin: 0 0 12px;
 
-  color: #173c2b;
+  color: #FFFFFF;
 
   font-size: clamp(1.8rem, 5vw, 3.7rem);
   line-height: 1.12;
@@ -148,26 +168,30 @@
 }
 
 .news-hero__content h1 span {
-  color: #16834a;
+  color: #F4C542;
 }
 
-/* DESCRIPTION */
+/* =====================================================
+   DESCRIPTION
+===================================================== */
 
 .news-hero__content > p {
   max-width: 700px;
 
   margin: 0 auto 20px;
 
-  color: #46534b;
+  color: rgba(255, 255, 255, 0.84);
 
   font-size: 0.95rem;
-  line-height: 1.6;
+  line-height: 1.7;
   font-weight: 400;
 
   text-align: center;
 }
 
-/* ACTION BUTTON */
+/* =====================================================
+   ACTION BUTTON
+===================================================== */
 
 .news-hero__action {
   display: inline-flex;
@@ -175,33 +199,38 @@
   justify-content: center;
   gap: 8px;
 
-  min-height: 36px;
+  min-height: 40px;
   margin: 0;
-  padding: 0 14px;
+  padding: 0 17px;
 
-  border: 1px solid #16834a;
-  border-radius: 6px;
+  border: 1px solid #F4C542;
+  border-radius: 7px;
 
-  background: #16834a;
-  color: #ffffff;
+  background: #F4C542;
+  color: #021F40;
 
   cursor: pointer;
 
   font-family: inherit;
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1;
-  font-weight: 800;
+  font-weight: 850;
+
+  text-decoration: none;
 
   transition:
     transform 0.2s ease,
     background 0.2s ease,
-    border-color 0.2s ease;
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .news-hero__action:hover {
-  background: #11683a;
-  border-color: #11683a;
+  background: #FFDC72;
+  border-color: #FFDC72;
+  color: #021F40;
   transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.16);
 }
 
 .news-hero__action svg {
@@ -209,10 +238,12 @@
 }
 
 .news-hero__action:hover svg {
-  transform: translateY(3px);
+  transform: translateX(3px);
 }
 
-/* TABLET */
+/* =====================================================
+   TABLET
+===================================================== */
 
 @media (max-width: 992px) {
   .news-hero {
@@ -240,11 +271,13 @@
   .news-hero .coast-map {
     width: 55vw;
     height: min(100%, 400px);
-    opacity: 0.25;
+    opacity: 0.2;
   }
 }
 
-/* MOBILE */
+/* =====================================================
+   MOBILE
+===================================================== */
 
 @media (max-width: 680px) {
   .news-hero {
@@ -267,9 +300,7 @@
 
   .news-hero__content > p {
     max-width: 500px;
-
     margin-bottom: 17px;
-
     font-size: 0.86rem;
     line-height: 1.65;
   }
@@ -277,7 +308,7 @@
   .news-hero .coast-map {
     width: 78vw;
     height: min(100%, 350px);
-    opacity: 0.23;
+    opacity: 0.19;
   }
 
   .news-hero .coast-map-county {
@@ -285,7 +316,9 @@
   }
 }
 
-/* SMALL PHONES */
+/* =====================================================
+   SMALL PHONES
+===================================================== */
 
 @media (max-width: 420px) {
   .news-hero__container {
@@ -304,11 +337,13 @@
   .news-hero .coast-map {
     width: 88vw;
     height: min(100%, 310px);
-    opacity: 0.2;
+    opacity: 0.17;
   }
 }
 
-/* ACCESSIBILITY */
+/* =====================================================
+   ACCESSIBILITY
+===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .news-hero__action,

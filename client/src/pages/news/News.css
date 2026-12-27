@@ -1,12 +1,24 @@
+
 /* ==========================================================
    JVP PUBLIC NEWS
-   Compact / Modern / Editorial
+   Official JVP Brand — Navy / Gold / White
 ========================================================== */
 
 .public-news-page {
+  --news-navy: #032F5E;
+  --news-navy-dark: #021F40;
+  --news-navy-light: #0B477F;
+  --news-gold: #F4C542;
+  --news-gold-light: #FFDC72;
+  --news-white: #FFFFFF;
+  --news-background: #F5F8FC;
+  --news-text: #172B45;
+  --news-muted: #687B91;
+  --news-border: #E1E9F2;
+
   min-height: 100vh;
-  background: #ffffff;
-  color: #172033;
+  background: var(--news-white);
+  color: var(--news-text);
 }
 
 .public-news-container {
@@ -14,20 +26,26 @@
   margin: 0 auto;
 }
 
-
 /* ==========================================================
    HERO
 ========================================================== */
 
 .public-news-hero {
+  position: relative;
+  overflow: hidden;
   background:
+    radial-gradient(
+      circle at 85% 20%,
+      rgba(244, 197, 66, 0.16),
+      transparent 30%
+    ),
     linear-gradient(
       135deg,
-      #082f49 0%,
-      #0f4c5c 55%,
-      #126782 100%
+      var(--news-navy-dark) 0%,
+      var(--news-navy) 58%,
+      var(--news-navy-light) 100%
     );
-  color: #ffffff;
+  color: var(--news-white);
   padding: 68px 0 64px;
 }
 
@@ -40,17 +58,19 @@
   align-items: center;
   margin-bottom: 12px;
   padding: 6px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(244, 197, 66, 0.55);
   border-radius: 999px;
+  background: rgba(244, 197, 66, 0.09);
+  color: var(--news-gold-light);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.88);
 }
 
 .public-news-hero h1 {
   margin: 0;
+  color: var(--news-white);
   font-size: clamp(36px, 5vw, 58px);
   line-height: 1.02;
   letter-spacing: -0.04em;
@@ -60,11 +80,10 @@
 .public-news-hero p {
   max-width: 650px;
   margin: 18px 0 0;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.84);
   font-size: 16px;
   line-height: 1.7;
 }
-
 
 /* ==========================================================
    SECTION HEADINGS
@@ -82,7 +101,7 @@
 .public-news-social-heading span {
   display: block;
   margin-bottom: 6px;
-  color: #0f7185;
+  color: var(--news-navy);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -92,7 +111,7 @@
 .public-news-section-heading h2,
 .public-news-social-heading h2 {
   margin: 0;
-  color: #152033;
+  color: var(--news-navy-dark);
   font-size: clamp(23px, 3vw, 32px);
   line-height: 1.15;
   letter-spacing: -0.025em;
@@ -101,7 +120,7 @@
 .public-news-section-heading p {
   max-width: 620px;
   margin: 8px 0 0;
-  color: #687386;
+  color: var(--news-muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -111,16 +130,16 @@
   align-items: center;
   gap: 7px;
   flex-shrink: 0;
-  color: #0f7185;
+  color: var(--news-navy);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 .public-news-section-heading > a:hover {
-  color: #0a5060;
+  color: #A87900;
 }
-
 
 /* ==========================================================
    FEATURED SECTION
@@ -128,22 +147,23 @@
 
 .public-news-featured-section {
   padding: 58px 0 52px;
+  background: var(--news-white);
 }
 
 .public-news-featured-card {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
   overflow: hidden;
-  border: 1px solid #e6eaf0;
+  border: 1px solid var(--news-border);
   border-radius: 18px;
-  background: #ffffff;
-  box-shadow: 0 10px 35px rgba(17, 30, 48, 0.06);
+  background: var(--news-white);
+  box-shadow: 0 10px 35px rgba(3, 47, 94, 0.07);
 }
 
 .public-news-featured-image {
   position: relative;
   min-height: 370px;
-  background: #eef2f5;
+  background: #EAF0F7;
 }
 
 .public-news-featured-image img {
@@ -159,11 +179,12 @@
   top: 18px;
   left: 18px;
   padding: 7px 11px;
+  border: 1px solid rgba(244, 197, 66, 0.65);
   border-radius: 7px;
-  background: rgba(8, 47, 73, 0.9);
-  color: #ffffff;
+  background: var(--news-navy);
+  color: var(--news-gold-light);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: capitalize;
 }
 
@@ -176,7 +197,7 @@
 
 .public-news-featured-content h2 {
   margin: 12px 0;
-  color: #152033;
+  color: var(--news-navy-dark);
   font-size: clamp(25px, 3vw, 38px);
   line-height: 1.14;
   letter-spacing: -0.035em;
@@ -184,7 +205,7 @@
 
 .public-news-featured-content p {
   margin: 0;
-  color: #667085;
+  color: var(--news-muted);
   font-size: 15px;
   line-height: 1.7;
 }
@@ -193,14 +214,14 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #7a8494;
+  color: #7A899B;
   font-size: 12px;
   font-weight: 600;
 }
 
 .public-news-meta svg {
   flex-shrink: 0;
-  color: #0f7185;
+  color: #B48712;
 }
 
 .public-news-read-more {
@@ -210,22 +231,24 @@
   align-self: flex-start;
   margin-top: 24px;
   padding: 11px 15px;
+  border: 1px solid var(--news-gold);
   border-radius: 8px;
-  background: #0f7185;
-  color: #ffffff;
+  background: var(--news-navy);
+  color: var(--news-white);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   text-decoration: none;
   transition:
     transform 0.2s ease,
-    background 0.2s ease;
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .public-news-read-more:hover {
-  background: #0a5969;
-  transform: translateY(-1px);
+  background: var(--news-gold);
+  color: var(--news-navy-dark);
+  transform: translateY(-2px);
 }
-
 
 /* ==========================================================
    LATEST NEWS
@@ -233,20 +256,19 @@
 
 .public-news-updates-section {
   padding: 52px 0 60px;
-  background: #f7f9fb;
+  background: var(--news-background);
 }
 
 .public-news-count {
   flex-shrink: 0;
   padding: 7px 11px;
-  border: 1px solid #dfe5eb;
+  border: 1px solid var(--news-border);
   border-radius: 999px;
-  background: #ffffff;
-  color: #657184;
+  background: var(--news-white);
+  color: var(--news-navy);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
 }
-
 
 /* ==========================================================
    NEWS GRID
@@ -260,9 +282,9 @@
 
 .public-news-card {
   overflow: hidden;
-  border: 1px solid #e4e8ed;
+  border: 1px solid var(--news-border);
   border-radius: 13px;
-  background: #ffffff;
+  background: var(--news-white);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease,
@@ -271,15 +293,15 @@
 
 .public-news-card:hover {
   transform: translateY(-3px);
-  border-color: #d8e0e7;
-  box-shadow: 0 10px 28px rgba(17, 30, 48, 0.07);
+  border-color: rgba(244, 197, 66, 0.85);
+  box-shadow: 0 10px 28px rgba(3, 47, 94, 0.09);
 }
 
 .public-news-card-image {
   position: relative;
   height: 175px;
   overflow: hidden;
-  background: #edf1f4;
+  background: #EAF0F7;
 }
 
 .public-news-card-image img {
@@ -299,11 +321,12 @@
   left: 11px;
   bottom: 11px;
   padding: 5px 8px;
+  border: 1px solid rgba(244, 197, 66, 0.55);
   border-radius: 5px;
-  background: rgba(8, 47, 73, 0.88);
-  color: #ffffff;
+  background: rgba(3, 47, 94, 0.94);
+  color: var(--news-gold-light);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: capitalize;
 }
 
@@ -315,7 +338,7 @@
   display: -webkit-box;
   overflow: hidden;
   margin: 9px 0 8px;
-  color: #172033;
+  color: var(--news-navy-dark);
   font-size: 16px;
   line-height: 1.35;
   letter-spacing: -0.015em;
@@ -327,7 +350,7 @@
   display: -webkit-box;
   overflow: hidden;
   margin: 0;
-  color: #737d8d;
+  color: var(--news-muted);
   font-size: 12px;
   line-height: 1.6;
   -webkit-box-orient: vertical;
@@ -339,16 +362,16 @@
   align-items: center;
   gap: 6px;
   margin-top: 15px;
-  color: #0f7185;
+  color: var(--news-navy);
   font-size: 12px;
   font-weight: 800;
   text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 .public-news-card-link:hover {
-  color: #0a5969;
+  color: #A87900;
 }
-
 
 /* ==========================================================
    EMPTY / LOADING STATES
@@ -361,21 +384,21 @@
   justify-content: center;
   min-height: 190px;
   padding: 30px;
-  border: 1px dashed #d8dfe7;
+  border: 1px dashed #C9D6E5;
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--news-white);
   text-align: center;
-  color: #778294;
+  color: var(--news-muted);
 }
 
 .public-news-empty svg {
   margin-bottom: 10px;
-  color: #0f7185;
+  color: #B48712;
 }
 
 .public-news-empty h3 {
   margin: 0;
-  color: #263246;
+  color: var(--news-navy);
   font-size: 17px;
 }
 
@@ -391,13 +414,12 @@
   align-items: center;
   justify-content: center;
   min-height: 250px;
-  border: 1px solid #e4e8ed;
+  border: 1px solid var(--news-border);
   border-radius: 18px;
-  background: #f7f9fb;
-  color: #7b8492;
+  background: var(--news-background);
+  color: var(--news-muted);
   font-size: 13px;
 }
-
 
 /* ==========================================================
    SKELETON
@@ -411,14 +433,14 @@
 
 .public-news-skeleton-card {
   overflow: hidden;
-  border: 1px solid #e5e9ee;
+  border: 1px solid var(--news-border);
   border-radius: 13px;
-  background: #ffffff;
+  background: var(--news-white);
 }
 
 .public-news-skeleton-image {
   height: 175px;
-  background: #edf1f4;
+  background: #EAF0F7;
 }
 
 .public-news-skeleton-content {
@@ -430,7 +452,7 @@
 .public-news-skeleton-content p {
   display: block;
   border-radius: 5px;
-  background: #edf1f4;
+  background: #EAF0F7;
 }
 
 .public-news-skeleton-content span {
@@ -455,14 +477,13 @@
   margin-top: 14px;
 }
 
-
 /* ==========================================================
    SOCIAL MEDIA
 ========================================================== */
 
 .public-news-social-section {
   padding: 58px 0;
-  background: #ffffff;
+  background: var(--news-white);
 }
 
 .public-news-social-heading {
@@ -476,7 +497,7 @@
 .public-news-social-heading p {
   max-width: 500px;
   margin: 0;
-  color: #737d8d;
+  color: var(--news-muted);
   font-size: 13px;
   line-height: 1.65;
   text-align: right;
@@ -494,19 +515,21 @@
   gap: 13px;
   min-width: 0;
   padding: 17px;
-  border: 1px solid #e5e9ee;
+  border: 1px solid var(--news-border);
   border-radius: 12px;
-  background: #ffffff;
-  color: #172033;
+  background: var(--news-white);
+  color: var(--news-navy-dark);
   text-decoration: none;
   transition:
     transform 0.2s ease,
+    border-color 0.2s ease,
     box-shadow 0.2s ease;
 }
 
 .public-news-social-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(17, 30, 48, 0.07);
+  border-color: var(--news-gold);
+  box-shadow: 0 8px 24px rgba(3, 47, 94, 0.08);
 }
 
 .public-news-social-icon {
@@ -516,9 +539,10 @@
   width: 38px;
   height: 38px;
   flex-shrink: 0;
+  border: 1px solid rgba(244, 197, 66, 0.55);
   border-radius: 9px;
-  background: #eef3f5;
-  color: #0f7185;
+  background: var(--news-navy);
+  color: var(--news-gold);
   font-size: 14px;
   font-weight: 800;
 }
@@ -531,21 +555,22 @@
 
 .public-news-social-details small {
   margin-bottom: 2px;
-  color: #9099a7;
+  color: #8998AA;
   font-size: 9px;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.07em;
 }
 
 .public-news-social-details strong {
+  color: var(--news-navy);
   font-size: 14px;
 }
 
 .public-news-social-details span {
   overflow: hidden;
   margin-top: 2px;
-  color: #7b8492;
+  color: var(--news-muted);
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -554,9 +579,8 @@
 .public-news-social-arrow {
   margin-left: auto;
   flex-shrink: 0;
-  color: #9aa3b0;
+  color: #9AA9B9;
 }
-
 
 /* ==========================================================
    CTA
@@ -564,17 +588,31 @@
 
 .public-news-cta {
   padding: 0 0 60px;
+  background: var(--news-white);
 }
 
 .public-news-cta-inner {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 30px;
+  overflow: hidden;
   padding: 30px 34px;
+  border: 1px solid rgba(244, 197, 66, 0.5);
   border-radius: 15px;
-  background: #082f49;
-  color: #ffffff;
+  background:
+    radial-gradient(
+      circle at 90% 10%,
+      rgba(244, 197, 66, 0.17),
+      transparent 30%
+    ),
+    linear-gradient(
+      120deg,
+      var(--news-navy-dark),
+      var(--news-navy)
+    );
+  color: var(--news-white);
 }
 
 .public-news-cta-inner > div {
@@ -584,7 +622,7 @@
 .public-news-cta-inner span {
   display: block;
   margin-bottom: 5px;
-  color: rgba(255, 255, 255, 0.68);
+  color: var(--news-gold-light);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.09em;
@@ -593,13 +631,14 @@
 
 .public-news-cta-inner h2 {
   margin: 0;
+  color: var(--news-white);
   font-size: 25px;
   line-height: 1.2;
 }
 
 .public-news-cta-inner p {
   margin: 8px 0 0;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.76);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -610,9 +649,10 @@
   gap: 8px;
   flex-shrink: 0;
   padding: 11px 15px;
+  border: 1px solid var(--news-gold);
   border-radius: 8px;
-  background: #ffffff;
-  color: #082f49;
+  background: var(--news-gold);
+  color: var(--news-navy-dark);
   font-size: 12px;
   font-weight: 800;
   text-decoration: none;
@@ -622,17 +662,15 @@
 }
 
 .public-news-cta-inner > a:hover {
-  transform: translateY(-1px);
-  background: #f1f5f7;
+  transform: translateY(-2px);
+  background: var(--news-gold-light);
 }
-
 
 /* ==========================================================
    RESPONSIVE
 ========================================================== */
 
 @media (max-width: 1050px) {
-
   .public-news-grid,
   .public-news-loading-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -646,17 +684,11 @@
   .public-news-featured-image img {
     min-height: 320px;
   }
-
 }
 
-
 @media (max-width: 760px) {
-
   .public-news-container {
-    width: min(
-      100% - 28px,
-      680px
-    );
+    width: min(100% - 28px, 680px);
   }
 
   .public-news-hero {
@@ -699,17 +731,11 @@
     flex-direction: column;
     padding: 26px 22px;
   }
-
 }
 
-
 @media (max-width: 480px) {
-
   .public-news-container {
-    width: min(
-      100% - 22px,
-      680px
-    );
+    width: min(100% - 22px, 680px);
   }
 
   .public-news-hero h1 {
@@ -732,5 +758,4 @@
   .public-news-card-image {
     height: 190px;
   }
-
 }

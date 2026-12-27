@@ -116,15 +116,7 @@ function Navbar() {
             About Us
           </Link>
 
-        {/* JVP FIRST ANNIVERSARY */}
-
-<Link
-  to="/jvp-at-one"
-  onClick={closeMenu}
->
-  JVP @ 1
-</Link>
-
+          {/* AWARDS */}  
 <Link
   to="/awards"
   onClick={closeMenu}
@@ -159,14 +151,7 @@ function Navbar() {
             onClick={closeMenu}
           >
             Leadership
-          </Link>
-
-          <Link
-            to="/2027-programmes"
-            onClick={closeMenu}
-          >
-            2027
-          </Link>
+          </Link> 
 
           {/* CONTACT */}
 

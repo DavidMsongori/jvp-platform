@@ -1,6 +1,7 @@
 
 /* =====================================================
-   JVP PATRONAGE SECTION — PATRON & MATRON
+   JVP PATRONAGE SECTION
+   BRAND: NAVY BLUE, GOLD AND WHITE
 ===================================================== */
 
 /* =====================================================
@@ -10,10 +11,10 @@
 .patron-section {
   position: relative;
   width: 100%;
-  padding: 34px 20px 38px;
+  padding: 38px 20px 42px;
 
-  background: #f3f1e5;
-  color: #17251e;
+  background: #FFFFFF;
+  color: #032F5E;
 
   box-sizing: border-box;
   overflow: hidden;
@@ -26,7 +27,6 @@
 .patron-section__container {
   width: 100%;
   max-width: 1100px;
-
   margin: 0 auto;
 
   display: flex;
@@ -50,7 +50,6 @@
 .patron-section__heading {
   width: 100%;
   max-width: 720px;
-
   margin: 0 auto;
 
   display: flex;
@@ -66,9 +65,9 @@
   justify-content: center;
 
   gap: 7px;
-  margin: 0 0 7px;
+  margin: 0 0 8px;
 
-  color: #16834a;
+  color: #032F5E;
 
   font-size: 9px;
   font-weight: 800;
@@ -77,13 +76,13 @@
 }
 
 .patron-section__eyebrow svg {
-  color: #16834a;
+  color: #C18B00;
 }
 
 .patron-section__title {
   margin: 0;
 
-  color: #173c2b;
+  color: #032F5E;
 
   font-size: clamp(1.5rem, 3vw, 2.2rem);
   line-height: 1.15;
@@ -94,24 +93,23 @@
 }
 
 .patron-section__accent {
-  width: 38px;
-  height: 3px;
+  width: 42px;
+  height: 4px;
 
-  margin: 10px auto;
+  margin: 11px auto;
 
-  background: #16834a;
+  background: #F4C542;
   border-radius: 2px;
 }
 
 .patron-section__description {
   max-width: 650px;
-
   margin: 0 auto;
 
-  color: #46534b;
+  color: #536579;
 
   font-size: 0.88rem;
-  line-height: 1.55;
+  line-height: 1.6;
 
   text-align: center;
 }
@@ -123,7 +121,6 @@
 .patron-section__grid {
   width: 100%;
   max-width: 1050px;
-
   margin: 0 auto;
 
   display: grid;
@@ -145,14 +142,24 @@
   display: grid;
   grid-template-columns: minmax(145px, 38%) minmax(0, 1fr);
 
-  background: rgba(255, 255, 255, 0.55);
+  background: #FFFFFF;
 
-  border: 1px solid rgba(22, 131, 74, 0.13);
+  border: 1px solid #E1E8F0;
+  border-bottom: 3px solid #F4C542;
   border-radius: 8px;
 
   overflow: hidden;
 
-  box-shadow: 0 5px 18px rgba(23, 60, 43, 0.06);
+  box-shadow: 0 5px 20px rgba(3, 47, 94, 0.07);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.patron-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(3, 47, 94, 0.12);
 }
 
 /* =====================================================
@@ -166,7 +173,7 @@
   min-height: 245px;
 
   overflow: hidden;
-  background: #d1d9d3;
+  background: #E8EEF5;
 }
 
 .patron-card__image {
@@ -194,17 +201,22 @@
 
   gap: 6px;
 
-  padding: 6px 10px;
+  padding: 7px 11px;
 
-  background: #16834a;
-  color: #ffffff;
+  background: #032F5E;
+  color: #FFFFFF;
 
+  border-left: 3px solid #F4C542;
   border-radius: 4px;
 
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.8px;
   text-transform: uppercase;
+}
+
+.patron-card__badge svg {
+  color: #F4C542;
 }
 
 /* =====================================================
@@ -227,7 +239,7 @@
 .patron-card__role {
   margin-bottom: 7px;
 
-  color: #16834a;
+  color: #A87900;
 
   font-size: 9px;
   font-weight: 800;
@@ -238,7 +250,7 @@
 .patron-card__name {
   margin: 0 0 10px;
 
-  color: #173c2b;
+  color: #032F5E;
 
   font-size: clamp(1.1rem, 1.7vw, 1.55rem);
   line-height: 1.2;
@@ -254,7 +266,7 @@
   gap: 7px;
   margin-bottom: 12px;
 
-  color: #16834a;
+  color: #07518C;
 
   font-size: 0.75rem;
   font-weight: 700;
@@ -262,15 +274,75 @@
 
 .patron-card__organization svg {
   flex-shrink: 0;
+  color: #C18B00;
 }
 
 .patron-card__bio {
   margin: 0;
 
-  color: #59645d;
+  color: #536579;
 
   font-size: 0.82rem;
   line-height: 1.6;
+}
+
+/* =====================================================
+   BOARD OF ADVISORS BUTTON
+===================================================== */
+
+.patron-section__action {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.patron-section__advisors-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 11px;
+  padding: 13px 22px;
+
+  background: #032F5E;
+  color: #FFFFFF;
+
+  border: 1px solid #032F5E;
+  border-bottom: 3px solid #F4C542;
+  border-radius: 5px;
+
+  text-decoration: none;
+
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.patron-section__advisors-button:hover {
+  background: #07518C;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(3, 47, 94, 0.18);
+}
+
+.patron-section__advisors-button svg {
+  color: #F4C542;
+  transition: transform 0.2s ease;
+}
+
+.patron-section__advisors-button:hover svg {
+  transform: translateX(4px);
+}
+
+.patron-section__advisors-button:focus-visible {
+  outline: 3px solid rgba(244, 197, 66, 0.65);
+  outline-offset: 4px;
 }
 
 /* =====================================================
@@ -302,7 +374,7 @@
 
 @media (max-width: 760px) {
   .patron-section {
-    padding: 30px 18px 34px;
+    padding: 34px 18px 38px;
   }
 
   .patron-section__grid {
@@ -331,11 +403,11 @@
 
 @media (max-width: 560px) {
   .patron-section {
-    padding: 27px 16px 30px;
+    padding: 30px 16px 34px;
   }
 
   .patron-section__container {
-    gap: 17px;
+    gap: 19px;
   }
 
   .patron-section__eyebrow {
@@ -370,7 +442,6 @@
   .patron-card__image {
     height: 230px;
     min-height: 230px;
-
     object-position: center 25%;
   }
 
@@ -393,7 +464,7 @@
 
 @media (max-width: 420px) {
   .patron-section {
-    padding: 24px 12px 27px;
+    padding: 27px 12px 30px;
   }
 
   .patron-section__title {
@@ -415,73 +486,19 @@
   }
 }
 
+/* =====================================================
+   ACCESSIBILITY
+===================================================== */
 
-
-/* ==========================================================
-   BOARD OF ADVISORS BUTTON
-========================================================== */
-
-.patron-section__action {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  margin-top: 30px;
-}
-
-.patron-section__advisors-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 11px;
-  padding: 13px 22px;
-
-  background: #16834a;
-  color: #ffffff;
-
-  border: 1px solid #16834a;
-  border-radius: 5px;
-
-  text-decoration: none;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
-
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.patron-section__advisors-button:hover {
-  background: #126b3c;
-  border-color: #126b3c;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(18, 107, 60, 0.16);
-}
-
-.patron-section__advisors-button svg {
-  transition: transform 0.2s ease;
-}
-
-.patron-section__advisors-button:hover svg {
-  transform: translateX(4px);
-}
-
-.patron-section__advisors-button:focus-visible {
-  outline: 3px solid rgba(22, 131, 74, 0.3);
-  outline-offset: 4px;
-}
-
-@media (max-width: 576px) {
-  .patron-section__action {
-    margin-top: 22px;
+@media (prefers-reduced-motion: reduce) {
+  .patron-card,
+  .patron-section__advisors-button,
+  .patron-section__advisors-button svg {
+    transition: none;
   }
 
-  .patron-section__advisors-button {
-    width: 100%;
-    max-width: 320px;
-    padding: 13px 18px;
+  .patron-card:hover,
+  .patron-section__advisors-button:hover {
+    transform: none;
   }
 }

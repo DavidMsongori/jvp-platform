@@ -1,30 +1,139 @@
+
+/* =========================================================
+   JVP CONNECT — INDIVIDUAL EVENT PAGE
+   Brand: Navy, Gold and White
+========================================================= */
+
 .event-page {
+  --jvp-navy: #032F5E;
+  --jvp-navy-dark: #021F40;
+  --jvp-gold: #F4C542;
+  --jvp-gold-light: #FFDC72;
+  --jvp-background: #F5F8FC;
+  --jvp-border: #DFE7F0;
+  --jvp-muted: #718096;
+
   width: 100%;
   min-height: 100vh;
-  background: #fff;
+  background: #FFFFFF;
+  color: var(--jvp-navy-dark);
+  box-sizing: border-box;
 }
 
-.event-page-loading,
-.event-page-error {
+/* =========================================================
+   LOADING STATE
+========================================================= */
+
+.event-page-loading {
+  width: 100%;
   min-height: 70vh;
+
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 1rem;
+
+  padding: 30px 20px;
+
+  background: var(--jvp-background);
+  box-sizing: border-box;
 }
+
+.event-page-loading p {
+  margin: 0;
+
+  color: var(--jvp-navy);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   LOADER
+========================================================= */
 
 .loader {
   width: 42px;
   height: 42px;
-  border: 4px solid #e5e7eb;
-  border-top: 4px solid #0f766e;
+
+  border: 4px solid var(--jvp-border);
+  border-top: 4px solid var(--jvp-gold);
+
   border-radius: 50%;
-  animation: spin .8s linear infinite;
+
+  animation: jvpEventSpin 0.8s linear infinite;
 }
 
-@keyframes spin {
+@keyframes jvpEventSpin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* =========================================================
+   ERROR STATE
+========================================================= */
+
+.event-page-error {
+  width: 100%;
+  min-height: 70vh;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+
+  padding: 35px 20px;
+
+  background: var(--jvp-background);
+  text-align: center;
+
+  box-sizing: border-box;
+}
+
+.event-page-error h2 {
+  margin: 0;
+
+  color: var(--jvp-navy-dark);
+
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.2;
+  font-weight: 850;
+}
+
+.event-page-error p {
+  max-width: 520px;
+  margin: 0;
+
+  color: var(--jvp-muted);
+
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    animation: none;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+  .event-page-loading,
+  .event-page-error {
+    min-height: 65vh;
+    padding: 25px 16px;
+  }
+
+  .event-page-error p {
+    font-size: 13px;
   }
 }

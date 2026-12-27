@@ -1,13 +1,14 @@
 
 /* =========================================================
-   COUNCIL OF GOVERNORS — SIX CARDS IN ONE ROW
+   JVP COUNCIL OF GOVERNORS
+   Brand: Navy, Gold and White
 ========================================================= */
 
 .council-governors {
   width: 100%;
   padding: 18px 14px 24px;
-  background: #f3f1e5;
-  color: #17251e;
+  background: #f5f8fc;
+  color: #17324d;
 }
 
 .council-governors__container {
@@ -16,7 +17,8 @@
   margin: 0 auto;
 }
 
-/* Centred heading */
+/* Header */
+
 .council-governors__header {
   display: flex;
   justify-content: center;
@@ -35,22 +37,27 @@
   align-items: center;
   gap: 5px;
   margin-bottom: 5px;
-  color: #16834a;
+  color: #032f5e;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 1.2px;
   text-transform: uppercase;
 }
 
+.council-governors__eyebrow svg {
+  color: #d6a900;
+}
+
 .council-governors__title {
   margin: 0;
-  color: #173c2b;
+  color: #032f5e;
   font-size: 26px;
   font-weight: 800;
   line-height: 1.2;
 }
 
-/* Six columns */
+/* Governors grid */
+
 .council-governors__grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -60,29 +67,31 @@
   align-items: stretch;
 }
 
-/* Compact cards */
+/* Cards */
+
 .council-governors-card {
   min-width: 0;
   overflow: hidden;
-  background: #fff;
-  border: 1px solid #e1e9e5;
+  background: #ffffff;
+  border: 1px solid #dce5ef;
   border-radius: 7px;
-  box-shadow: 0 2px 7px rgba(23, 33, 29, 0.045);
+  box-shadow: 0 2px 7px rgba(3, 47, 94, 0.06);
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
 .council-governors-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 12px rgba(23, 33, 29, 0.08);
+  box-shadow: 0 5px 12px rgba(3, 47, 94, 0.12);
 }
 
-/* Shorter photos */
+/* Photos */
+
 .council-governors-card__media {
   position: relative;
   width: 100%;
   height: 125px;
   overflow: hidden;
-  background: #edf3f0;
+  background: #eaf0f7;
 }
 
 .council-governors-card__media img {
@@ -98,15 +107,16 @@
   transform: scale(1.025);
 }
 
-/* Placeholder */
+/* Photo placeholder */
+
 .council-governors-card__placeholder {
   position: absolute;
   inset: 0;
   display: none;
   align-items: center;
   justify-content: center;
-  color: #8ba397;
-  background: #edf3f0;
+  color: #59738f;
+  background: #eaf0f7;
 }
 
 .council-governors-card__placeholder--visible {
@@ -119,6 +129,7 @@
 }
 
 /* Position badge */
+
 .council-governors-card__badge {
   position: absolute;
   left: 5px;
@@ -126,8 +137,8 @@
   max-width: calc(100% - 10px);
   padding: 3px 5px;
   overflow: hidden;
-  color: #fff;
-  background: rgba(23, 60, 43, 0.9);
+  color: #032f5e;
+  background: #f4c542;
   border-radius: 3px;
   font-size: 6px;
   font-weight: 800;
@@ -138,6 +149,7 @@
 }
 
 /* Card details */
+
 .council-governors-card__content {
   padding: 7px 8px 8px;
 }
@@ -145,7 +157,7 @@
 .council-governors-card__name {
   margin: 0 0 4px;
   overflow: hidden;
-  color: #202c26;
+  color: #032f5e;
   font-size: 10px;
   font-weight: 800;
   line-height: 1.3;
@@ -154,12 +166,13 @@
 }
 
 /* County */
+
 .council-governors-card__county {
   display: flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
-  color: #718078;
+  color: #64758a;
   font-size: 8px;
   font-weight: 600;
   line-height: 1.3;
@@ -169,7 +182,7 @@
   flex: 0 0 auto;
   width: 10px;
   height: 10px;
-  color: #16834a;
+  color: #b58b00;
 }
 
 .council-governors-card__county span {
@@ -179,11 +192,12 @@
 }
 
 /* Remarks */
+
 .council-governors-card__remarks {
   display: -webkit-box;
   margin: 5px 0 0;
   overflow: hidden;
-  color: #68756c;
+  color: #64758a;
   font-size: 8px;
   line-height: 1.35;
   -webkit-box-orient: vertical;
@@ -191,9 +205,7 @@
   line-clamp: 2;
 }
 
-/* =========================================================
-   RESPONSIVE LAYOUT
-========================================================= */
+/* Responsive */
 
 @media (max-width: 1000px) {
   .council-governors__grid {
@@ -234,6 +246,7 @@
 }
 
 /* Reduced motion */
+
 @media (prefers-reduced-motion: reduce) {
   .council-governors-card,
   .council-governors-card__media img {

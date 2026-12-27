@@ -1,4 +1,3 @@
-
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,134 +7,148 @@ import {
 import { Link } from "react-router-dom";
 
 import { useLeaders } from "../../context/LeaderContext";
-
 import "./Hero.css";
 
 const DEFAULT_AVATAR = "/avatar.png";
 
 /* ==========================================================
    LEADER HELPERS
-   Kept consistent with the public Leadership page.
 ========================================================== */
 
-function normalizeOffice(value) {
-  return String(value ?? "")
+const normalizeOffice = (value) =>
+  String(value || "")
+    .trim()
     .toLowerCase()
     .replace(/[_-]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+    .replace(/\s+/g, " ");
 
-function isPresident(leader) {
-  const positions = [
-    leader?.position,
-    leader?.office,
-    leader?.profile?.position,
-    leader?.profile?.office,
+/**
+ * Identify the Regional President without accidentally
+ * selecting a Deputy President or Vice President.
+ *
+ * Uses the existing leader fields and does not change
+ * the Regional Executive position structure.
+ */
+const isPresident = (leader) => {
+  if (!leader) return false;
+
+  const possibleOffices = [
+    leader.position,
+    leader.office,
+    leader.profile?.position,
+    leader.profile?.office,
   ];
 
-  return positions.some((value) => {
+  return possibleOffices.some((value) => {
     const office = normalizeOffice(value);
 
     return (
       /\bpresident\b/.test(office) &&
-      !/\bdeputy\b/.test(office) &&
-      !/\bvice president\b/.test(office)
+      !/\b(deputy|vice)\b/.test(office)
     );
   });
-}
+};
 
-function getPhoto(leader) {
-  const profile = leader?.profile || {};
+/**
+ * Convert stored office names into readable text.
+ * Example: regional_president -> Regional President.
+ */
+const formatOffice = (value) => {
+  const office = String(value || "")
+    .trim()
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ");
+
+  if (!office) return "Regional President";
+
+  return office.replace(/\b\w/g, (character) =>
+    character.toUpperCase()
+  );
+};
+
+const getPhoto = (leader) => {
+  if (!leader) return DEFAULT_AVATAR;
 
   const candidates = [
-    profile.profilePhoto,
-    profile.profilePhotoUrl,
-    profile.photo,
-    profile.image,
-    profile.avatar,
-    profile.profileImage,
-    profile.photoUrl,
-    profile.imageUrl,
-
-    leader?.profilePhoto,
-    leader?.profilePhotoUrl,
-    leader?.photo,
-    leader?.image,
-    leader?.avatar,
-    leader?.profileImage,
-    leader?.photoUrl,
-    leader?.imageUrl,
+    leader.profile?.photo,
+    leader.profile?.avatar,
+    leader.profile?.image,
+    leader.profile?.profileImage,
+    leader.profile?.profilePhoto,
+    leader.profile?.photoUrl,
+    leader.profile?.imageUrl,
+    leader.photo,
+    leader.avatar,
+    leader.image,
+    leader.profileImage,
+    leader.profilePhoto,
+    leader.photoUrl,
+    leader.imageUrl,
   ];
 
   for (const candidate of candidates) {
-    if (
-      typeof candidate === "string" &&
-      candidate.trim()
-    ) {
-      return candidate.trim();
+    if (typeof candidate === "string" && candidate.trim()) {
+      return candidate;
     }
 
-    if (
-      candidate &&
-      typeof candidate === "object"
-    ) {
-      const url =
+    if (candidate && typeof candidate === "object") {
+      const imageUrl =
         candidate.secureUrl ||
         candidate.secure_url ||
         candidate.url ||
         candidate.imageUrl;
 
-      if (
-        typeof url === "string" &&
-        url.trim()
-      ) {
-        return url.trim();
+      if (typeof imageUrl === "string" && imageUrl.trim()) {
+        return imageUrl;
       }
     }
   }
 
   return DEFAULT_AVATAR;
-}
+};
 
-function getLeaderName(leader) {
-  const profile = leader?.profile || {};
+const getLeaderName = (leader) => {
+  if (!leader) return "Regional President";
 
   return (
-    profile.fullName ||
-    profile.name ||
-    leader?.fullName ||
-    leader?.name ||
+    leader.profile?.fullName ||
+    leader.profile?.name ||
+    leader.fullName ||
+    leader.name ||
     "Regional President"
   );
-}
+};
 
-function getLeaderPosition(leader) {
+const getLeaderPosition = (leader) => {
+  if (!leader) return "Regional President";
+
+  return formatOffice(
+    leader.position ||
+    leader.office ||
+    leader.profile?.position ||
+    leader.profile?.office
+  );
+};
+
+const getLeaderCounty = (leader) => {
+  if (!leader) return "";
+
   return (
-    leader?.position ||
-    leader?.office ||
-    leader?.profile?.position ||
-    leader?.profile?.office ||
-    "Regional President"
+    leader.profile?.county ||
+    leader.profile?.countyName ||
+    leader.county ||
+    leader.countyName ||
+    leader.geography?.county ||
+    leader.location?.county ||
+    ""
   );
-}
+};
 
-function getLeaderCounty(leader) {
-  const profile = leader?.profile || {};
+/* ==========================================================
+   IMAGE FALLBACK
+========================================================== */
 
-  const county =
-    profile.county ||
-    leader?.county ||
-    leader?.countyName ||
-    leader?.geography?.county ||
-    leader?.location?.county;
-
-  return typeof county === "string"
-    ? county.trim()
-    : "";
-}
-
-function handleImageError(event) {
+const handleImageError = (event) => {
   const image = event.currentTarget;
 
   if (image.dataset.fallbackApplied === "true") {
@@ -144,7 +157,7 @@ function handleImageError(event) {
 
   image.dataset.fallbackApplied = "true";
   image.src = DEFAULT_AVATAR;
-}
+};
 
 /* ==========================================================
    PRESIDENT HERO
@@ -158,7 +171,12 @@ export default function PresidentHero() {
     error,
   } = useLeaders();
 
-  // Use the same selection logic as the public President Page.
+  /*
+   * Prefer the President already identified within the
+   * existing Regional Executive collection.
+   *
+   * Fall back to the complete public leadership directory.
+   */
   const president =
     executive.find(isPresident) ||
     leaders.find(isPresident) ||
@@ -169,53 +187,74 @@ export default function PresidentHero() {
   const county = getLeaderCounty(president);
   const photo = getPhoto(president);
 
+  const isLoading = loading && !president;
+
   return (
-    <section className="president-hero">
+    <section
+      className="president-hero"
+      aria-labelledby="president-hero-title"
+      aria-busy={isLoading}
+    >
       <div className="president-container">
+
+        {/* Back navigation */}
+
         <Link
           to="/leadership"
           className="president-back-link"
+          aria-label="Return to the leadership directory"
         >
-          <ArrowLeft size={16} />
-          Back to Leadership
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>Back to Leadership</span>
         </Link>
 
+        {/* Main hero content */}
+
         <div className="president-hero__grid">
+
+          {/* Institutional introduction */}
+
           <div className="president-hero__content">
+
             <span className="president-eyebrow">
-              <Landmark size={15} />
-              JVP Regional Executive
+              <Landmark size={15} aria-hidden="true" />
+              <span>JVP Regional Executive</span>
             </span>
 
-            <h1>
+            <h1 id="president-hero-title">
               Office of the
-              <span> President</span>
+              <span>President</span>
             </h1>
 
-            <div className="president-title-rule" />
+            <div
+              className="president-title-rule"
+              aria-hidden="true"
+            />
 
             <p className="president-hero__lead">
-              Providing strategic direction, uniting
-              regional leadership and championing an
-              empowered coastal youth community.
+              Providing strategic direction, uniting regional
+              leadership and championing an empowered coastal
+              youth community.
             </p>
 
             <p className="president-hero__text">
-              The Office of the President leads the
-              Regional Executive of Jumuiya ya Vijana wa
-              Pwani (JVP), providing overall direction
-              and coordinating the delivery of the
-              organisation's regional mandate across the
-              six Coastal Counties.
+              The Office of the President leads the Regional
+              Executive of Jumuiya ya Vijana wa Pwani (JVP),
+              providing overall direction and coordinating
+              the delivery of the organisation&apos;s regional
+              mandate across the six Coastal Counties.
             </p>
 
+            {/* Hero actions */}
+
             <div className="president-hero__actions">
+
               <a
                 href="#presidential-mandate"
                 className="president-primary-link"
               >
-                Explore the Office
-                <ArrowRight size={16} />
+                <span>Explore the Office</span>
+                <ArrowRight size={16} aria-hidden="true" />
               </a>
 
               <Link
@@ -224,31 +263,40 @@ export default function PresidentHero() {
               >
                 Meet Our Leadership
               </Link>
+
             </div>
           </div>
 
+          {/* President profile */}
+
           <div className="president-portrait">
+
             <div className="president-portrait__frame">
+
               <img
                 src={photo}
-                alt={`Portrait of ${fullName}`}
+                alt={
+                  president
+                    ? `Portrait of ${fullName}, ${position}`
+                    : "JVP Regional President profile"
+                }
                 onError={handleImageError}
                 loading="eager"
                 decoding="async"
               />
+
             </div>
 
             <div className="president-portrait__caption">
+
               <span className="president-portrait__label">
-                {loading && !president
+                {isLoading
                   ? "Loading leadership..."
                   : position}
               </span>
 
               <h2>
-                {loading && !president
-                  ? "Loading..."
-                  : fullName}
+                {isLoading ? "Loading..." : fullName}
               </h2>
 
               <p>
@@ -259,34 +307,44 @@ export default function PresidentHero() {
 
               {!loading && !president && (
                 <p role="status">
-                  The President's profile is not
-                  currently available.
+                  The President&apos;s profile is not currently
+                  available.
                 </p>
               )}
+
             </div>
           </div>
+
         </div>
+
+        {/* Leadership data feedback */}
 
         {error && (
           <p
             className="president-data-message"
             role="status"
+            aria-live="polite"
           >
-            Leadership information could not be fully
-            loaded. Displaying available information.
+            Leadership information could not be fully loaded.
+            Displaying available information.
           </p>
         )}
 
+        {/* Hero footer */}
+
         <div className="president-hero__footer">
+
           <span>
-            <Building2 size={15} />
+            <Building2 size={15} aria-hidden="true" />
             Regional Executive Office
           </span>
 
           <span>
             Leadership · Coordination · Service
           </span>
+
         </div>
+
       </div>
     </section>
   );

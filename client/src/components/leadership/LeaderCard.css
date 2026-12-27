@@ -1,39 +1,57 @@
 
 /* =========================================================
-   COMPACT LEADER CARD
+   JVP SHARED LEADER CARD
+   BRAND: NAVY BLUE, GOLD AND WHITE
 ========================================================= */
 
 .leader-card {
   min-width: 0;
   height: 100%;
+
   overflow: hidden;
-  background: #fff;
-  border: 1px solid #e1e9e5;
-  border-radius: 9px;
-  box-shadow: 0 2px 8px rgba(23, 33, 29, 0.045);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+
+  background: #FFFFFF;
+
+  border: 1px solid #E1E8F0;
+  border-bottom: 3px solid #F4C542;
+  border-radius: 8px;
+
+  box-shadow: 0 3px 12px rgba(3, 47, 94, 0.06);
+
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .leader-card:hover {
-  box-shadow: 0 5px 13px rgba(23, 33, 29, 0.08);
+  box-shadow: 0 7px 18px rgba(3, 47, 94, 0.12);
   transform: translateY(-2px);
 }
 
-/* Portrait */
+/* =========================================================
+   PORTRAIT
+========================================================= */
+
 .leader-card__media {
   position: relative;
+
   width: 100%;
   height: 165px;
+
   overflow: hidden;
-  background: #edf3f0;
+
+  background: #E8EEF5;
 }
 
 .leader-card__image {
   display: block;
+
   width: 100%;
   height: 100%;
+
   object-fit: cover;
   object-position: center 25%;
+
   transition: transform 250ms ease;
 }
 
@@ -41,120 +59,172 @@
   transform: scale(1.025);
 }
 
-/* Category label */
+/* =========================================================
+   CATEGORY LABEL
+========================================================= */
+
 .leader-card__category {
   position: absolute;
+
   left: 7px;
   bottom: 7px;
+
   max-width: calc(100% - 14px);
-  padding: 4px 6px;
+
+  padding: 5px 7px;
+
   overflow: hidden;
-  color: #fff;
-  background: rgba(23, 33, 29, 0.86);
+
+  color: #FFFFFF;
+  background: rgba(3, 47, 94, 0.94);
+
+  border-left: 2px solid #F4C542;
   border-radius: 4px;
+
   font-size: 7px;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: 0.04em;
+
   text-transform: uppercase;
+
   white-space: nowrap;
   text-overflow: ellipsis;
+
   backdrop-filter: blur(5px);
 }
 
-/* Explore icon */
+/* =========================================================
+   EXPLORE ICON
+========================================================= */
+
 .leader-card__open {
   position: absolute;
+
   right: 7px;
   bottom: 7px;
+
   display: grid;
   place-items: center;
+
   width: 27px;
   height: 27px;
-  color: #fff;
-  background: rgba(12, 46, 35, 0.88);
+
+  color: #F4C542;
+  background: #032F5E;
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 50%;
 }
 
-/* Card details */
+/* =========================================================
+   CARD DETAILS
+========================================================= */
+
 .leader-card__content {
   min-width: 0;
-  padding: 9px 10px 10px;
+  padding: 10px 11px 11px;
 }
 
 .leader-card__name {
-  margin: 0 0 5px;
+  margin: 0 0 6px;
+
   overflow: hidden;
-  color: #202c26;
+
+  color: #032F5E;
+
   font-size: 12px;
   font-weight: 800;
   line-height: 1.3;
+
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Position */
+/* =========================================================
+   POSITION
+========================================================= */
+
 .leader-card__position {
   display: flex;
   align-items: flex-start;
+
   gap: 5px;
   min-width: 0;
-  color: #4f6259;
+
+  color: #536579;
+
   font-size: 9px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .leader-card__icon {
   display: inline-flex;
   flex: 0 0 auto;
-  color: #55b98b;
+
+  color: #C18B00;
 }
 
 .leader-card__position > span:last-child {
   min-width: 0;
+
   overflow: hidden;
+
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
 
-/* Portfolio */
+/* =========================================================
+   PORTFOLIO
+========================================================= */
+
 .leader-card__portfolio {
   display: flex;
   align-items: flex-start;
-  gap: 5px;
+
+  gap: 6px;
   min-width: 0;
-  margin-top: 6px;
-  padding: 5px 6px;
-  background: #f5f7f6;
-  border: 1px solid #e7ece9;
+
+  margin-top: 7px;
+  padding: 6px 7px;
+
+  background: #F5F8FC;
+
+  border: 1px solid #E1E8F0;
   border-radius: 5px;
 }
 
 .leader-card__portfolio-icon {
-  flex: 0 0 11px;
-  width: 11px;
-  height: 11px;
+  flex: 0 0 12px;
+
+  width: 12px;
+  height: 12px;
+
   margin-top: 1px;
-  color: #527565;
+
+  color: #C18B00;
 }
 
 .leader-card__portfolio-content {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+
+  gap: 3px;
   min-width: 0;
   flex: 1;
 }
 
 .leader-card__portfolio-label {
-  color: #718078;
+  color: #64748B;
+
   font-size: 8px;
   line-height: 1.2;
   font-weight: 700;
   letter-spacing: 0.05em;
+
   text-transform: uppercase;
 }
 
@@ -163,22 +233,32 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+
   overflow: hidden;
   overflow-wrap: anywhere;
-  color: #34463d;
+
+  color: #34465B;
+
   font-size: 9px;
-  line-height: 1.3;
+  line-height: 1.35;
   font-weight: 600;
 }
 
-/* County */
+/* =========================================================
+   COUNTY
+========================================================= */
+
 .leader-card__location {
   display: flex;
   align-items: center;
-  gap: 4px;
+
+  gap: 5px;
   min-width: 0;
-  margin-top: 5px;
-  color: #7b8781;
+
+  margin-top: 6px;
+
+  color: #64748B;
+
   font-size: 8px;
   font-weight: 600;
   line-height: 1.3;
@@ -186,31 +266,48 @@
 
 .leader-card__location svg {
   flex: 0 0 auto;
-  color: #8d9993;
+
+  color: #C18B00;
 }
 
 .leader-card__location span {
   overflow: hidden;
+
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Explore office */
+/* =========================================================
+   EXPLORE OFFICE
+========================================================= */
+
 .leader-card__learn-more {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 7px;
-  color: #14764f;
+
+  gap: 5px;
+  margin-top: 8px;
+
+  color: #032F5E;
+
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
-/* Clickable card */
+.leader-card__learn-more svg {
+  color: #C18B00;
+}
+
+/* =========================================================
+   CLICKABLE CARD
+========================================================= */
+
 .leader-card__link {
   display: block;
+
   min-width: 0;
   height: 100%;
+
   color: inherit;
   text-decoration: none;
 }
@@ -225,19 +322,26 @@
 }
 
 .leader-card__link:focus-visible {
-  outline: 3px solid #17815d;
+  outline: 3px solid #C18B00;
   outline-offset: 3px;
+
   border-radius: 9px;
 }
 
-/* Tablet */
+/* =========================================================
+   TABLET
+========================================================= */
+
 @media (max-width: 900px) {
   .leader-card__media {
     height: 150px;
   }
 }
 
-/* Mobile */
+/* =========================================================
+   MOBILE
+========================================================= */
+
 @media (max-width: 560px) {
   .leader-card__media {
     height: 175px;
@@ -252,7 +356,10 @@
   }
 }
 
-/* Small mobile */
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
 @media (max-width: 400px) {
   .leader-card__media {
     height: 155px;
@@ -263,7 +370,10 @@
   }
 }
 
-/* Reduced motion */
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
 @media (prefers-reduced-motion: reduce) {
   .leader-card,
   .leader-card__image {

@@ -1,10 +1,12 @@
-/* ==========================================================
-   COUNTY LEADERSHIP
-========================================================== */
+
+/* =========================================================
+   JVP COUNTY LEADERSHIP
+========================================================= */
 
 .county-leadership {
   width: 100%;
   background: #ffffff;
+  color: #17324d;
 }
 
 .county-leadership__container {
@@ -13,9 +15,7 @@
   padding: 72px 0;
 }
 
-/* ==========================================================
-   SECTION HEADER
-========================================================== */
+/* Section header */
 
 .county-leadership__header {
   display: flex;
@@ -34,8 +34,7 @@
   align-items: center;
   gap: 6px;
   margin-bottom: 9px;
-
-  color: #4aa87d;
+  color: #032f5e;
   font-size: 9px;
   font-weight: 800;
   line-height: 1;
@@ -43,10 +42,13 @@
   text-transform: uppercase;
 }
 
+.county-leadership__eyebrow svg {
+  color: #c69a00;
+}
+
 .county-leadership__title {
   margin: 0;
-
-  color: #17211d;
+  color: #032f5e;
   font-size: clamp(25px, 3vw, 34px);
   font-weight: 800;
   line-height: 1.08;
@@ -57,47 +59,39 @@
   width: 34px;
   height: 3px;
   margin: 14px 0 13px;
-
-  background: #62c99d;
+  background: #f4c542;
   border-radius: 999px;
 }
 
 .county-leadership__description {
   max-width: 680px;
   margin: 0;
-
-  color: #66736d;
+  color: #64758a;
   font-size: 12px;
   line-height: 1.7;
 }
 
-/* ==========================================================
-   COUNTY COUNT
-========================================================== */
+/* County count */
 
 .county-leadership__count {
   flex: 0 0 auto;
-
   display: inline-flex;
   align-items: center;
   gap: 7px;
-
   min-width: 112px;
   padding: 9px 12px;
-
-  border: 1px solid #dfe9e4;
+  border: 1px solid #dce5ef;
   border-radius: 10px;
-
-  background: #f7f9f8;
-  color: #4e5c55;
+  background: #f5f8fc;
+  color: #435b75;
 }
 
 .county-leadership__count svg {
-  color: #55b98b;
+  color: #b58b00;
 }
 
 .county-leadership__count strong {
-  color: #17211d;
+  color: #032f5e;
   font-size: 15px;
   font-weight: 800;
 }
@@ -107,42 +101,32 @@
   font-weight: 600;
 }
 
-/* ==========================================================
-   COUNTY TEAMS
-========================================================== */
+/* County teams */
 
 .county-leadership__teams {
   display: grid;
   gap: 26px;
 }
 
-/* ==========================================================
-   COUNTY TEAM
-========================================================== */
+/* County team */
 
 .county-team {
   padding: 22px;
-
-  border: 1px solid #e1e9e5;
+  border: 1px solid #dce5ef;
   border-radius: 16px;
-
-  background: #f7f9f8;
+  background: #f5f8fc;
 }
 
-/* ==========================================================
-   COUNTY HEADER
-========================================================== */
+/* County header */
 
 .county-team__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-
   padding-bottom: 18px;
   margin-bottom: 20px;
-
-  border-bottom: 1px solid #e1e9e5;
+  border-bottom: 1px solid #dce5ef;
 }
 
 .county-team__identity {
@@ -155,24 +139,19 @@
 .county-team__icon {
   width: 32px;
   height: 32px;
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   flex: 0 0 32px;
-
-  border: 1px solid #d6e7df;
+  border: 1px solid #e7d89e;
   border-radius: 9px;
-
-  background: #ffffff;
-  color: #4eae84;
+  background: #fffaf0;
+  color: #032f5e;
 }
 
 .county-team__title {
   margin: 0;
-
-  color: #17211d;
+  color: #032f5e;
   font-size: 18px;
   font-weight: 800;
   line-height: 1.1;
@@ -181,8 +160,7 @@
 .county-team__label {
   display: block;
   margin-top: 4px;
-
-  color: #7a8680;
+  color: #718197;
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -192,22 +170,19 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-
   padding: 6px 9px;
-
-  border: 1px solid #dce7e2;
+  border: 1px solid #dce5ef;
   border-radius: 8px;
-
   background: #ffffff;
-  color: #64716b;
+  color: #64758a;
 }
 
 .county-team__count svg {
-  color: #55b98b;
+  color: #b58b00;
 }
 
 .county-team__count span {
-  color: #17211d;
+  color: #032f5e;
   font-size: 12px;
   font-weight: 800;
 }
@@ -217,16 +192,12 @@
   font-weight: 600;
 }
 
-/* ==========================================================
-   COUNTY CATEGORY
-========================================================== */
+/* County categories */
 
 .county-category {
   padding: 18px;
-
-  border: 1px solid #e0e9e4;
+  border: 1px solid #dce5ef;
   border-radius: 13px;
-
   background: #ffffff;
 }
 
@@ -239,7 +210,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-
   margin-bottom: 15px;
 }
 
@@ -253,23 +223,18 @@
 .county-category__icon {
   width: 29px;
   height: 29px;
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   flex: 0 0 29px;
-
   border-radius: 8px;
-
-  background: #edf7f2;
-  color: #4eae84;
+  background: #edf3fa;
+  color: #032f5e;
 }
 
 .county-category__title {
   margin: 0;
-
-  color: #25312b;
+  color: #032f5e;
   font-size: 12px;
   font-weight: 800;
   line-height: 1.2;
@@ -278,8 +243,7 @@
 .county-category__subtitle {
   display: block;
   margin-top: 3px;
-
-  color: #8a948f;
+  color: #8290a1;
   font-size: 8px;
   font-weight: 600;
 }
@@ -288,23 +252,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   min-width: 24px;
   height: 22px;
   padding: 0 6px;
-
+  border: 1px solid #f0df9e;
   border-radius: 7px;
-
-  background: #f0f4f2;
-  color: #4d5b54;
-
+  background: #fff8df;
+  color: #735800;
   font-size: 9px;
   font-weight: 800;
 }
 
-/* ==========================================================
-   LEADER PREVIEW
-========================================================== */
+/* Leader preview */
 
 .county-category__content {
   min-width: 0;
@@ -319,8 +278,7 @@
 .county-category__more {
   display: block;
   margin-top: 9px;
-
-  color: #8a948f;
+  color: #8290a1;
   font-size: 8px;
   font-weight: 600;
   text-align: right;
@@ -328,28 +286,21 @@
 
 .county-category__empty {
   min-height: 70px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
-  border: 1px dashed #dce6e1;
+  border: 1px dashed #cbd7e4;
   border-radius: 9px;
-
-  background: #fafcfb;
-  color: #929b96;
-
+  background: #f9fbfd;
+  color: #8290a1;
   font-size: 9px;
 }
 
-/* ==========================================================
-   COUNTY ACTION
-========================================================== */
+/* County action */
 
 .county-team__action {
   display: flex;
   justify-content: flex-end;
-
   margin-top: 17px;
 }
 
@@ -358,20 +309,15 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-
   min-height: 34px;
   padding: 0 13px;
-
-  border: 1px solid #cfe1d9;
+  border: 1px solid #032f5e;
   border-radius: 8px;
-
-  background: #ffffff;
-  color: #287b58;
-
+  background: #032f5e;
+  color: #ffffff;
   font-size: 9px;
   font-weight: 800;
   text-decoration: none;
-
   transition:
     background-color 180ms ease,
     border-color 180ms ease,
@@ -380,23 +326,28 @@
 }
 
 .county-team__view svg {
+  color: #f4c542;
   transition: transform 180ms ease;
 }
 
 .county-team__view:hover {
-  border-color: #b8d6c9;
-  background: #edf7f2;
-  color: #1f6b4b;
+  border-color: #d6a900;
+  background: #f4c542;
+  color: #032f5e;
   transform: translateY(-1px);
 }
 
 .county-team__view:hover svg {
+  color: #032f5e;
   transform: translateX(2px);
 }
 
-/* ==========================================================
-   TABLET
-========================================================== */
+.county-team__view:focus-visible {
+  outline: 3px solid #f4c542;
+  outline-offset: 3px;
+}
+
+/* Tablet */
 
 @media (max-width: 800px) {
   .county-leadership__container {
@@ -424,9 +375,7 @@
   }
 }
 
-/* ==========================================================
-   MOBILE
-========================================================== */
+/* Mobile */
 
 @media (max-width: 560px) {
   .county-leadership__container {
@@ -489,9 +438,7 @@
   }
 }
 
-/* ==========================================================
-   SMALL MOBILE
-========================================================== */
+/* Small mobile */
 
 @media (max-width: 380px) {
   .county-category__grid {
@@ -503,9 +450,7 @@
   }
 }
 
-/* ==========================================================
-   REDUCED MOTION
-========================================================== */
+/* Reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
   .county-team__view,

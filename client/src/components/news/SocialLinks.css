@@ -1,11 +1,20 @@
+
 /* =========================================================
-   NEWS SOCIAL LINKS
+   JVP NEWS SOCIAL LINKS
 ========================================================= */
 
 .news-social {
+  --social-navy: #032F5E;
+  --social-navy-dark: #021F40;
+  --social-gold: #F4C542;
+  --social-background: #F5F8FC;
+  --social-border: #DFE7F0;
+  --social-muted: #64748B;
+
   width: 100%;
   margin-top: 2rem;
   padding: 2.5rem 0;
+  box-sizing: border-box;
 }
 
 .news-social__inner {
@@ -18,15 +27,14 @@
   align-items: center;
   text-align: center;
 
-  border: 1px solid #e8edf2;
+  border: 1px solid var(--social-border);
+  border-top: 4px solid var(--social-gold);
   border-radius: 18px;
-  background: #ffffff;
-  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+  background: #FFFFFF;
+  box-shadow: 0 8px 30px rgba(3, 47, 94, 0.07);
 }
 
-/* =========================================================
-   CONTENT
-========================================================= */
+/* CONTENT */
 
 .news-social__content {
   width: 100%;
@@ -38,11 +46,11 @@
   margin-bottom: 0.45rem;
 
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 
-  color: #0b7285;
+  color: var(--social-navy);
 }
 
 .news-social__content h2 {
@@ -50,9 +58,9 @@
 
   font-size: 1.5rem;
   line-height: 1.2;
-  font-weight: 750;
+  font-weight: 800;
 
-  color: #14213d;
+  color: var(--social-navy-dark);
 }
 
 .news-social__content p {
@@ -62,12 +70,10 @@
   font-size: 0.88rem;
   line-height: 1.65;
 
-  color: #64748b;
+  color: var(--social-muted);
 }
 
-/* =========================================================
-   SOCIAL LINKS
-========================================================= */
+/* SOCIAL LINKS */
 
 .news-social__links {
   width: 100%;
@@ -89,16 +95,16 @@
   min-height: 44px;
   padding: 0.55rem 0.85rem;
 
-  border: 1px solid #e5eaf0;
+  border: 1px solid var(--social-border);
   border-radius: 10px;
 
-  background: #f8fafc;
-  color: #334155;
+  background: var(--social-background);
+  color: var(--social-navy);
 
   text-decoration: none;
 
   font-size: 0.78rem;
-  font-weight: 650;
+  font-weight: 700;
 
   transition:
     transform 0.2s ease,
@@ -110,15 +116,18 @@
 .news-social__link:hover {
   transform: translateY(-2px);
 
-  background: #ffffff;
-  border-color: #cbd5e1;
+  background: #FFFFFF;
+  border-color: var(--social-gold);
 
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 18px rgba(3, 47, 94, 0.1);
 }
 
-/* =========================================================
-   SOCIAL ICON
-========================================================= */
+.news-social__link:focus-visible {
+  outline: 3px solid var(--social-gold);
+  outline-offset: 3px;
+}
+
+/* SOCIAL ICON */
 
 .news-social__icon {
   width: 30px;
@@ -132,8 +141,8 @@
 
   border-radius: 8px;
 
-  background: #ffffff;
-  color: #0b7285;
+  background: #FFFFFF;
+  color: var(--social-navy);
 
   font-size: 0.85rem;
   font-weight: 800;
@@ -153,16 +162,14 @@
   opacity: 1;
 }
 
-/* =========================================================
-   PLATFORM STATES
-========================================================= */
+/* PLATFORM BRAND HOVER STATES */
 
 .news-social__link.facebook:hover {
-  border-color: #1877f2;
+  border-color: #1877F2;
 }
 
 .news-social__link.facebook .news-social__icon {
-  color: #1877f2;
+  color: #1877F2;
 }
 
 .news-social__link.x:hover {
@@ -174,32 +181,30 @@
 }
 
 .news-social__link.instagram:hover {
-  border-color: #c13584;
+  border-color: #C13584;
 }
 
 .news-social__link.instagram .news-social__icon {
-  color: #c13584;
+  color: #C13584;
 }
 
 .news-social__link.linkedin:hover {
-  border-color: #0a66c2;
+  border-color: #0A66C2;
 }
 
 .news-social__link.linkedin .news-social__icon {
-  color: #0a66c2;
+  color: #0A66C2;
 }
 
 .news-social__link.youtube:hover {
-  border-color: #ff0000;
+  border-color: #FF0000;
 }
 
 .news-social__link.youtube .news-social__icon {
-  color: #ff0000;
+  color: #FF0000;
 }
 
-/* =========================================================
-   TABLET
-========================================================= */
+/* TABLET */
 
 @media (max-width: 700px) {
   .news-social {
@@ -222,9 +227,7 @@
   }
 }
 
-/* =========================================================
-   MOBILE
-========================================================= */
+/* MOBILE */
 
 @media (max-width: 480px) {
   .news-social {
@@ -254,5 +257,14 @@
 
   .news-social__link {
     justify-content: flex-start;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .news-social__link,
+  .news-social__external {
+    transition: none;
   }
 }

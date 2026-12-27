@@ -1,8 +1,17 @@
+
 /* =========================================================
    JVP NEWS — NEWS CARD
-   ========================================================= */
+   Brand: Navy, Gold and White
+========================================================= */
 
 .news-card {
+  --card-navy: #032F5E;
+  --card-navy-dark: #021F40;
+  --card-gold: #F4C542;
+  --card-gold-light: #FFDC72;
+  --card-muted: #718096;
+  --card-border: #DFE7F0;
+
   position: relative;
 
   display: flex;
@@ -14,15 +23,15 @@
 
   overflow: hidden;
 
-  border: 1px solid #e3ebe7;
+  border: 1px solid var(--card-border);
   border-radius: 12px;
 
-  background: #ffffff;
+  background: #FFFFFF;
 
   box-sizing: border-box;
 
   box-shadow:
-    0 5px 18px rgba(23, 33, 29, 0.045);
+    0 5px 18px rgba(3, 47, 94, 0.05);
 
   transition:
     transform 0.2s ease,
@@ -33,15 +42,13 @@
 .news-card:hover {
   transform: translateY(-3px);
 
-  border-color: #cbded4;
+  border-color: var(--card-gold);
 
   box-shadow:
-    0 12px 28px rgba(23, 33, 29, 0.08);
+    0 12px 28px rgba(3, 47, 94, 0.11);
 }
 
-/* =========================================================
-   IMAGE
-   ========================================================= */
+/* IMAGE */
 
 .news-card__image {
   position: relative;
@@ -53,7 +60,7 @@
 
   overflow: hidden;
 
-  background: #e9efec;
+  background: #EAF0F6;
 
   text-decoration: none;
 }
@@ -66,12 +73,10 @@
 
   object-fit: cover;
 
-  transition:
-    transform 0.35s ease;
+  transition: transform 0.35s ease;
 }
 
-.news-card:hover
-.news-card__image img {
+.news-card:hover .news-card__image img {
   transform: scale(1.035);
 }
 
@@ -84,15 +89,13 @@
   background:
     linear-gradient(
       180deg,
-      rgba(8, 20, 15, 0.28),
+      rgba(2, 31, 64, 0.32),
       transparent 45%,
-      rgba(8, 20, 15, 0.25)
+      rgba(2, 31, 64, 0.35)
     );
 }
 
-/* =========================================================
-   CATEGORY
-   ========================================================= */
+/* CATEGORY */
 
 .news-card__category {
   position: absolute;
@@ -107,11 +110,12 @@
 
   padding: 0 9px;
 
+  border: 1px solid rgba(244, 197, 66, 0.7);
   border-radius: 999px;
 
-  background: rgba(23, 33, 29, 0.86);
+  background: rgba(3, 47, 94, 0.91);
 
-  color: #ffffff;
+  color: #FFFFFF;
 
   backdrop-filter: blur(5px);
 
@@ -123,9 +127,7 @@
   text-transform: uppercase;
 }
 
-/* =========================================================
-   CONTENT
-   ========================================================= */
+/* CONTENT */
 
 .news-card__content {
   display: flex;
@@ -139,9 +141,7 @@
   box-sizing: border-box;
 }
 
-/* =========================================================
-   META
-   ========================================================= */
+/* META */
 
 .news-card__meta {
   display: flex;
@@ -150,7 +150,7 @@
 
   min-width: 0;
 
-  color: #99a49f;
+  color: #8493A5;
 
   font-size: 7px;
   line-height: 1.2;
@@ -168,7 +168,7 @@
 .news-card__meta svg {
   flex-shrink: 0;
 
-  color: #16825d;
+  color: #C18D00;
 }
 
 .news-card__meta-divider {
@@ -179,12 +179,10 @@
 
   border-radius: 50%;
 
-  background: #cbd3cf;
+  background: #C7D2DF;
 }
 
-/* =========================================================
-   TITLE
-   ========================================================= */
+/* TITLE */
 
 .news-card__title {
   display: -webkit-box;
@@ -204,7 +202,7 @@
 }
 
 .news-card__title a {
-  color: #17211d;
+  color: var(--card-navy-dark);
 
   text-decoration: none;
 
@@ -212,12 +210,10 @@
 }
 
 .news-card__title a:hover {
-  color: #16825d;
+  color: #0056A6;
 }
 
-/* =========================================================
-   EXCERPT
-   ========================================================= */
+/* EXCERPT */
 
 .news-card__excerpt {
   display: -webkit-box;
@@ -226,7 +222,7 @@
 
   margin: 7px 0 0;
 
-  color: #78847e;
+  color: var(--card-muted);
 
   font-size: 9px;
   line-height: 1.6;
@@ -235,9 +231,7 @@
   -webkit-box-orient: vertical;
 }
 
-/* =========================================================
-   READ LINK
-   ========================================================= */
+/* READ LINK */
 
 .news-card__link {
   display: inline-flex;
@@ -249,31 +243,40 @@
   margin-top: auto;
   padding-top: 14px;
 
-  color: #16825d;
+  color: var(--card-navy);
 
   text-decoration: none;
 
   font-size: 8px;
   line-height: 1;
   font-weight: 850;
+
+  transition: color 0.18s ease;
 }
 
 .news-card__link svg {
-  transition:
-    transform 0.18s ease;
+  color: #C18D00;
+  transition: transform 0.18s ease;
 }
 
 .news-card__link:hover {
-  color: #126d4e;
+  color: #0056A6;
 }
 
 .news-card__link:hover svg {
   transform: translateX(3px);
 }
 
-/* =========================================================
-   TABLET
-   ========================================================= */
+/* ACCESSIBILITY */
+
+.news-card__image:focus-visible,
+.news-card__title a:focus-visible,
+.news-card__link:focus-visible {
+  outline: 3px solid var(--card-gold);
+  outline-offset: 3px;
+}
+
+/* TABLET */
 
 @media (max-width: 980px) {
   .news-card__image {
@@ -289,9 +292,7 @@
   }
 }
 
-/* =========================================================
-   MOBILE
-   ========================================================= */
+/* MOBILE */
 
 @media (max-width: 680px) {
   .news-card {
@@ -324,9 +325,7 @@
   }
 }
 
-/* =========================================================
-   SMALL PHONES
-   ========================================================= */
+/* SMALL PHONES */
 
 @media (max-width: 420px) {
   .news-card__image {
@@ -367,14 +366,13 @@
   }
 }
 
-/* =========================================================
-   REDUCED MOTION
-   ========================================================= */
+/* REDUCED MOTION */
 
 @media (prefers-reduced-motion: reduce) {
   .news-card,
   .news-card__image img,
   .news-card__title a,
+  .news-card__link,
   .news-card__link svg {
     transition: none;
   }

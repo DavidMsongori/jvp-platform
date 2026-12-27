@@ -1,28 +1,22 @@
+
 /* =========================================================
    JVP EVENTS — NEWSLETTER CTA
+   Brand: Navy #032F5E | Deep Navy #021F40 | Gold #F4C542
 ========================================================= */
 
 section.events-newsletter {
   position: relative;
-
   display: block;
-
   width: 100% !important;
   max-width: none !important;
-
   margin: 0 !important;
   padding: 0 !important;
-
   overflow: hidden;
-
-  background: #17211d !important;
+  background: #021f40 !important;
   color: #ffffff;
-
   border: 0 !important;
   border-radius: 0 !important;
-
   box-sizing: border-box;
-
   isolation: isolate;
 }
 
@@ -38,43 +32,27 @@ section.events-newsletter *::after {
 
 section.events-newsletter::before {
   content: "";
-
   position: absolute;
-
   width: 360px;
   height: 360px;
-
   top: -220px;
   right: -100px;
-
-  border: 1px solid
-    rgba(98, 201, 157, 0.08);
-
+  border: 1px solid rgba(244, 197, 66, 0.12);
   border-radius: 50%;
-
   pointer-events: none;
-
   z-index: -1;
 }
 
 section.events-newsletter::after {
   content: "";
-
   position: absolute;
-
   width: 280px;
   height: 280px;
-
   bottom: -190px;
   left: -90px;
-
-  border: 1px solid
-    rgba(255, 255, 255, 0.035);
-
+  border: 1px solid rgba(255, 255, 255, 0.055);
   border-radius: 50%;
-
   pointer-events: none;
-
   z-index: -1;
 }
 
@@ -84,18 +62,13 @@ section.events-newsletter::after {
 
 .events-newsletter__container {
   display: flex !important;
-
   align-items: center;
   justify-content: space-between;
-
   width: 100% !important;
   max-width: 1180px !important;
-
   margin: 0 auto !important;
   padding: 46px 20px !important;
-
   gap: 45px;
-
   box-sizing: border-box;
 }
 
@@ -105,60 +78,46 @@ section.events-newsletter::after {
 
 .events-newsletter__content {
   display: block;
-
   width: auto;
   max-width: 680px;
-
   margin: 0;
   padding: 0;
 }
 
 span.events-newsletter__eyebrow {
   display: block;
-
   margin: 0 0 9px;
   padding: 0;
-
-  color: #62c99d;
-
+  color: #f4c542;
   font-family: inherit;
   font-size: 8px;
   font-weight: 800;
   line-height: 1;
-
   letter-spacing: 0.16em;
 }
 
 h2.events-newsletter__title {
   display: block;
-
   margin: 0;
   padding: 0;
-
   color: #ffffff;
-
   font-family: inherit;
   font-size: 34px;
   font-weight: 800;
   line-height: 1.12;
-
   letter-spacing: -0.04em;
 }
 
 h2.events-newsletter__title span {
-  color: #62c99d;
+  color: #f4c542;
 }
 
 p.events-newsletter__text {
   display: block;
-
   max-width: 600px;
-
   margin: 11px 0 0;
   padding: 0;
-
-  color: rgba(255, 255, 255, 0.62);
-
+  color: rgba(255, 255, 255, 0.70);
   font-family: inherit;
   font-size: 10px;
   font-weight: 400;
@@ -172,101 +131,75 @@ p.events-newsletter__text {
 .events-newsletter__actions {
   display: flex;
   flex-direction: column;
-
   width: 190px;
   min-width: 190px;
-
   margin: 0;
   padding: 0;
-
   gap: 7px;
 }
 
-/* Reset any global link styling */
-
-.events-newsletter__actions
-a.events-newsletter__primary,
-.events-newsletter__actions
-a.events-newsletter__secondary {
+.events-newsletter__actions a.events-newsletter__primary,
+.events-newsletter__actions a.events-newsletter__secondary {
   display: flex !important;
   align-items: center;
   justify-content: center;
-
   width: 100% !important;
-
   margin: 0 !important;
-
   box-sizing: border-box;
-
   text-decoration: none !important;
-
   font-family: inherit;
-
   cursor: pointer;
 }
 
 /* =========================================================
-   PRIMARY
+   PRIMARY ACTION
 ========================================================= */
 
 a.events-newsletter__primary {
   min-height: 40px;
-
   gap: 7px;
-
   padding: 0 10px;
-
-  border: 1px solid #62c99d !important;
+  border: 1px solid #f4c542 !important;
   border-radius: 7px !important;
-
-  background: #62c99d !important;
-  color: #102019 !important;
-
+  background: #f4c542 !important;
+  color: #021f40 !important;
   font-size: 8px;
   font-weight: 850;
   line-height: 1;
-
   transition:
     transform 0.18s ease,
-    background 0.18s ease;
+    background 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 a.events-newsletter__primary:hover {
-  background: #78d4aa !important;
-  color: #102019 !important;
-
+  background: #ffdc72 !important;
+  border-color: #ffdc72 !important;
+  color: #021f40 !important;
   transform: translateY(-1px);
+  box-shadow: 0 5px 15px rgba(244, 197, 66, 0.16);
 }
 
-a.events-newsletter__primary
-svg:last-child {
+a.events-newsletter__primary svg:last-child {
   margin-left: auto;
 }
 
 /* =========================================================
-   SECONDARY
+   SECONDARY ACTION
 ========================================================= */
 
 a.events-newsletter__secondary {
   min-height: 37px;
-
   gap: 7px;
-
   padding: 0 12px;
-
-  border: 1px solid
-    rgba(255, 255, 255, 0.15) !important;
-
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
   border-radius: 7px !important;
-
-  background: rgba(255, 255, 255, 0.04) !important;
-
-  color: rgba(255, 255, 255, 0.82) !important;
-
+  background: rgba(255, 255, 255, 0.045) !important;
+  color: rgba(255, 255, 255, 0.88) !important;
   font-size: 8px;
   font-weight: 750;
   line-height: 1;
-
   transition:
     background 0.18s ease,
     border-color 0.18s ease,
@@ -274,12 +207,9 @@ a.events-newsletter__secondary {
 }
 
 a.events-newsletter__secondary:hover {
-  background: rgba(98, 201, 157, 0.08) !important;
-
-  border-color:
-    rgba(98, 201, 157, 0.35) !important;
-
-  color: #62c99d !important;
+  background: rgba(244, 197, 66, 0.09) !important;
+  border-color: rgba(244, 197, 66, 0.45) !important;
+  color: #f4c542 !important;
 }
 
 /* =========================================================
@@ -289,37 +219,27 @@ a.events-newsletter__secondary:hover {
 .events-newsletter__bottom {
   display: flex;
   align-items: center;
-
   width: 100%;
   max-width: 1180px;
-
   min-height: 39px;
-
   margin: 0 auto;
   padding: 10px 20px;
-
-  border-top: 1px solid
-    rgba(255, 255, 255, 0.07);
-
-  color: rgba(255, 255, 255, 0.38);
-
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 0.48);
   font-family: inherit;
   font-size: 7px;
   font-weight: 600;
   line-height: 1.3;
-
   box-sizing: border-box;
 }
 
-.events-newsletter__bottom
-> span:first-child {
-  color: rgba(255, 255, 255, 0.62);
+.events-newsletter__bottom > span:first-child {
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .events-newsletter__dot {
   margin: 0 10px;
-
-  color: #62c99d;
+  color: #f4c542;
 }
 
 /* =========================================================
@@ -329,7 +249,6 @@ a.events-newsletter__secondary:hover {
 @media (max-width: 850px) {
   .events-newsletter__container {
     gap: 30px;
-
     padding: 40px 18px !important;
   }
 
@@ -359,7 +278,6 @@ a.events-newsletter__secondary:hover {
 @media (max-width: 680px) {
   .events-newsletter__container {
     display: block !important;
-
     padding: 34px 14px !important;
   }
 
@@ -374,38 +292,28 @@ a.events-newsletter__secondary:hover {
 
   p.events-newsletter__text {
     margin-top: 9px;
-
     font-size: 9px;
     line-height: 1.6;
   }
 
   .events-newsletter__actions {
     flex-direction: row;
-
     width: 100%;
     min-width: 0;
-
     margin-top: 21px;
-
     gap: 7px;
   }
 
-  .events-newsletter__actions
-  a.events-newsletter__primary,
-  .events-newsletter__actions
-  a.events-newsletter__secondary {
+  .events-newsletter__actions a.events-newsletter__primary,
+  .events-newsletter__actions a.events-newsletter__secondary {
     flex: 1;
-
     min-width: 0;
   }
 
   .events-newsletter__bottom {
     flex-wrap: wrap;
-
     padding: 11px 14px;
-
     gap: 4px;
-
     font-size: 6.5px;
   }
 
@@ -433,25 +341,19 @@ a.events-newsletter__secondary:hover {
 
   .events-newsletter__actions {
     flex-direction: column;
-
     margin-top: 18px;
   }
 
-  .events-newsletter__actions
-  a.events-newsletter__primary,
-  .events-newsletter__actions
-  a.events-newsletter__secondary {
+  .events-newsletter__actions a.events-newsletter__primary,
+  .events-newsletter__actions a.events-newsletter__secondary {
     flex: none;
-
     min-height: 37px;
   }
 
   .events-newsletter__bottom {
     flex-direction: column;
     align-items: flex-start;
-
     gap: 5px;
-
     padding: 9px 12px;
   }
 
