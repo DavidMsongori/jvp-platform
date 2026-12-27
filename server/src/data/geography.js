@@ -237,7 +237,7 @@ export const COAST_GEOGRAPHY = {
           "MKUNUMBI",
           "SHELLA",
           "WITU",
-          "MKOMANI",
+          "Mkomani",
           "HONGWE",
           "BAHARI", 
         ],
