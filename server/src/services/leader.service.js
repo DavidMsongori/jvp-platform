@@ -480,10 +480,14 @@ const validateOfficeAssignment = async (
 ) => {
   const isPatronage = isPatronageLeader(leaderData);
 
-  if (
-    isPatronage &&
-    officeAllowsMultiple(leaderData.position)
-  ) {
+  // Offices configured to allow multiple holders should bypass
+  // the active-holder uniqueness check.
+  if (officeAllowsMultiple(leaderData.position)) {
+    return;
+  }
+
+  // Retain the existing patronage validation behaviour.
+  if (isPatronage) {
     return;
   }
 
@@ -493,9 +497,8 @@ const validateOfficeAssignment = async (
     query._id = { $ne: ignoreLeaderId };
   }
 
-const existing = await Leader.findOne(query)
-  .select("_id position portfolioKey county constituency ward");
-
+  const existing = await Leader.findOne(query)
+    .select("_id position portfolioKey county constituency ward");
 
   if (existing) {
     const portfolio = leaderData.portfolioKey
