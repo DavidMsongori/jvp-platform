@@ -52,29 +52,33 @@ function AccountSettings() {
   };
 
   const handlePhotoUpload = async (e) => {
-    const file = e.target.files?.[0];
+  const file = e.target.files?.[0];
 
-    if (!file) return;
+  if (!file) return;
 
-    try {
-      setUploading(true);
+  try {
+    setUploading(true);
 
-      const formData = new FormData();
+    // Pass the actual File object.
+    // member.service.js creates FormData using the "photo" field.
+    await uploadProfilePhoto(file);
 
-      formData.append("profilePhoto", file);
+    // Fetch the updated member profile.
+    await reloadProfile();
 
-      await uploadProfilePhoto(formData);
+  } catch (error) {
+    console.error("Profile photo upload failed:", error);
 
-      await reloadProfile();
-    } catch (error) {
-      console.error("Profile photo upload failed:", error);
-      alert("Failed to upload profile photo.");
-    } finally {
-      setUploading(false);
+    alert(
+      error.response?.data?.message ||
+      "Failed to upload profile photo."
+    );
 
-      e.target.value = "";
-    }
-  };
+  } finally {
+    setUploading(false);
+    e.target.value = "";
+  }
+};
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -120,9 +124,15 @@ function AccountSettings() {
 
             {profile.profilePhoto ? (
               <img
-                src={profile.profilePhoto}
-                alt={profile.firstName}
-              />
+  src={
+    profile.profilePhoto
+      ? `${profile.profilePhoto}${
+          profile.profilePhoto.includes("?") ? "&" : "?"
+        }v=${encodeURIComponent(profile.updatedAt || Date.now())}`
+      : "/images/default-avatar.png"
+  }
+  alt={profile.firstName || "Profile"}
+/>
             ) : (
               <div className="photo-placeholder">
                 {profile.firstName?.charAt(0)}

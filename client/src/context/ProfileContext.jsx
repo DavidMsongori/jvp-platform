@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useContext,
@@ -19,6 +20,19 @@ import {
 const ProfileContext = createContext(null);
 
 /* ==========================================================
+   RESPONSE NORMALIZER
+========================================================== */
+
+// Supports both:
+// { success: true, data: updatedMember }
+// and a direct member object.
+const getMemberData = (response) => {
+  const payload = response?.data ?? response;
+
+  return payload?.data ?? payload;
+};
+
+/* ==========================================================
    PROVIDER
 ========================================================== */
 
@@ -28,9 +42,7 @@ export function ProfileProvider({ children }) {
   ========================================== */
 
   const [profile, setProfile] = useState(null);
-
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState("");
 
   /* ==========================================
@@ -46,15 +58,21 @@ export function ProfileProvider({ children }) {
 
         setError("");
 
-        const response =
-          await getMyProfile();
+        const response = await getMyProfile();
 
-        setProfile(response.data);
+        const memberData = getMemberData(response);
+
+        if (!memberData || typeof memberData !== "object") {
+          throw new Error("Invalid profile response.");
+        }
+
+        setProfile(memberData);
       } catch (err) {
-        console.error(err);
+        console.error("Profile loading failed:", err);
 
         setError(
           err.response?.data?.message ||
+            err.message ||
             "Unable to load profile."
         );
       } finally {
@@ -66,43 +84,35 @@ export function ProfileProvider({ children }) {
     []
   );
 
-    /* ==========================================
+  /* ==========================================
      UPDATE PROFILE PHOTO
   ========================================== */
 
   const updateProfilePhoto = useCallback(
     async (file) => {
-
       if (!file) {
-        throw new Error(
-          "Please select a profile photo."
-        );
+        throw new Error("Please select a profile photo.");
       }
 
-      const response =
-        await uploadProfilePhoto(file);
+      const response = await uploadProfilePhoto(file);
 
-      /*
-      Backend returns:
-      {
-        success: true,
-        data: updatedMember
+      // Extract the actual updated member from the API response.
+      const updatedProfile = getMemberData(response);
+
+      if (
+        !updatedProfile ||
+        typeof updatedProfile !== "object"
+      ) {
+        throw new Error("Invalid profile photo upload response.");
       }
-      */
 
-      const updatedProfile =
-        response.data;
-
+      // Immediately update the shared profile state.
       setProfile((previousProfile) => ({
-
-        ...previousProfile,
-
+        ...(previousProfile || {}),
         ...updatedProfile,
-
       }));
 
       return updatedProfile;
-
     },
     []
   );
@@ -216,72 +226,48 @@ export function ProfileProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      /* Raw */
-
+      // Raw profile
       profile,
-
       setProfile,
 
-      /* Status */
-
+      // Status
       loading,
-
       error,
 
-      /* Actions */
+      // Actions
+      reloadProfile: loadProfile,
+      updateProfilePhoto,
 
-      reloadProfile:
-        loadProfile,
-        updateProfilePhoto,
-
-      /* Identity */
-
+      // Identity
       fullName,
-
       initials,
-
       memberNumber,
 
-      /* Contact */
-
+      // Contact
       email,
-
       phone,
 
-      /* Membership */
-
+      // Membership
       membershipStatus,
-
       membershipType,
-
       membershipFeePaid,
-
       membershipExpiry,
-
       joinedDate,
 
-      /* Location */
-
+      // Location
       county,
-
       constituency,
-
       ward,
 
-      /* User */
-
+      // User
       role,
-
       isActive,
 
-      /* Profile */
-
+      // Profile
       profilePhoto,
 
-      /* Completion */
-
+      // Completion
       profileCompletion,
-
       isProfileComplete,
     }),
     [
@@ -312,9 +298,7 @@ export function ProfileProvider({ children }) {
   );
 
   return (
-    <ProfileContext.Provider
-      value={value}
-    >
+    <ProfileContext.Provider value={value}>
       {children}
     </ProfileContext.Provider>
   );
@@ -325,8 +309,7 @@ export function ProfileProvider({ children }) {
 ========================================================== */
 
 export function useProfile() {
-  const context =
-    useContext(ProfileContext);
+  const context = useContext(ProfileContext);
 
   if (!context) {
     throw new Error(

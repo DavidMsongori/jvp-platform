@@ -7,6 +7,11 @@ import cloudinary from "../config/cloudinary.js";
 import streamifier from "streamifier";
 import Leader from "../models/leader.model.js";
 import { calculateProfileCompletion } from "../utils/profileCompletion.js";
+import {
+  ACTIVITY,
+  ACTIVITY_MODULES,
+  TARGET_TYPES,
+} from "../utils/activity.js";
 
 /* ==========================================================
    GET MY PROFILE
@@ -625,35 +630,27 @@ export const uploadProfilePhoto = async (
 
   await member.save();
 
-  /* ==========================================
+    /* ==========================================
      LOG ACTIVITY
   ========================================== */
 
   await ActivityLog.create({
-
     user: member.user,
 
-    action:
-      ACTIVITY.MEMBER.PROFILE_PHOTO_UPDATED,
+    action: ACTIVITY.MEMBER.PHOTO_UPDATED,
 
-    module:
-      ACTIVITY_MODULES.MEMBERS,
+    module: ACTIVITY_MODULES.MEMBERS,
 
-    targetType:
-      TARGET_TYPES.MEMBER,
+    targetType: TARGET_TYPES.MEMBER,
 
-    targetId:
-      member._id,
+    targetId: member._id,
 
-    title:
-      "Profile Photo Updated",
+    title: "Profile Photo Updated",
 
     description:
       "Member successfully uploaded a new profile photo.",
 
-    status:
-      "success",
-
+    status: "success",
   });
 
   /* ==========================================

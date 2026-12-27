@@ -14,24 +14,15 @@ import {
   XCircle,
 } from "lucide-react";
 
-import {
-  uploadProfilePhoto,
-} from "../../services/member.service";
-
-import {
-  useProfile,
-} from "../../context/ProfileContext";
-
-import {
-  useDashboard,
-} from "../../context/DashboardContext";
+import { useProfile } from "../../context/ProfileContext";
+import { useDashboard } from "../../context/DashboardContext";
 
 import "./ProfileHeader.css";
 
 function ProfileHeader() {
   const {
     profile,
-    setProfile,
+    updateProfilePhoto,
     fullName,
     initials,
     memberNumber,
@@ -40,24 +31,17 @@ function ProfileHeader() {
     joinedDate,
   } = useProfile();
 
-  const {
-    reloadDashboard,
-  } = useDashboard();
+  const { reloadDashboard } = useDashboard();
 
   const inputRef = useRef(null);
 
-  const [uploading, setUploading] =
-    useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+  const [imageFailed, setImageFailed] = useState(false);
+  const [preview, setPreview] = useState(null);
+  const [photoVersion, setPhotoVersion] = useState(0);
 
-  const [error, setError] =
-    useState("");
-
-  const [imageFailed, setImageFailed] =
-    useState(false);
-
-  const [preview, setPreview] =
-    useState(null);
-
+  // Clean up temporary preview URLs.
   useEffect(() => {
     return () => {
       if (preview) {
@@ -65,6 +49,11 @@ function ProfileHeader() {
       }
     };
   }, [preview]);
+
+  // Prevent the browser from displaying a previously cached photo.
+  const photoSrc = profilePhoto
+    ? `${profilePhoto}${profilePhoto.includes("?") ? "&" : "?"}v=${photoVersion}`
+    : "";
 
   /* ==========================================
      MEMBERSHIP STATUS
@@ -80,19 +69,16 @@ function ProfileHeader() {
       className: "active",
       icon: <CheckCircle2 size={16} />,
     },
-
     pending_payment: {
       label: "Pending Payment",
       className: "pending",
       icon: <Clock3 size={16} />,
     },
-
     expired: {
       label: "Expired",
       className: "expired",
       icon: <XCircle size={16} />,
     },
-
     inactive: {
       label: "Inactive",
       className: "inactive",
@@ -100,28 +86,21 @@ function ProfileHeader() {
     },
   };
 
-  const badge =
-    statusMap[status] ||
-    statusMap.inactive;
+  const badge = statusMap[status] || statusMap.inactive;
 
   /* ==========================================
      PHOTO UPLOAD
   ========================================== */
 
-  const handleUpload = async (
-    event
-  ) => {
-    const file =
-      event.target.files?.[0];
+  const handleUpload = async (event) => {
+    const file = event.target.files?.[0];
 
     if (!file) return;
 
     setError("");
+    setImageFailed(false);
 
-    /* ===============================
-       VALIDATE TYPE
-    =============================== */
-
+    // Validate file type.
     const allowedTypes = [
       "image/jpeg",
       "image/jpg",
@@ -129,92 +108,58 @@ function ProfileHeader() {
       "image/webp",
     ];
 
-    if (
-      !allowedTypes.includes(file.type)
-    ) {
-      setError(
-        "Only JPG, PNG and WEBP images are allowed."
-      );
-
+    if (!allowedTypes.includes(file.type)) {
+      setError("Only JPG, PNG and WEBP images are allowed.");
       event.target.value = "";
-
       return;
     }
 
-    /* ===============================
-       VALIDATE SIZE
-    =============================== */
-
-    if (
-      file.size >
-      2 * 1024 * 1024
-    ) {
-      setError(
-        "Image must not exceed 2 MB."
-      );
-
+    // Validate file size.
+    if (file.size > 2 * 1024 * 1024) {
+      setError("Image must not exceed 2 MB.");
       event.target.value = "";
-
       return;
     }
 
-    /* ===============================
-       CREATE PREVIEW
-    =============================== */
-
-    if (preview) {
-      URL.revokeObjectURL(preview);
-    }
-
-    const previewUrl =
-      URL.createObjectURL(file);
-
+    // Create temporary preview.
+    const previewUrl = URL.createObjectURL(file);
     setPreview(previewUrl);
 
     try {
       setUploading(true);
 
-      setError("");
+      // Update the shared ProfileContext.
+      await updateProfilePhoto(file);
 
-      const response =
-        await uploadProfilePhoto(
-          file
-        );
-
-      /* Update Profile Context */
-
-      setProfile(response.data);
-
-      /* Refresh Dashboard Context */
-
-      await reloadDashboard();
-
-      URL.revokeObjectURL(
-        previewUrl
-      );
+      // Force the browser to request the updated image.
+      setPhotoVersion(Date.now());
 
       setPreview(null);
-
       setImageFailed(false);
-    } catch (err) {
-      console.error(err);
 
-      URL.revokeObjectURL(
-        previewUrl
-      );
+      // Refresh dashboard data without treating a refresh
+      // failure as an unsuccessful photo upload.
+      try {
+        await reloadDashboard();
+      } catch (dashboardError) {
+        console.warn(
+          "Dashboard refresh failed:",
+          dashboardError
+        );
+      }
+    } catch (err) {
+      console.error("Profile photo upload failed:", err);
 
       setPreview(null);
-
       setImageFailed(false);
 
       setError(
-        err.response?.data
-          ?.message ||
+        err.response?.data?.message ||
+          err.message ||
           "Unable to upload profile photo."
       );
     } finally {
       setUploading(false);
-
       event.target.value = "";
     }
   };
@@ -226,25 +171,20 @@ function ProfileHeader() {
   return (
     <section className="profile-header">
 
-      {/* ======================================
-          PROFILE PHOTO
-      ====================================== */}
+      {/* PROFILE PHOTO */}
 
       <div className="profile-avatar">
 
         {preview ? (
           <img
             src={preview}
-            alt="Preview"
+            alt="Profile preview"
           />
-        ) : profilePhoto &&
-          !imageFailed ? (
+        ) : photoSrc && !imageFailed ? (
           <img
-            src={profilePhoto}
-            alt={fullName}
-            onError={() =>
-              setImageFailed(true)
-            }
+            src={photoSrc}
+            alt={fullName || "Profile photo"}
+            onError={() => setImageFailed(true)}
           />
         ) : (
           <div className="avatar-placeholder">
@@ -266,9 +206,7 @@ function ProfileHeader() {
           className="change-photo-btn"
           aria-label="Upload profile photo"
           title="Upload Profile Photo"
-          onClick={() =>
-            inputRef.current?.click()
-          }
+          onClick={() => inputRef.current?.click()}
           disabled={uploading}
         >
           {uploading ? (
@@ -291,9 +229,7 @@ function ProfileHeader() {
 
       </div>
 
-      {/* ======================================
-          PROFILE DETAILS
-      ====================================== */}
+      {/* PROFILE DETAILS */}
 
       <div className="profile-details">
 
@@ -302,40 +238,25 @@ function ProfileHeader() {
         </h1>
 
         <p className="member-number">
-          {memberNumber ||
-            "Membership Number Pending"}
+          {memberNumber || "Membership Number Pending"}
         </p>
 
-        <div
-          className={`status-badge ${badge.className}`}
-        >
+        <div className={`status-badge ${badge.className}`}>
           {badge.icon}
-
-          <span>
-            {badge.label}
-          </span>
-
+          <span>{badge.label}</span>
         </div>
 
         <div className="member-meta">
 
           <span>
-
             <MapPin size={16} />
-
-            {profile?.county ||
-              "County Not Set"}
-
+            {profile?.county || "County Not Set"}
           </span>
 
           <span>
-
             <CalendarDays size={16} />
-
             {joinedDate
-              ? `Joined ${new Date(
-                  joinedDate
-                ).toLocaleDateString(
+              ? `Joined ${new Date(joinedDate).toLocaleDateString(
                   "en-KE",
                   {
                     month: "long",
@@ -343,7 +264,6 @@ function ProfileHeader() {
                   }
                 )}`
               : "Join Date Pending"}
-
           </span>
 
         </div>
