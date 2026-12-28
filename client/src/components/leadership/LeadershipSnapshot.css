@@ -1,202 +1,227 @@
-/* ==========================================
-   SNAPSHOT
-========================================== */
 
 .leadership-snapshot {
-
-    background: white;
-
-    border-radius: 18px;
-
-    border: 1px solid #e2e8f0;
-
-    padding: 28px;
-
-    margin-bottom: 30px;
-
-    box-shadow: 0 4px 20px rgba(15,23,42,.05);
+  width: 100%;
+  padding: 1.6rem;
+  margin-bottom: 1rem;
+  background: #ffffff;
+  border: 1px solid #e7edf4;
+  border-radius: 18px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.035);
 }
 
-/* ==========================================
-   HEADER
-========================================== */
+/* Header */
 
 .snapshot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
 
-    display: flex;
+.snapshot-heading {
+  min-width: 0;
+}
 
-    justify-content: space-between;
-
-    align-items: center;
-
-    margin-bottom: 28px;
+.snapshot-eyebrow {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: #b18412;
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 1.4px;
 }
 
 .snapshot-header h2 {
-
-    margin: 0;
-
-    color: #0f172a;
-
-    font-size: 1.4rem;
+  margin: 0;
+  color: #032f5e;
+  font-size: 1.3rem;
+  font-weight: 750;
 }
 
 .snapshot-header p {
-
-    margin-top: 8px;
-
-    color: #64748b;
+  margin: 0.45rem 0 0;
+  color: #788598;
+  font-size: 0.85rem;
 }
 
-/* ==========================================
-   BUTTON
-========================================== */
+/* Workspace button */
 
 .snapshot-button {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 10px;
-
-    padding: 12px 20px;
-
-    border-radius: 10px;
-
-    background: #2563eb;
-
-    color: white;
-
-    text-decoration: none;
-
-    font-weight: 600;
-
-    transition: .25s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+  padding: 0.8rem 1.15rem;
+  border: 1px solid #032f5e;
+  border-radius: 10px;
+  background: #032f5e;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .snapshot-button:hover {
-
-    background: #1d4ed8;
-
-    transform: translateY(-2px);
+  background: #06477f;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(3, 47, 94, 0.18);
 }
 
-/* ==========================================
-   GRID
-========================================== */
+.snapshot-button:focus-visible {
+  outline: 3px solid #f4c542;
+  outline-offset: 3px;
+}
+
+/* Statistics grid */
 
 .snapshot-grid {
-
-    display: grid;
-
-    grid-template-columns: repeat(4,1fr);
-
-    gap: 20px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
 }
 
-/* ==========================================
-   CARD
-========================================== */
+/* Statistics card */
 
 .snapshot-card {
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 18px;
-
-    padding: 22px;
-
-    border-radius: 14px;
-
-    background: #f8fafc;
-
-    transition: .25s;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+  padding: 1.1rem;
+  border: 1px solid #edf1f6;
+  border-radius: 13px;
+  background: #f8fafc;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .snapshot-card:hover {
-
-    background: #eff6ff;
-
-    transform: translateY(-3px);
+  transform: translateY(-3px);
+  border-color: #d8e3ef;
+  box-shadow: 0 7px 16px rgba(15, 23, 42, 0.055);
 }
 
 .snapshot-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  border-radius: 12px;
+}
 
-    width: 48px;
-    height: 48px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 12px;
-
-    border-radius: 50%;
-
-    background: #dbeafe;
-
-    color: #2563eb;
-
-    font-size: 1.2rem;
-
-    flex-shrink: 0;
+.snapshot-card-content {
+  min-width: 0;
 }
 
 .snapshot-card span {
-
-    display: block;
-
-    color: #64748b;
-
-    font-size: .9rem;
-
-    margin-bottom: 6px;
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #788598;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .snapshot-card strong {
-
-    font-size: 1.5rem;
-
-    color: #0f172a;
+  display: block;
+  color: #032f5e;
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
-/* ==========================================
-   RESPONSIVE
-========================================== */
+/* JVP colour variations */
 
-@media (max-width:1200px){
-
-    .snapshot-grid{
-
-        grid-template-columns:repeat(2,1fr);
-    }
-
+.snapshot-card.blue .snapshot-icon {
+  color: #1d5fa8;
+  background: #eaf2fc;
 }
 
-@media (max-width:768px){
+.snapshot-card.yellow .snapshot-icon {
+  color: #a87900;
+  background: #fff7dc;
+}
 
-    .snapshot-header{
+.snapshot-card.purple .snapshot-icon {
+  color: #7651b5;
+  background: #f1edfb;
+}
 
-        flex-direction:column;
+.snapshot-card.teal .snapshot-icon {
+  color: #087e83;
+  background: #e6f7f6;
+}
 
-        align-items:flex-start;
+/* Tablet */
 
-        gap:18px;
-    }
+@media (max-width: 1100px) {
+  .snapshot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
-    .snapshot-grid{
+/* Mobile */
 
-        grid-template-columns:1fr;
-    }
+@media (max-width: 600px) {
+  .leadership-snapshot {
+    padding: 1rem;
+    border-radius: 15px;
+  }
 
-    .snapshot-button{
+  .snapshot-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+  }
 
-        width:100%;
+  .snapshot-header h2 {
+    font-size: 1.15rem;
+  }
 
-        justify-content:center;
-    }
+  .snapshot-button {
+    width: 100%;
+  }
 
+  .snapshot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .snapshot-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.85rem;
+  }
+
+  .snapshot-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .snapshot-card strong {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .snapshot-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .snapshot-card {
+    flex-direction: row;
+    align-items: center;
+  }
 }

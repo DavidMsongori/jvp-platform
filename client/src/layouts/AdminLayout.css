@@ -7,7 +7,7 @@
   display: flex;
   width: 100%;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: #f8fafc;
 }
 
@@ -20,10 +20,15 @@
   min-width: 0;
   width: calc(100% - 270px);
   max-width: calc(100% - 270px);
+
   display: flex;
   flex-direction: column;
+
   margin-left: 270px;
-  overflow-x: hidden;
+  padding-top: 76px;
+
+  overflow: visible;
+
   transition: margin-left 0.3s ease, width 0.3s ease;
   box-sizing: border-box;
 }
@@ -37,9 +42,10 @@
   width: 100%;
   min-width: 0;
   max-width: 100%;
+
   padding: 24px;
-  overflow-x: auto;
-  overflow-y: auto;
+
+  overflow: visible;
   box-sizing: border-box;
 }
 
@@ -62,7 +68,7 @@
   box-sizing: border-box;
 }
 
-/* Allow wide tables to scroll inside the content area */
+/* Allow wide tables to scroll inside their own wrappers */
 
 .admin-content table {
   max-width: 100%;
@@ -88,6 +94,7 @@
     width: 100%;
     max-width: 100%;
     margin-left: 0;
+    padding-top: 68px;
   }
 
   .admin-content {

@@ -1,5 +1,4 @@
-
-import {
+﻿import {
   useEffect,
   useState,
 } from "react";
@@ -10,14 +9,15 @@ import {
   useLocation,
 } from "react-router-dom";
 
-import { useDashboard } from "../../context/DashboardContext";
+import { DashboardProvider, useDashboard } from "../../context/DashboardContext";
+import { ProfileProvider } from "../../context/ProfileContext";
 
 import LeadershipSidebar from "../../components/leadership/sidebar/LeadershipSidebar";
 import LeadershipHeader from "../../components/leadership/header/LeadershipHeader";
 
 import "./LeadershipLayout.css";
 
-function LeadershipLayout() {
+function LeadershipLayoutContent() {
   const location = useLocation();
 
   const {
@@ -32,22 +32,13 @@ function LeadershipLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  /* ==========================================
-     CLOSE MOBILE SIDEBAR AFTER NAVIGATION
-  ========================================== */
-
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
 
-  /* ==========================================
-     PREVENT BODY SCROLL WHEN SIDEBAR IS OPEN
-  ========================================== */
-
   useEffect(() => {
     if (!mobileOpen) {
       document.body.style.overflow = "";
-
       return;
     }
 
@@ -58,10 +49,6 @@ function LeadershipLayout() {
     };
   }, [mobileOpen]);
 
-  /* ==========================================
-     SIDEBAR TOGGLE
-  ========================================== */
-
   const handleSidebarToggle = () => {
     if (window.innerWidth <= 768) {
       setMobileOpen((current) => !current);
@@ -71,10 +58,6 @@ function LeadershipLayout() {
     setCollapsed((current) => !current);
   };
 
-  /* ==========================================
-     LOADING
-  ========================================== */
-
   if (loading) {
     return (
       <div className="leadership-loading">
@@ -83,17 +66,9 @@ function LeadershipLayout() {
     );
   }
 
-  /* ==========================================
-     ACCESS CONTROL
-  ========================================== */
-
   if (!isLeader) {
     return <Navigate to="/dashboard" replace />;
   }
-
-  /* ==========================================
-     LAYOUT
-  ========================================== */
 
   return (
     <div
@@ -101,8 +76,6 @@ function LeadershipLayout() {
         collapsed ? "collapsed" : ""
       }`}
     >
-      {/* MOBILE OVERLAY */}
-
       {mobileOpen && (
         <button
           type="button"
@@ -111,8 +84,6 @@ function LeadershipLayout() {
           aria-label="Close leadership navigation"
         />
       )}
-
-      {/* SIDEBAR */}
 
       <LeadershipSidebar
         collapsed={collapsed}
@@ -124,10 +95,7 @@ function LeadershipLayout() {
         category={category}
       />
 
-      {/* MAIN WORKSPACE */}
-
       <div className="leadership-main">
-
         <LeadershipHeader
           collapsed={collapsed}
           setCollapsed={handleSidebarToggle}
@@ -140,9 +108,18 @@ function LeadershipLayout() {
         <main className="leadership-content">
           <Outlet />
         </main>
-
       </div>
     </div>
+  );
+}
+
+function LeadershipLayout() {
+  return (
+    <DashboardProvider>
+      <ProfileProvider>
+        <LeadershipLayoutContent />
+      </ProfileProvider>
+    </DashboardProvider>
   );
 }
 

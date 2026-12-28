@@ -53,7 +53,7 @@ function LeadershipAnnouncements() {
         </div>
 
         <Link
-          to="/dashboard/notifications"
+          to="/workspace/leadership/announcements"
           className="announcement-link"
         >
 

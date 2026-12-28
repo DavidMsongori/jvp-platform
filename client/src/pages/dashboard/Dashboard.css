@@ -1,116 +1,275 @@
-/* ==========================================================
-   MEMBER DASHBOARD
-========================================================== */
 
 .member-dashboard {
   width: 100%;
-  max-width: 1400px;
+  max-width: 1500px;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 0 0 2rem;
   display: flex;
   flex-direction: column;
   gap: 2rem;
-  background: #f8fafc;
-  min-height: 100vh;
+  color: #172033;
 }
 
-/* ==========================================================
-   GRID
-========================================================== */
+/* Welcome banner */
 
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 2rem;
+.dashboard-welcome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 190px;
+  overflow: hidden;
+  padding: 2.2rem 2.5rem;
+  border-radius: 20px;
+  color: #ffffff;
+  background: linear-gradient(120deg, #032f5e 0%, #06477f 65%, #0875a8 100%);
+  box-shadow: 0 12px 28px rgba(3, 47, 94, 0.14);
 }
 
-.dashboard-grid-half {
-  grid-column: span 6;
+.dashboard-welcome::after {
+  content: "";
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  right: 8%;
+  top: -170px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 35px rgba(255, 255, 255, 0.035),
+    0 0 0 70px rgba(255, 255, 255, 0.025);
 }
 
-.dashboard-grid-third {
-  grid-column: span 4;
+.dashboard-welcome-content {
+  position: relative;
+  z-index: 1;
+  max-width: 680px;
 }
 
-.dashboard-grid-quarter {
-  grid-column: span 3;
+.dashboard-eyebrow,
+.dashboard-section-kicker {
+  display: block;
+  margin-bottom: 0.65rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
 }
 
-.dashboard-grid-full {
-  grid-column: span 12;
+.dashboard-eyebrow {
+  color: #f4c542;
 }
 
-/* ==========================================================
-   LOADING
-========================================================== */
+.dashboard-welcome h1 {
+  margin: 0 0 0.7rem;
+  color: #ffffff;
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  line-height: 1.2;
+  font-weight: 750;
+}
+
+.dashboard-welcome p {
+  max-width: 590px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+/* Member profile picture */
+
+.dashboard-welcome-avatar {
+  position: relative;
+  z-index: 1;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  margin-left: 2rem;
+  padding: 5px;
+  border: 3px solid #f4c542;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.dashboard-welcome-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.dashboard-avatar-status {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 19px;
+  height: 19px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+/* Section headings */
+
+.dashboard-section {
+  width: 100%;
+}
+
+.dashboard-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.dashboard-section-kicker {
+  margin-bottom: 0.35rem;
+  color: #b18412;
+  font-size: 0.65rem;
+}
+
+.dashboard-section-heading h2 {
+  margin: 0;
+  color: #032f5e;
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+.dashboard-section-heading > p {
+  margin: 0;
+  color: #7b8798;
+  font-size: 0.83rem;
+}
+
+/* Loading */
 
 .dashboard-loading {
   min-height: 350px;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-}
-
-.dashboard-loading p {
+  justify-content: center;
+  gap: 1rem;
   color: #64748b;
-  font-size: 1rem;
-  font-weight: 500;
 }
 
-/* ==========================================================
-   ERROR / EMPTY
-========================================================== */
+.dashboard-loading-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #e2e8f0;
+  border-top-color: #032f5e;
+  border-radius: 50%;
+  animation: dashboard-spin 0.8s linear infinite;
+}
+
+@keyframes dashboard-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error */
 
 .dashboard-empty {
-  background: #ffffff;
-  border-radius: 20px;
-  border: 1px solid #e2e8f0;
-  padding: 3rem;
+  padding: 3rem 1.5rem;
   text-align: center;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 5px 18px rgba(15, 23, 42, 0.04);
+}
+
+.dashboard-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  color: #b45309;
+  background: #fff7ed;
+  font-weight: 800;
 }
 
 .dashboard-empty h3 {
-  margin-bottom: 0.75rem;
-  color: #16213e;
+  margin: 0 0 0.5rem;
+  color: #032f5e;
 }
 
 .dashboard-empty p {
+  margin: 0;
   color: #64748b;
   line-height: 1.6;
 }
 
-/* ==========================================================
-   RESPONSIVE
-========================================================== */
-
-@media (max-width: 1200px) {
-
-  .dashboard-grid-half,
-  .dashboard-grid-third,
-  .dashboard-grid-quarter {
-    grid-column: span 12;
-  }
-
-}
+/* Responsive */
 
 @media (max-width: 768px) {
-
   .member-dashboard {
-    padding: 1rem;
     gap: 1.5rem;
   }
 
-  .dashboard-grid {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
+  .dashboard-welcome {
+    min-height: 165px;
+    padding: 1.6rem;
+    border-radius: 16px;
   }
 
-  .dashboard-grid-half,
-  .dashboard-grid-third,
-  .dashboard-grid-quarter,
-  .dashboard-grid-full {
-    grid-column: span 1;
+  .dashboard-welcome-avatar {
+    width: 85px;
+    height: 85px;
+    margin-left: 1rem;
   }
 
+  .dashboard-welcome p {
+    font-size: 0.85rem;
+  }
+
+  .dashboard-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-welcome {
+    padding: 1.35rem;
+  }
+
+  .dashboard-welcome-avatar {
+    width: 65px;
+    height: 65px;
+    margin-left: 0.75rem;
+  }
+
+  .dashboard-avatar-status {
+    width: 15px;
+    height: 15px;
+  }
+
+  .dashboard-welcome h1 {
+    font-size: 1.6rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .dashboard-welcome {
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .dashboard-welcome-avatar {
+    width: 52px;
+    height: 52px;
+    margin-left: 0.25rem;
+    padding: 3px;
+  }
+
+  .dashboard-welcome h1 {
+    font-size: 1.35rem;
+  }
 }

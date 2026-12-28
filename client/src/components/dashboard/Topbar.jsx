@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -20,40 +21,15 @@ import { useDashboardUI } from "../../context/DashboardUIContext";
 import "./Topbar.css";
 
 const Topbar = () => {
-  /* ==========================================
-     CONTEXT
-  ========================================== */
-
   const { logout } = useAuth();
+  const { member, summary } = useDashboard();
 
-  const {
-    member,
-    summary,
-  } = useDashboard();
+  const { profile, fullName, profilePhoto } = useProfile();
 
-  const {
-    profile,
-    fullName,
-    profilePhoto,
-  } = useProfile();
+  const { search, setSearch } = useDashboardUI();
 
-  const {
-    search,
-    setSearch,
-  } = useDashboardUI();
-
-  /* ==========================================
-     STATE
-  ========================================== */
-
-  const [menuOpen, setMenuOpen] =
-    useState(false);
-
+  const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
-
-  /* ==========================================
-     GREETING
-  ========================================== */
 
   const hour = new Date().getHours();
 
@@ -61,17 +37,13 @@ const Topbar = () => {
     hour < 12
       ? "Good Morning"
       : hour < 18
-      ? "Good Afternoon"
-      : "Good Evening";
+        ? "Good Afternoon"
+        : "Good Evening";
 
   const firstName =
     member?.firstName ||
     profile?.firstName ||
     "Member";
-
-  /* ==========================================
-     CLOSE MENU
-  ========================================== */
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -83,55 +55,35 @@ const Topbar = () => {
       }
     };
 
-    document.addEventListener(
-      "mousedown",
-      handleClickOutside
-    );
+    document.addEventListener("mousedown", handleClickOutside);
 
-    return () =>
-      document.removeEventListener(
-        "mousedown",
-        handleClickOutside
-      );
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
   }, []);
-
-  /* ==========================================
-     LOGOUT
-  ========================================== */
 
   const handleLogout = () => {
     setMenuOpen(false);
     logout();
   };
 
-  /* ==========================================
-     COMPONENT
-  ========================================== */
-
   return (
     <header className="member-topbar">
-      {/* ======================================
-          LEFT
-      ======================================= */}
-
       <div className="topbar-left">
+        <span className="topbar-eyebrow">
+          JVP CONNECT MEMBER PORTAL
+        </span>
+
         <h2>
-          {greeting},{" "}
-          {firstName}
+          {greeting}, {firstName}
         </h2>
 
         <small>
-          Welcome to JVP Connect
+          Welcome back to your member workspace.
         </small>
       </div>
 
-      {/* ======================================
-          RIGHT
-      ======================================= */}
-
       <div className="topbar-right">
-        {/* SEARCH */}
-
         <div className="search-box">
           <Search size={18} />
 
@@ -139,64 +91,44 @@ const Topbar = () => {
             type="text"
             placeholder="Search events, programmes, news..."
             value={search}
-            onChange={(event) =>
-              setSearch(event.target.value)
-            }
+            onChange={(event) => setSearch(event.target.value)}
+            aria-label="Search dashboard"
           />
         </div>
 
-        {/* NOTIFICATIONS */}
-
-        <button
+        <Link
+          to="/dashboard/notifications"
           className="notification-btn"
-          type="button"
-          aria-label="Notifications"
+          aria-label={`Notifications, ${summary?.unreadNotifications || 0} unread`}
         >
           <Bell size={20} />
 
-          {summary.unreadNotifications > 0 && (
+          {summary?.unreadNotifications > 0 && (
             <span className="notification-badge">
               {summary.unreadNotifications}
             </span>
           )}
-        </button>
+        </Link>
 
-        {/* PROFILE */}
-
-        <div
-          className="profile-menu"
-          ref={menuRef}
-        >
+        <div className="profile-menu" ref={menuRef}>
           <button
             type="button"
             className="profile-chip"
-            onClick={() =>
-              setMenuOpen(
-                (previous) => !previous
-              )
-            }
+            onClick={() => setMenuOpen((previous) => !previous)}
+            aria-expanded={menuOpen}
+            aria-haspopup="true"
           >
             <img
-  src={
-    profilePhoto ||
-    "/images/default-avatar.png"
-  }
-  alt={
-    fullName ||
-    "Member"
-  }
-  onError={(event) => {
-    event.currentTarget.onerror = null;
+              src={profilePhoto || "/images/default-avatar.png"}
+              alt={fullName || "Member"}
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src =
+                  "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Crect width='160' height='160' rx='80' fill='%23eef2f7'/%3E%3Ccircle cx='80' cy='61' r='28' fill='%2394a3b8'/%3E%3Cpath d='M34 139c4-28 22-43 46-43s42 15 46 43' fill='%2394a3b8'/%3E%3C/svg%3E";
+              }}
+            />
 
-    event.currentTarget.src =
-      "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Crect width='160' height='160' rx='80' fill='%23eef2f7'/%3E%3Ccircle cx='80' cy='61' r='28' fill='%2394a3b8'/%3E%3Cpath d='M34 139c4-28 22-43 46-43s42 15 46 43' fill='%2394a3b8'/%3E%3C/svg%3E";
-  }}
-/>
-
-            <span>
-              {fullName || "Member"}
-            </span>
-
+            <span>{fullName || "Member"}</span>
             <ChevronDown size={16} />
           </button>
 
@@ -204,9 +136,7 @@ const Topbar = () => {
             <div className="profile-dropdown">
               <Link
                 to="/dashboard/profile"
-                onClick={() =>
-                  setMenuOpen(false)
-                }
+                onClick={() => setMenuOpen(false)}
               >
                 <User size={18} />
                 My Profile
@@ -214,9 +144,7 @@ const Topbar = () => {
 
               <Link
                 to="/dashboard/membership-card"
-                onClick={() =>
-                  setMenuOpen(false)
-                }
+                onClick={() => setMenuOpen(false)}
               >
                 <CreditCard size={18} />
                 Membership Card
@@ -224,9 +152,7 @@ const Topbar = () => {
 
               <Link
                 to="/dashboard/settings"
-                onClick={() =>
-                  setMenuOpen(false)
-                }
+                onClick={() => setMenuOpen(false)}
               >
                 <Settings size={18} />
                 Settings

@@ -1,4 +1,3 @@
-
 import {
   CreditCard,
   ShieldCheck,
@@ -10,11 +9,7 @@ import {
 
 import "./DashboardStats.css";
 
-function DashboardStats({
-  member,
-  statistics,
-  completion,
-}) {
+function DashboardStats({ member, statistics, completion }) {
   if (!member) return null;
 
   const profileCompletion =
@@ -22,70 +17,77 @@ function DashboardStats({
     statistics?.profileCompletion ??
     0;
 
+  const membershipStatus = member.membershipStatus || "pending";
+
+  const formatStatus = (status) =>
+    String(status)
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
   const cards = [
     {
       title: "Member Number",
       value: member.memberNumber || "Not Assigned",
-      icon: <CreditCard size={24} />,
+      icon: CreditCard,
       color: "blue",
     },
     {
       title: "Membership Status",
-      value: member.membershipStatus || "Pending",
-      icon: <ShieldCheck size={24} />,
-      color:
-        member.membershipStatus === "active"
-          ? "green"
-          : "orange",
+      value: formatStatus(membershipStatus),
+      icon: ShieldCheck,
+      color: membershipStatus === "active" ? "green" : "orange",
     },
     {
       title: "County",
       value: member.county || "Not Set",
-      icon: <MapPin size={24} />,
+      icon: MapPin,
       color: "teal",
     },
     {
       title: "Profile Completion",
       value: `${profileCompletion}%`,
-      icon: <UserRoundCheck size={24} />,
+      icon: UserRoundCheck,
       color: "purple",
     },
     {
       title: "Successful Payments",
       value: statistics?.totalPayments ?? 0,
-      icon: <Wallet size={24} />,
+      icon: Wallet,
       color: "yellow",
     },
     {
       title: "Event Registrations",
       value: statistics?.totalRegistrations ?? 0,
-      icon: <CalendarDays size={24} />,
+      icon: CalendarDays,
       color: "red",
     },
   ];
 
   return (
-    <section className="dashboard-stats">
-      {cards.map((card) => (
-        <div
-          key={card.title}
-          className={`stat-card ${card.color}`}
-        >
-          <div className="stat-icon">
-            {card.icon}
-          </div>
+    <section className="dashboard-stats" aria-label="Membership statistics">
+      {cards.map((card) => {
+        const Icon = card.icon;
 
-          <div className="stat-content">
-            <span className="stat-title">
-              {card.title}
-            </span>
+        return (
+          <article
+            key={card.title}
+            className={`stat-card ${card.color}`}
+          >
+            <div className="stat-card-top">
+              <div className="stat-icon">
+                <Icon size={21} strokeWidth={2} />
+              </div>
+            </div>
 
-            <h3 className="stat-value">
-              {card.value}
-            </h3>
-          </div>
-        </div>
-      ))}
+            <div className="stat-content">
+              <span className="stat-title">{card.title}</span>
+              <h3 className="stat-value" title={String(card.value)}>
+                {card.value}
+              </h3>
+            </div>
+          </article>
+        );
+      })}
     </section>
   );
 }

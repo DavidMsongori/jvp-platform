@@ -251,19 +251,16 @@ export const getReports = async () => {
    ACTIVITY LOGS
 ========================================== */
 
-export const getActivityLogs = async (
-  params = {}
-) => {
+/* ==========================================
+   ACTIVITY LOGS
+========================================== */
 
-  const response = await api.get(
-    "/admin/activity-logs",
-    {
-      params,
-    }
-  );
+export const getActivityLogs = async (params = {}) => {
+  const response = await api.get("/admin/activity-logs", {
+    params,
+  });
 
   return response.data;
-
 };
 
 /* ==========================================

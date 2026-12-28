@@ -1,16 +1,7 @@
-import {
-  useEffect,
-  useState,
-} from "react";
 
-import {
-  Menu,
-} from "lucide-react";
-
-import {
-  Outlet,
-  useLocation,
-} from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Menu } from "lucide-react";
+import { Outlet, useLocation } from "react-router-dom";
 
 import { DashboardProvider } from "../context/DashboardContext";
 import { DashboardUIProvider } from "../context/DashboardUIContext";
@@ -23,28 +14,15 @@ import "./DashboardLayout.css";
 
 const DashboardLayout = () => {
   const location = useLocation();
-
-  const [
-    sidebarOpen,
-    setSidebarOpen,
-  ] = useState(false);
-
-  /* ==========================================================
-     CLOSE SIDEBAR AFTER NAVIGATION
-  ========================================================== */
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     setSidebarOpen(false);
   }, [location.pathname]);
 
-  /* ==========================================================
-     PREVENT BODY SCROLL WHEN MOBILE MENU IS OPEN
-  ========================================================== */
-
   useEffect(() => {
     if (!sidebarOpen) {
       document.body.style.overflow = "";
-
       return;
     }
 
@@ -59,53 +37,30 @@ const DashboardLayout = () => {
     <DashboardUIProvider>
       <DashboardProvider>
         <ProfileProvider>
-
           <div className="dashboard-layout">
-
-            {/* ================================================
-                MOBILE OVERLAY
-            ================================================ */}
-
             {sidebarOpen && (
               <button
                 type="button"
                 className="dashboard-sidebar-overlay"
-                onClick={() =>
-                  setSidebarOpen(false)
-                }
+                onClick={() => setSidebarOpen(false)}
                 aria-label="Close dashboard navigation"
               />
             )}
 
-            {/* ================================================
-                SIDEBAR
-            ================================================ */}
-
             <Sidebar
               open={sidebarOpen}
-              onClose={() =>
-                setSidebarOpen(false)
-              }
+              onClose={() => setSidebarOpen(false)}
             />
 
-            {/* ================================================
-                MAIN
-            ================================================ */}
-
             <div className="dashboard-main">
-
-              {/* MOBILE HAMBURGER */}
-
               <button
                 type="button"
                 className="dashboard-mobile-menu"
-                onClick={() =>
-                  setSidebarOpen(true)
-                }
+                onClick={() => setSidebarOpen(true)}
                 aria-label="Open dashboard navigation"
                 aria-expanded={sidebarOpen}
               >
-                <Menu size={25} />
+                <Menu size={24} />
               </button>
 
               <Topbar />
@@ -113,11 +68,8 @@ const DashboardLayout = () => {
               <main className="dashboard-content">
                 <Outlet />
               </main>
-
             </div>
-
           </div>
-
         </ProfileProvider>
       </DashboardProvider>
     </DashboardUIProvider>

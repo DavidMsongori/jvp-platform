@@ -1,11 +1,13 @@
 
 .admin-topbar {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 100;
+  left: 270px;
+  z-index: 1000;
 
   min-height: 76px;
-  width: 100%;
+  width: calc(100% - 270px);
+  box-sizing: border-box;
   padding: 0 30px;
 
   display: flex;
@@ -350,6 +352,11 @@
 }
 
 @media (max-width: 992px) {
+  .admin-topbar {
+    left: 0;
+    width: 100%;
+  }
+
   .admin-topbar-menu {
     display: flex;
   }

@@ -48,18 +48,18 @@ function LeadershipQuickActions() {
       available: true,
     },
     {
-      title: "Manage Events",
-      description:
-        "Create and manage leadership activities.",
-      icon: <CalendarPlus size={22} />,
-      to: null,
-      available: false,
-    },
-    {
       title: "Submit Reports",
       description:
         "Prepare and submit leadership reports.",
       icon: <FileText size={22} />,
+      to: "/workspace/leadership/reports",
+      available: true,
+    },
+    {
+      title: "Manage Events",
+      description:
+        "Create and manage leadership activities.",
+      icon: <CalendarPlus size={22} />,
       to: null,
       available: false,
     },

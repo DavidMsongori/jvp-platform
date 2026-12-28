@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 
 import {
@@ -8,6 +7,8 @@ import {
   Bell,
   Settings,
   BriefcaseBusiness,
+  Vote,
+  ArrowUpRight,
 } from "lucide-react";
 
 import "./QuickActions.css";
@@ -16,37 +17,50 @@ function QuickActions() {
   const actions = [
     {
       title: "My Profile",
-      icon: <UserRound size={23} />,
+      description: "Manage your details",
+      icon: UserRound,
       link: "/dashboard/profile",
       color: "blue",
     },
     {
       title: "Membership Card",
-      icon: <BadgeCheck size={23} />,
+      description: "View your member card",
+      icon: BadgeCheck,
       link: "/dashboard/membership-card",
       color: "green",
     },
     {
       title: "Events",
-      icon: <CalendarDays size={23} />,
+      description: "Explore and register",
+      icon: CalendarDays,
       link: "/dashboard/events",
       color: "purple",
     },
     {
       title: "Programmes",
-      icon: <BriefcaseBusiness size={23} />,
+      description: "Discover opportunities",
+      icon: BriefcaseBusiness,
       link: "/dashboard/programs",
       color: "yellow",
     },
     {
+      title: "Elections",
+      description: "Participate and vote",
+      icon: Vote,
+      link: "/dashboard/elections",
+      color: "navy",
+    },
+    {
       title: "Notifications",
-      icon: <Bell size={23} />,
+      description: "View your updates",
+      icon: Bell,
       link: "/dashboard/notifications",
       color: "teal",
     },
     {
       title: "Settings",
-      icon: <Settings size={23} />,
+      description: "Manage preferences",
+      icon: Settings,
       link: "/dashboard/settings",
       color: "red",
     },
@@ -54,27 +68,43 @@ function QuickActions() {
 
   return (
     <section className="quick-actions">
-      <div className="widget-header">
+      <div className="quick-actions-header">
         <div>
+          <span className="dashboard-section-kicker">MEMBER SERVICES</span>
           <h2>Quick Actions</h2>
-          <p>Access your membership features</p>
+          <p>Everything you need to stay active in JVP Connect.</p>
         </div>
       </div>
 
       <div className="quick-actions-grid">
-        {actions.map((action) => (
-          <Link
-            key={action.title}
-            to={action.link}
-            className={`quick-action ${action.color}`}
-          >
-            <div className="action-icon">
-              {action.icon}
-            </div>
+        {actions.map((action) => {
+          const Icon = action.icon;
 
-            <span>{action.title}</span>
-          </Link>
-        ))}
+          return (
+            <Link
+              key={action.title}
+              to={action.link}
+              className={`quick-action ${action.color}`}
+            >
+              <div className="action-icon">
+                <Icon size={22} strokeWidth={2} />
+              </div>
+
+              <div className="action-content">
+                <span className="action-title">{action.title}</span>
+                <span className="action-description">
+                  {action.description}
+                </span>
+              </div>
+
+              <ArrowUpRight
+                className="action-arrow"
+                size={17}
+                aria-hidden="true"
+              />
+            </Link>
+          );
+        })}
       </div>
     </section>
   );

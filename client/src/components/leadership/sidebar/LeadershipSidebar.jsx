@@ -1,5 +1,7 @@
-
-import { useState } from "react";
+import {
+  useEffect,
+  useState,
+} from "react";
 
 import {
   NavLink,
@@ -19,9 +21,11 @@ import {
   FaCog,
   FaTimes,
   FaSignOutAlt,
+  FaUserCircle,
 } from "react-icons/fa";
 
 import { useAuth } from "../../../context/AuthContext";
+import { useProfile } from "../../../context/ProfileContext";
 
 import "./LeadershipSidebar.css";
 
@@ -34,8 +38,18 @@ function LeadershipSidebar({
 }) {
   const navigate = useNavigate();
   const { logout } = useAuth();
+  const { profilePhoto } = useProfile();
 
   const [loggingOut, setLoggingOut] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
+
+  // Retry displaying the image whenever the profile photo changes.
+  useEffect(() => {
+    setImageFailed(false);
+  }, [profilePhoto]);
+
+  const positionInitial =
+    position?.charAt(0)?.toUpperCase() || "L";
 
   const menuItems = [
     {
@@ -43,6 +57,11 @@ function LeadershipSidebar({
       icon: <FaHome />,
       path: "/workspace/leadership",
       end: true,
+    },
+    {
+      name: "My Profile",
+      icon: <FaUserCircle />,
+      path: "/workspace/leadership/profile",
     },
     {
       name: "My Leadership Card",
@@ -124,9 +143,7 @@ function LeadershipSidebar({
         .join(" ")}
       aria-label="Leadership workspace navigation"
     >
-      {/* ======================================
-          MOBILE CLOSE BUTTON
-      ====================================== */}
+      {/* MOBILE CLOSE BUTTON */}
 
       <button
         type="button"
@@ -137,9 +154,7 @@ function LeadershipSidebar({
         <FaTimes />
       </button>
 
-      {/* ======================================
-          BRAND
-      ====================================== */}
+      {/* BRAND */}
 
       <div className="leadership-sidebar-brand">
         {!collapsed ? (
@@ -152,13 +167,19 @@ function LeadershipSidebar({
         )}
       </div>
 
-      {/* ======================================
-          PROFILE
-      ====================================== */}
+      {/* PROFILE */}
 
       <div className="leadership-profile">
         <div className="leadership-avatar">
-          {position?.charAt(0)?.toUpperCase() || "L"}
+          {profilePhoto && !imageFailed ? (
+            <img
+              src={profilePhoto}
+              alt={`${position || "Leader"} profile`}
+              onError={() => setImageFailed(true)}
+            />
+          ) : (
+            <span>{positionInitial}</span>
+          )}
         </div>
 
         {!collapsed && (
@@ -176,9 +197,7 @@ function LeadershipSidebar({
         )}
       </div>
 
-      {/* ======================================
-          NAVIGATION
-      ====================================== */}
+      {/* NAVIGATION */}
 
       <nav className="leadership-nav">
         {menuItems.map((item) => (
@@ -204,9 +223,7 @@ function LeadershipSidebar({
         ))}
       </nav>
 
-      {/* ======================================
-          LOGOUT
-      ====================================== */}
+      {/* LOGOUT */}
 
       <div className="leadership-sidebar-footer">
         <button

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+﻿import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 /* ==========================================
@@ -122,6 +122,7 @@ const MyVotes = lazy(() => import("../pages/elections/MyVotes"));
 
 const LeadershipLayout = lazy(() => import("../pages/leadership/LeadershipLayout"));
 const LeadershipOverview = lazy(() => import("../pages/leadership/LeadershipOverview"));
+const LeadershipProfile = lazy(() => import("../pages/leadership/LeadershipProfile"));
 
 const LeadershipMembers = lazy(() => import("../pages/leadership/LeadershipMembers"));
 const LeadershipMeetings = lazy(() => import("../pages/leadership/LeadershipMeetings"));
@@ -185,6 +186,7 @@ const ElectionResults = lazy(() => import("../pages/admin/elections/ElectionResu
 const AdminPrograms = lazy(() => import("../pages/admin/programs/Programs"));
 const ProgramForm = lazy(() => import("../pages/admin/programs/ProgramForm"));
 const ProgramImpactForm = lazy(() => import("../pages/admin/programs/ProgramImpactForm"));
+const ActivityLogs = lazy(() => import("../pages/admin/ActivityLogs") );
 
 /* ==========================================
    FINANCE WORKSPACE
@@ -591,6 +593,11 @@ function AppRoutes() {
           />
 
           <Route
+            path="profile"
+            element={<LeadershipProfile />}
+          />
+
+          <Route
             path="card"
             element={<LeadershipCard />}
           />
@@ -690,6 +697,17 @@ function AppRoutes() {
       permission={PERMISSIONS.MANAGE_SETTINGS}
     >
       <AdminSettings />
+    </PermissionRoute>
+  }
+/>
+
+<Route
+  path="activity-logs"
+  element={
+    <PermissionRoute
+      permission={PERMISSIONS.VIEW_REPORTS}
+    >
+      <ActivityLogs />
     </PermissionRoute>
   }
 />
@@ -1220,3 +1238,5 @@ function AppRoutes() {
 }
 
 export default AppRoutes;
+
+

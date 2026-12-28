@@ -53,7 +53,7 @@ function LeadershipUpcomingMeetings() {
         </div>
 
         <Link
-          to="/dashboard/events"
+          to="/workspace/leadership/meetings"
           className="meetings-link"
         >
 

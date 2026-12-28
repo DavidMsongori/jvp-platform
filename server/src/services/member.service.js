@@ -248,19 +248,24 @@ export const getDashboard = async (memberId) => {
     );
   }
 
-  /* ==========================================
+    /* ==========================================
      LEADERSHIP
   ========================================== */
 
   const leader = await Leader.findOne({
     member: member._id,
     isActive: true,
+    status: "active",
   });
 
   const leadership = {
     isLeader: !!leader,
 
     hasLeadershipCard: !!leader,
+
+    leaderId: leader?._id?.toString() ?? null,
+
+    status: leader?.status ?? null,
 
     category: leader?.category ?? null,
 

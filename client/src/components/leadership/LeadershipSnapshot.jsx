@@ -1,11 +1,12 @@
+
 import { Link } from "react-router-dom";
 import {
-  FaArrowRight,
-  FaCalendarAlt,
-  FaBullhorn,
-  FaChartLine,
-  FaUsers,
-} from "react-icons/fa";
+  ArrowRight,
+  CalendarDays,
+  Megaphone,
+  ChartNoAxesCombined,
+  Users,
+} from "lucide-react";
 
 import { useDashboard } from "../../context/DashboardContext";
 
@@ -29,29 +30,47 @@ function LeadershipSnapshot() {
     (notification) => !notification.read
   ).length;
 
+  const cards = [
+    {
+      title: "Members Served",
+      value: statistics?.membersServed ?? 0,
+      icon: Users,
+      color: "blue",
+    },
+    {
+      title: "Performance",
+      value: `${statistics?.performanceScore ?? 0}%`,
+      icon: ChartNoAxesCombined,
+      color: "yellow",
+    },
+    {
+      title: "Upcoming Meetings",
+      value: upcomingMeetings,
+      icon: CalendarDays,
+      color: "purple",
+    },
+    {
+      title: "Announcements",
+      value: unreadAnnouncements,
+      icon: Megaphone,
+      color: "teal",
+    },
+  ];
+
   return (
     <section className="leadership-snapshot">
-
-      {/* =====================================
-          HEADER
-      ===================================== */}
-
       <div className="snapshot-header">
-
-        <div>
+        <div className="snapshot-heading">
+          <span className="snapshot-eyebrow">
+            JVP LEADERSHIP
+          </span>
 
           <h2>Leadership Workspace</h2>
 
           <p>
-
-            {leadership.position}
-
-            {" • "}
-
-            {leadership.category}
-
+            {leadership.position || "Leadership Position"}
+            {leadership.category && ` • ${leadership.category}`}
           </p>
-
         </div>
 
         <Link
@@ -59,90 +78,31 @@ function LeadershipSnapshot() {
           className="snapshot-button"
         >
           Open Workspace
-
-          <FaArrowRight />
+          <ArrowRight size={17} />
         </Link>
-
       </div>
-
-      {/* =====================================
-          SUMMARY
-      ===================================== */}
 
       <div className="snapshot-grid">
+        {cards.map((card) => {
+          const Icon = card.icon;
 
-        <div className="snapshot-card">
+          return (
+            <article
+              className={`snapshot-card ${card.color}`}
+              key={card.title}
+            >
+              <div className="snapshot-icon">
+                <Icon size={23} strokeWidth={2} />
+              </div>
 
-          <FaUsers className="snapshot-icon" />
-
-          <div>
-
-            <span>Members Served</span>
-
-            <strong>
-              {statistics?.membersServed ?? 0}
-            </strong>
-
-          </div>
-
-        </div>
-
-        <div className="snapshot-card">
-
-          <FaChartLine className="snapshot-icon" />
-
-          <div>
-
-            <span>Performance</span>
-
-            <strong>
-
-              {statistics?.performanceScore ?? 0}%
-
-            </strong>
-
-          </div>
-
-        </div>
-
-        <div className="snapshot-card">
-
-          <FaCalendarAlt className="snapshot-icon" />
-
-          <div>
-
-            <span>Upcoming Meetings</span>
-
-            <strong>
-
-              {upcomingMeetings}
-
-            </strong>
-
-          </div>
-
-        </div>
-
-        <div className="snapshot-card">
-
-          <FaBullhorn className="snapshot-icon" />
-
-          <div>
-
-            <span>Announcements</span>
-
-            <strong>
-
-              {unreadAnnouncements}
-
-            </strong>
-
-          </div>
-
-        </div>
-
+              <div className="snapshot-card-content">
+                <span>{card.title}</span>
+                <strong>{card.value}</strong>
+              </div>
+            </article>
+          );
+        })}
       </div>
-
     </section>
   );
 }
