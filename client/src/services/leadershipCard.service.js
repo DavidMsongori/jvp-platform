@@ -1,19 +1,17 @@
+
 import api from "./api";
 
 /* ==========================================================
-   MY CARD
+   MY LEADERSHIP CARD
 ========================================================== */
 
 const getMyLeadershipCard = async () => {
-  const response = await api.get(
-    "/leadership-card/me"
-  );
-
+  const response = await api.get("/leadership-card/me");
   return response.data;
 };
 
 /* ==========================================================
-   CARD
+   GET LEADERSHIP CARD BY LEADER ID
 ========================================================== */
 
 const getLeadershipCard = async (leaderId) => {
@@ -24,9 +22,11 @@ const getLeadershipCard = async (leaderId) => {
   return response.data;
 };
 
-const regenerateLeadershipCard = async (
-  leaderId
-) => {
+/* ==========================================================
+   REGENERATE LEADERSHIP CARD
+========================================================== */
+
+const regenerateLeadershipCard = async (leaderId) => {
   const response = await api.post(
     `/leadership-card/${leaderId}/regenerate`
   );
@@ -35,12 +35,12 @@ const regenerateLeadershipCard = async (
 };
 
 /* ==========================================================
-   PUBLIC
+   PUBLIC VERIFICATION
 ========================================================== */
 
 const verifyLeadershipCard = async (code) => {
   const response = await api.get(
-    `/leadership-card/verify/${code}`
+    `/leadership-card/verify/${encodeURIComponent(code)}`
   );
 
   return response.data;
@@ -48,18 +48,20 @@ const verifyLeadershipCard = async (code) => {
 
 const getPublicLeadershipCard = async (code) => {
   const response = await api.get(
-    `/leadership-card/public/${code}`
+    `/leadership-card/public/${encodeURIComponent(code)}`
   );
 
   return response.data;
 };
 
+/* ==========================================================
+   SERVICE EXPORT
+========================================================== */
+
 const leadershipCardService = {
   getMyLeadershipCard,
-
   getLeadershipCard,
   regenerateLeadershipCard,
-
   verifyLeadershipCard,
   getPublicLeadershipCard,
 };

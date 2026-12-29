@@ -107,9 +107,7 @@ class LeadershipCardController {
   ===================================================== */
 
   async regenerateLeadershipCard(req, res, next) {
-
     try {
-
       const card =
         await leadershipCardService.regenerateLeadershipCard(
           req.params.leaderId
@@ -120,11 +118,9 @@ class LeadershipCardController {
         message: "Leadership card regenerated successfully.",
         data: card,
       });
-
     } catch (error) {
       next(error);
     }
-
   }
 
 }

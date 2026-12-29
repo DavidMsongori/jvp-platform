@@ -24,6 +24,10 @@ import {
   FaUserCircle,
 } from "react-icons/fa";
 
+import {
+  Award,
+} from "lucide-react";
+
 import { useAuth } from "../../../context/AuthContext";
 import { useProfile } from "../../../context/ProfileContext";
 
@@ -67,6 +71,11 @@ function LeadershipSidebar({
       name: "My Leadership Card",
       icon: <FaIdCard />,
       path: "/workspace/leadership/card",
+    },
+    {
+      name: "My Leadership Certificate",
+      icon: <Award />,
+      path: "/workspace/leadership/certificate",
     },
     {
       name: "Members",

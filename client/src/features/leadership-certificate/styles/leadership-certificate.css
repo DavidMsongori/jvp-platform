@@ -1,0 +1,530 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap");
+
+/* ==========================================================
+   PAGE
+========================================================== */
+
+.leadership-certificate-page {
+  width: 100%;
+  padding: 24px;
+  color: #172033;
+}
+
+.leadership-certificate-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 25px;
+}
+
+.leadership-certificate-eyebrow {
+  color: #0056a6;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.leadership-certificate-heading h1 {
+  margin: 7px 0;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.leadership-certificate-heading p {
+  margin: 0;
+  color: #687386;
+  font-size: 14px;
+}
+
+.leadership-certificate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.leadership-certificate-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid #d6deea;
+  border-radius: 8px;
+  background: #fff;
+  color: #032f5e;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.leadership-certificate-action:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.leadership-certificate-download {
+  border-color: #032f5e;
+  background: #032f5e;
+  color: #fff;
+}
+
+.leadership-certificate-preview {
+  width: 100%;
+  overflow-x: auto;
+  padding: 8px 0 20px;
+}
+
+/* ==========================================================
+   A4 LANDSCAPE CERTIFICATE
+========================================================== */
+
+.leadership-certificate {
+  position: relative;
+  width: 100%;
+  max-width: 1120px;
+  aspect-ratio: 297 / 210;
+  min-width: 760px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #fff;
+  color: #172033;
+  box-shadow: 0 12px 38px rgba(3, 47, 94, 0.13);
+  isolation: isolate;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* ==========================================================
+   DECORATIVE BANDS AND BORDER
+========================================================== */
+
+.leadership-certificate-top-band,
+.leadership-certificate-bottom-band {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  background: #032f5e;
+}
+
+.leadership-certificate-top-band {
+  top: 0;
+  border-bottom: 3px solid #f4c542;
+}
+
+.leadership-certificate-bottom-band {
+  bottom: 0;
+  border-top: 3px solid #f4c542;
+}
+
+.leadership-certificate-inner-border {
+  position: absolute;
+  z-index: 2;
+  inset: 22px;
+  border: 1px solid rgba(3, 47, 94, 0.35);
+  pointer-events: none;
+}
+
+/* ==========================================================
+   WATERMARK
+========================================================== */
+
+.leadership-certificate-watermark {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 57%;
+  height: auto;
+  max-height: 45%;
+  object-fit: contain;
+  opacity: 0.075;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* ==========================================================
+   CONTENT
+========================================================== */
+
+.leadership-certificate-content {
+  position: absolute;
+  z-index: 1;
+  inset: 32px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* ==========================================================
+   HEADER
+========================================================== */
+
+.leadership-certificate-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.leadership-certificate-logo {
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+}
+
+.leadership-certificate-header h2 {
+  margin: 4px 0 0;
+  color: #032f5e;
+  font-size: clamp(15px, 1.8vw, 23px);
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+
+.leadership-certificate-header-rule {
+  display: flex;
+  align-items: center;
+  width: 230px;
+  margin-top: 8px;
+}
+
+.leadership-certificate-header-rule::before,
+.leadership-certificate-header-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #d6b13b;
+}
+
+.leadership-certificate-header-rule span {
+  width: 7px;
+  height: 7px;
+  margin: 0 8px;
+  background: #f4c542;
+  transform: rotate(45deg);
+}
+
+/* ==========================================================
+   TITLE
+========================================================== */
+
+.leadership-certificate-title {
+  margin-top: 13px;
+}
+
+.leadership-certificate-title h1 {
+  margin: 0;
+  color: #032f5e;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(36px, 4.4vw, 57px);
+  font-weight: 700;
+  letter-spacing: 6px;
+  line-height: 1;
+}
+
+.leadership-certificate-title h3 {
+  margin: 5px 0 0;
+  color: #b38b1f;
+  font-size: clamp(13px, 1.5vw, 19px);
+  letter-spacing: 5px;
+}
+
+.leadership-certificate-title p {
+  margin: 12px 0 0;
+  color: #4b5565;
+  font-size: clamp(12px, 1.2vw, 15px);
+  font-style: italic;
+}
+
+/* ==========================================================
+   LEADER NAME
+========================================================== */
+
+.leadership-certificate-name {
+  width: 78%;
+  margin-top: 7px;
+}
+
+.leadership-certificate-name h2 {
+  margin: 0;
+  color: #032f5e;
+  font-family: "Great Vibes", "Brush Script MT", cursive;
+  font-size: clamp(38px, 4.2vw, 56px);
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+}
+
+.leadership-certificate-name-line {
+  width: 100%;
+  height: 1px;
+  margin-top: 5px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #c49b32 15%,
+    #c49b32 85%,
+    transparent
+  );
+}
+
+/* ==========================================================
+   DESCRIPTION
+========================================================== */
+
+.leadership-certificate-description {
+  width: 88%;
+  margin-top: 12px;
+}
+
+.leadership-certificate-description p {
+  margin: 0;
+  color: #3d4655;
+  font-size: clamp(11px, 1.12vw, 14px);
+  line-height: 1.65;
+}
+
+.leadership-certificate-description strong {
+  color: #032f5e;
+}
+
+/* ==========================================================
+   FOOTER
+========================================================== */
+
+.leadership-certificate-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: end;
+  width: 100%;
+  margin-top: auto;
+  padding-bottom: 7px;
+}
+
+.leadership-certificate-signature,
+.leadership-certificate-qr,
+.leadership-certificate-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  color: #032f5e;
+}
+
+/* ==========================================================
+   SIGNATURE
+========================================================== */
+
+.leadership-certificate-signature-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 43px;
+}
+
+.leadership-certificate-signature-area img {
+  max-width: 125px;
+  max-height: 43px;
+  object-fit: contain;
+}
+
+.leadership-certificate-footer-line {
+  width: 75%;
+  height: 1px;
+  margin: 4px 0 7px;
+  background: #032f5e;
+}
+
+.leadership-certificate-signature strong,
+.leadership-certificate-date strong {
+  font-size: 13px;
+}
+
+.leadership-certificate-signature span {
+  margin-top: 3px;
+  font-size: 10px;
+}
+
+/* ==========================================================
+   QR VERIFICATION
+========================================================== */
+
+.leadership-certificate-qr svg {
+  display: block;
+  width: 76px;
+  height: 76px;
+  padding: 3px;
+  background: #fff;
+}
+
+.leadership-certificate-qr span {
+  max-width: 140px;
+  margin-top: 5px;
+  color: #032f5e;
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.leadership-certificate-qr small {
+  margin-top: 3px;
+  color: #687386;
+  font-family: Arial, sans-serif;
+  font-size: 8px;
+}
+
+.leadership-certificate-qr-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border: 1px dashed #032f5e;
+  color: #032f5e;
+  font-size: 9px;
+}
+
+/* ==========================================================
+   ISSUE DATE
+========================================================== */
+
+.leadership-certificate-date-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 43px;
+  color: #032f5e;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ==========================================================
+   LOADING AND ERROR STATES
+========================================================== */
+
+.leadership-certificate-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+  padding: 30px;
+  text-align: center;
+}
+
+.leadership-certificate-state h2 {
+  margin: 15px 0 8px;
+  color: #032f5e;
+}
+
+.leadership-certificate-state p {
+  max-width: 480px;
+  color: #687386;
+  line-height: 1.6;
+}
+
+.leadership-certificate-loading-icon {
+  color: #0056a6;
+  animation: leadership-certificate-spin 1s linear infinite;
+}
+
+@keyframes leadership-certificate-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================
+   RESPONSIVE PAGE
+========================================================== */
+
+@media (max-width: 768px) {
+  .leadership-certificate-page {
+    padding: 16px;
+  }
+
+  .leadership-certificate-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .leadership-certificate-actions {
+    width: 100%;
+  }
+
+  .leadership-certificate-action {
+    flex: 1;
+  }
+}
+
+/* ==========================================================
+   PRINT ONLY THE LEADERSHIP CERTIFICATE
+========================================================== */
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 297mm !important;
+    height: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #fff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .leadership-certificate-page,
+  .leadership-certificate-page * {
+    visibility: visible !important;
+  }
+
+  .leadership-certificate-page {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 297mm !important;
+    height: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .leadership-certificate-heading {
+    display: none !important;
+  }
+
+  .leadership-certificate-preview {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 297mm !important;
+    height: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .leadership-certificate {
+    width: 297mm !important;
+    height: 210mm !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

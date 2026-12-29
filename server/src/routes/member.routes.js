@@ -15,6 +15,7 @@ import {
   uploadProfilePhoto,
   getDashboard,
   searchMembers,
+  verifyMembershipCard,
 } from "../controllers/member.controller.js";
 
 import {
@@ -22,6 +23,15 @@ import {
 } from "../utils/member.validators.js";
 
 const router = express.Router();
+
+/* ==========================================
+   PUBLIC MEMBERSHIP CARD VERIFICATION
+========================================== */
+
+router.get(
+  "/verify/:memberNumber",
+  verifyMembershipCard
+);
 
 /* ==========================================
    MEMBER DASHBOARD

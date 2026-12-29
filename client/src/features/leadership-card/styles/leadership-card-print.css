@@ -1,0 +1,102 @@
+
+.leadership-card-print-area {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 560px;
+  z-index: -1;
+}
+
+.leadership-card-print-page {
+  width: 560px;
+  height: calc(560px / 1.586);
+  margin: 0;
+  padding: 0;
+}
+
+.leadership-card-print-face {
+  position: relative;
+  width: 560px;
+  height: 100%;
+  aspect-ratio: 1.586 / 1;
+  overflow: hidden;
+  border-radius: 0;
+  background: #ffffff;
+}
+
+.leadership-card-print-face > .leadership-card-front,
+.leadership-card-print-face > .leadership-card-back {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    width: 100%;
+    height: auto;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .leadership-card-print-area,
+  .leadership-card-print-area * {
+    visibility: visible !important;
+  }
+
+  .leadership-card-print-area {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    z-index: 99999 !important;
+  }
+
+  .leadership-card-print-page {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 185mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .leadership-card-print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .leadership-card-print-face {
+    width: 180mm !important;
+    height: calc(180mm / 1.586) !important;
+    border-radius: 4mm !important;
+    overflow: hidden !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .leadership-card-print-face > .leadership-card-front,
+  .leadership-card-print-face > .leadership-card-back {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 4mm !important;
+  }
+
+  .leadership-card-page-state {
+    display: none !important;
+  }
+}

@@ -16,8 +16,6 @@ const MembershipCard = ({
   const [isFlipped, setIsFlipped] = useState(false);
 
   const handleFlip = () => {
-    console.log("Flip:", !isFlipped);
-
     setIsFlipped((prev) => !prev);
   };
 

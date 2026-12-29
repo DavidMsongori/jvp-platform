@@ -36,10 +36,14 @@ class LeadershipCardService {
 }
 
   generateVerificationUrl(code) {
+  const frontendUrl = (
+    process.env.FRONTEND_URL ||
+    process.env.CLIENT_URL ||
+    "http://localhost:5173"
+  ).replace(/\/+$/, "");
 
-    return `/api/leadership-card/verify/${code}`;
-
-  }
+  return `${frontendUrl}/leadership-card/verify/${code}`;
+}
 
   getExpiryDate(termEnd) {
 
@@ -65,93 +69,65 @@ class LeadershipCardService {
      BUILD CARD
   ===================================================== */
 
-  buildCard(leader) {
-
-    if (!this.isEligible(leader)) {
-      throw new AppError(
-        403,
-        "This leader is not eligible for a leadership card."
-      );
-    }
-
-    const verificationCode =
-      this.generateVerificationCode(leader);
-
-    return {
-
-      leader: {
-
-        id: leader._id,
-
-        memberId: leader.member?._id ?? null,
-
-        memberNumber:
-          leader.member?.memberNumber ?? null,
-
-        fullName:
-          leader.profile.fullName,
-
-        profilePhoto:
-          leader.profile.profilePhoto,
-
-        position:
-          leader.position,
-
-        category:
-          leader.category,
-
-        department:
-          leader.department,
-
-        scope:
-          leader.scope,
-
-        county:
-          leader.county,
-
-        constituency:
-          leader.constituency,
-
-        ward:
-          leader.ward,
-
-        termStart:
-          leader.termStart,
-
-        termEnd:
-          leader.termEnd,
-
-      },
-
-      card: {
-
-        verificationCode,
-
-        verificationUrl:
-          this.generateVerificationUrl(
-            verificationCode
-          ),
-
-        issuedAt:
-          leader.activatedAt ??
-          leader.createdAt,
-
-        expiresAt:
-          this.getExpiryDate(
-            leader.termEnd
-          ),
-
-        status:
-          leader.status,
-
-        verified:
-          leader.verified,
-
-      },
-
-    };
-
+ 
+buildCard(leader) {
+  if (!this.isEligible(leader)) {
+    throw new AppError(
+      403,
+      "This leader is not eligible for a leadership card."
+    );
   }
+
+  const verificationCode =
+    this.generateVerificationCode(leader);
+
+  return {
+    leader: {
+      id: leader._id,
+
+      memberId: leader.member?._id ?? null,
+      memberNumber: leader.member?.memberNumber ?? null,
+
+      fullName: leader.profile.fullName,
+      profilePhoto: leader.profile.profilePhoto,
+
+      position: leader.position,
+      officeDisplayTitle:
+        leader.officeDisplayTitle || leader.position,
+
+      category: leader.category,
+      department: leader.department,
+      portfolioTitle: leader.portfolioTitle,
+
+      level: leader.level,
+      scope: leader.scope,
+      appointmentType: leader.appointmentType,
+
+      county: leader.county,
+      constituency: leader.constituency,
+      ward: leader.ward,
+
+      termStart: leader.termStart,
+      termEnd: leader.termEnd,
+    },
+
+    card: {
+      verificationCode,
+
+      verificationUrl:
+        this.generateVerificationUrl(verificationCode),
+
+      issuedAt:
+        leader.activatedAt ?? leader.createdAt,
+
+      expiresAt: this.getExpiryDate(leader.termEnd),
+
+      status: leader.status,
+      verified: leader.verified,
+    },
+  };
+}
+
 
   /* =====================================================
      GET CARD BY LEADER ID
@@ -245,50 +221,37 @@ class LeadershipCardService {
      PUBLIC CARD
   ===================================================== */
 
-  async getPublicLeadershipCard(code) {
+ async getPublicLeadershipCard(code) {
+  const result = await this.verifyLeadershipCard(code);
+  const leader = result.card.leader;
 
-    const result =
-      await this.verifyLeadershipCard(code);
+  return {
+    verified: result.verified,
 
-    return {
-      verified: result.verified,
+    leader: {
+      fullName: leader.fullName,
+      profilePhoto: leader.profilePhoto,
+      position: leader.position,
+      officeDisplayTitle: leader.officeDisplayTitle,
+      category: leader.category,
+      department: leader.department,
+      level: leader.level,
+      scope: leader.scope,
+      appointmentType: leader.appointmentType,
+      county: leader.county,
+      constituency: leader.constituency,
+      ward: leader.ward,
+      termStart: leader.termStart,
+      termEnd: leader.termEnd,
+    },
 
-      leader: {
-        fullName:
-          result.card.leader.fullName,
-
-        position:
-          result.card.leader.position,
-
-        category:
-          result.card.leader.category,
-
-        department:
-          result.card.leader.department,
-
-        scope:
-          result.card.leader.scope,
-
-        county:
-          result.card.leader.county,
-
-        profilePhoto:
-          result.card.leader.profilePhoto,
-      },
-
-      card: {
-        verificationCode:
-          result.card.card.verificationCode,
-
-        issuedAt:
-          result.card.card.issuedAt,
-
-        expiresAt:
-          result.card.card.expiresAt,
-      },
-    };
-
-  }
+    card: {
+      verificationCode: result.card.card.verificationCode,
+      issuedAt: result.card.card.issuedAt,
+      expiresAt: result.card.card.expiresAt,
+    },
+  };
+}
 
   /* =====================================================
      REBUILD CARD

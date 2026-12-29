@@ -1,0 +1,59 @@
+
+.leadership-card-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.leadership-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 43px;
+  padding: 0 18px;
+  border: 1px solid #d5dee8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #032F5E;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.leadership-action-btn:hover:not(:disabled) {
+  background: #f1f5f9;
+  transform: translateY(-1px);
+}
+
+.leadership-action-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.leadership-action-primary {
+  border-color: #032F5E;
+  background: #032F5E;
+  color: #ffffff;
+}
+
+.leadership-action-primary:hover:not(:disabled) {
+  background: #06477f;
+}
+
+.leadership-refresh-spinning {
+  animation: leadership-card-spin 0.8s linear infinite;
+}
+
+@media (max-width: 500px) {
+  .leadership-card-actions {
+    flex-direction: column;
+  }
+
+  .leadership-action-btn {
+    width: 100%;
+  }
+}

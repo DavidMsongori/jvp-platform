@@ -230,36 +230,51 @@ export const getDashboard = async (
    SEARCH MEMBERS
 ========================================================== */
 
-export const searchMembers = async (
 
-  req,
-
-  res,
-
-  next
-
-) => {
-
+export const searchMembers = async (req, res, next) => {
   try {
+    const query = req.query.q || req.query.search || "";
 
-    const { q = "" } = req.query;
-
-    const members = await memberService.searchMembers(q);
+    const members = await memberService.searchMembers(query);
 
     return res.status(200).json({
-
       success: true,
-
       message: "Members retrieved successfully.",
-
       data: members,
-
     });
-
   } catch (error) {
-
     next(error);
-
   }
-
 };
+
+
+/* ==========================================================
+   PUBLIC MEMBERSHIP CARD VERIFICATION
+========================================================== */
+
+export const verifyMembershipCard = async (req, res, next) => {
+  try {
+    const member = await memberService.verifyMembershipCard(
+      req.params.memberNumber
+    );
+
+    if (!member) {
+      return res.status(404).json({
+        success: false,
+        message: "Membership record not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: member.isValid
+        ? "Membership verified successfully."
+        : "This membership is not currently active.",
+      data: member,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+

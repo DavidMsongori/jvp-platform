@@ -1,9 +1,8 @@
-import {
-  ShieldCheck,
-  CalendarDays,
-  MapPin,
-  CreditCard,
-} from "lucide-react";
+
+import { useState } from "react";
+import { ShieldCheck } from "lucide-react";
+
+import jvpLogo from "../../../assets/images/jvp-logo.png";
 
 const CardFront = ({
   profile,
@@ -13,104 +12,186 @@ const CardFront = ({
   joinedDate,
 }) => {
   const photo = profile?.profilePhoto;
-  const county = profile?.county || "Coast Region";
+
+  const county = profile?.county || "Not specified";
+
+  const constituency =
+    profile?.constituency ||
+    profile?.constituencyName ||
+    "Not specified";
 
   const status =
     membershipStatus
       ?.replace(/_/g, " ")
-      .replace(/\b\w/g, (c) => c.toUpperCase()) ||
-    "Active Member";
+      .replace(/\b\w/g, (character) => character.toUpperCase()) ||
+    "Not specified";
+
+  const isActive = membershipStatus === "active";
 
   const initials = fullName
     ? fullName
-        .split(" ")
+        .trim()
+        .split(/\s+/)
         .map((name) => name[0])
         .join("")
         .substring(0, 2)
         .toUpperCase()
     : "JV";
 
+  const [photoError, setPhotoError] = useState(false);
+
   return (
     <div className="card-front">
-      {/* ===========================
-          BACKGROUND DECORATION
-      =========================== */}
 
-      <div className="card-glow" />
-      <div className="card-wave card-wave-one" />
-      <div className="card-wave card-wave-two" />
+      {/* =====================================
+          TOP NAVY ORGANIZATION HEADER
+      ===================================== */}
 
-      {/* ===========================
-          HEADER
-      =========================== */}
+      <div className="card-front-header">
 
-      <div className="card-header">
-
-        <div className="brand">
-
-          <div className="brand-logo">
-            JVP
-          </div>
-
-          <div>
-            <h4>JVP CONNECT</h4>
-            <span>Digital Membership</span>
-          </div>
-
+        <div className="card-front-logo">
+          <img
+            src={jvpLogo}
+            alt="JVP Logo"
+          />
         </div>
 
-        <div className="verification-badge">
+        <div className="card-front-brand">
+          <h2>Jumuiya ya Vijana wa Pwani</h2>
+          <h3>MEMBERSHIP CARD</h3>
+        </div>
 
-          <ShieldCheck size={18} />
-
-          VERIFIED
-
+        <div className="card-front-shield">
+          <ShieldCheck size={22} />
         </div>
 
       </div>
 
-      {/* ===========================
-          BODY
-      =========================== */}
+      {/* =====================================
+          TOP YELLOW DIVIDER
+      ===================================== */}
 
-      <div className="card-body">
+      <div className="card-front-yellow-line" />
 
-        <div className="member-photo">
+      {/* =====================================
+          WHITE MEMBER INFORMATION SECTION
+      ===================================== */}
 
-          {photo ? (
+      <div className="card-front-content">
 
+        {/* MEMBER PORTRAIT */}
+
+        <div className="card-front-photo">
+
+          {photo && !photoError ? (
             <img
               src={photo}
-              alt={fullName}
+              alt={fullName || "JVP Member"}
+              onError={() => setPhotoError(true)}
+              crossOrigin="anonymous"
             />
-
           ) : (
-
-            <div className="member-initials">
-
+            <div className="card-front-initials">
               {initials}
-
             </div>
-
           )}
 
         </div>
 
-        <div className="member-details">
+        {/* MEMBER INFORMATION */}
 
-          <h2>{fullName}</h2>
+        <div className="card-front-information">
 
-          <div className="member-status">
+          {/* MEMBER NAME */}
 
-            {status}
+          <div className="front-member-identity">
+
+            <h4>
+              {fullName || "JVP Member"}
+            </h4>
+
+            <span className="front-member-category">
+              MEMBER
+            </span>
 
           </div>
 
-          <div className="member-number">
+          {/* MEMBER NUMBER AND DATE ISSUED */}
 
-            <CreditCard size={15} />
+          <div className="front-info-grid">
 
-            <span>{memberNumber}</span>
+            <div className="front-info-item">
+
+              <span className="front-info-label">
+                MEMBER NUMBER
+              </span>
+
+              <strong>
+                {memberNumber || "Not assigned"}
+              </strong>
+
+            </div>
+
+            <div className="front-info-item">
+
+              <span className="front-info-label">
+                DATE ISSUED
+              </span>
+
+              <strong>
+                {joinedDate || "-"}
+              </strong>
+
+            </div>
+
+          </div>
+
+          {/* COUNTY AND CONSTITUENCY */}
+
+          <div className="front-info-grid">
+
+            <div className="front-info-item">
+
+              <span className="front-info-label">
+                COUNTY
+              </span>
+
+              <strong>
+                {county}
+              </strong>
+
+            </div>
+
+            <div className="front-info-item">
+
+              <span className="front-info-label">
+                CONSTITUENCY
+              </span>
+
+              <strong>
+                {constituency}
+              </strong>
+
+            </div>
+
+          </div>
+
+          {/* MEMBERSHIP STATUS */}
+
+          <div className="front-status-section">
+
+            <span className="front-info-label">
+              MEMBERSHIP STATUS
+            </span>
+
+            <span
+              className={`front-status-badge ${
+                isActive ? "active" : "inactive"
+              }`}
+            >
+              <span className="front-status-dot" />
+              {status}
+            </span>
 
           </div>
 
@@ -118,68 +199,11 @@ const CardFront = ({
 
       </div>
 
-      {/* ===========================
-          FOOTER
-      =========================== */}
+      {/* =====================================
+          BOTTOM YELLOW BORDER
+      ===================================== */}
 
-      <div className="card-footer">
-
-        <div className="card-info">
-
-          <span className="label">
-
-            COUNTY
-
-          </span>
-
-          <div className="value">
-
-            <MapPin size={15} />
-
-            {county}
-
-          </div>
-
-        </div>
-
-        <div className="card-info">
-
-          <span className="label">
-
-            MEMBER SINCE
-
-          </span>
-
-          <div className="value">
-
-            <CalendarDays size={15} />
-
-            {joinedDate}
-
-          </div>
-
-        </div>
-
-        <div className="card-chip">
-
-          <div className="chip-line" />
-          <div className="chip-line" />
-          <div className="chip-line" />
-          <div className="chip-line" />
-
-        </div>
-
-      </div>
-
-      {/* ===========================
-          WATERMARK
-      =========================== */}
-
-      <div className="card-watermark">
-
-        JVP
-
-      </div>
+      <div className="card-front-bottom-line" />
 
     </div>
   );

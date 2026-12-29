@@ -52,6 +52,10 @@ import AwardVoting from "../pages/awards/AwardVoting";
 import PublicAwardResults from "../pages/awards/PublicAwardResults";
 import PublicElection from "../pages/elections/PublicElection";
 import ElectionDetails from "../pages/elections/ElectionDetails";
+import VerifyMembership from "../pages/membership/VerifyMembership";
+import VerifyLeadershipCard from "../pages/leadership/VerifyLeadershipCard";
+
+
 
 
 /* ==========================================
@@ -115,6 +119,7 @@ import LeadershipCommittees from "../pages/leadership/LeadershipCommittees";
 import LeadershipAnalytics from "../pages/leadership/LeadershipAnalytics";
 import LeadershipSettings from "../pages/leadership/LeadershipSettings";
 import LeadershipMeetingDetails from "../pages/LeadershipMeetingDetails";
+import LeadershipCertificate from "../pages/leadership/LeadershipCertificate";
 
 /* ==========================================
    ADMIN LAYOUT & PAGES
@@ -202,6 +207,7 @@ function AppRoutes() {
         <Route  path="/news/:slug" element={<NewsArticle />} />  
 
         <Route path="/membership" element={<Membership />}  />
+        <Route path="/verify/:memberNumber" element={<VerifyMembership />} />
         <Route path="/leadership" element={<Leadership />} />
         <Route path="/leadership/advisors" element={<AdvisorsDirectory />} />
         <Route path="/leadership/president" element={<PresidentPage />}/>  
@@ -233,6 +239,11 @@ function AppRoutes() {
         <Route path="/summit/poster/status" element={<SummitPosterStatus />} />
         <Route path="/summit/exhibitor-register"  element={<ExhibitorRegistration />}  />
         <Route path="/contact" element={<Contact />} />
+
+        <Route  path="/leadership-card/verify/:code" element={<VerifyLeadershipCard />} />
+
+        
+        
 
         {/* =====================================
             AUTHENTICATION
@@ -439,6 +450,11 @@ function AppRoutes() {
             path="card"
             element={<LeadershipCard />}
           />
+
+          <Route
+  path="certificate"
+  element={<LeadershipCertificate />}
+/>
 
           <Route
             path="members"

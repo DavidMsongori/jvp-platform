@@ -1,0 +1,332 @@
+
+/* ==========================================================
+   LEADERSHIP CARD BACK
+========================================================== */
+
+.leadership-card-back {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  aspect-ratio: 1.586 / 1;
+
+  overflow: hidden;
+  box-sizing: border-box;
+
+  color: #032F5E;
+  background: #ffffff;
+
+  border: 1px solid #e1e6ed;
+  border-radius: 15px;
+
+  box-shadow: 0 12px 30px rgba(3, 47, 94, 0.12);
+
+  font-family: Arial, sans-serif;
+}
+
+/* ==========================================================
+   SMALL WHITE TOP SECTION
+========================================================== */
+
+.leadership-card-back-top {
+  width: 100%;
+  height: 15px;
+
+  flex-shrink: 0;
+
+  background: #ffffff;
+}
+
+/* ==========================================================
+   THICK NAVY BLUE SEPARATOR
+========================================================== */
+
+.leadership-card-back-navy-line {
+  width: 100%;
+  height: 40px;
+
+  flex-shrink: 0;
+
+  background: #032F5E;
+}
+
+/* ==========================================================
+   MAIN WHITE CONTENT
+========================================================== */
+
+.leadership-card-back-content {
+  display: flex;
+  align-items: center;
+
+  flex: 1;
+  min-height: 0;
+
+  gap: 22px;
+
+  padding: 17px 24px 14px;
+
+  box-sizing: border-box;
+
+  background: #ffffff;
+}
+
+/* ==========================================================
+   LEFT: QR CODE SECTION
+========================================================== */
+
+.leadership-card-qr-section {
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 34%;
+  flex-shrink: 0;
+
+  text-align: center;
+}
+
+.leadership-card-qr-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 7px;
+
+  background: #ffffff;
+
+  border: 1px solid #dce3eb;
+  border-radius: 8px;
+
+  box-sizing: border-box;
+}
+
+.leadership-card-qr-section > p {
+  margin: 8px 0 0;
+
+  color: #032F5E;
+
+  font-size: 9px;
+  font-weight: 900;
+
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+/* ==========================================================
+   RIGHT: INFORMATION SECTION
+========================================================== */
+
+.leadership-card-back-information {
+  display: flex;
+  flex-direction: column;
+
+  justify-content: center;
+
+  flex: 1;
+  min-width: 0;
+}
+
+/* ==========================================================
+   VERIFICATION CODE + CARD EXPIRY
+========================================================== */
+
+.leadership-card-back-details {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 12px;
+
+  width: 100%;
+
+  margin-bottom: 15px;
+}
+
+.leadership-card-back-detail {
+  display: flex;
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 6px;
+
+  min-width: 0;
+}
+
+.leadership-card-back-detail svg {
+  flex-shrink: 0;
+
+  color: #b58a20;
+}
+
+.leadership-card-back-detail span {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+}
+
+.leadership-card-back-detail small {
+  color: #64748b;
+
+  font-size: 7px;
+  font-weight: 800;
+
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+}
+
+.leadership-card-back-detail strong {
+  margin-top: 4px;
+
+  color: #032F5E;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  line-height: 1.35;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   OFFICIAL IDENTIFICATION STATEMENT
+========================================================== */
+
+.leadership-card-official-statement {
+  width: 100%;
+
+  padding-top: 11px;
+
+  border-top: 1px solid #dce3eb;
+}
+
+.leadership-card-official-statement p {
+  margin: 0;
+
+  color: #475569;
+
+  font-size: 8px;
+  font-weight: 500;
+
+  line-height: 1.55;
+
+  text-align: left;
+}
+
+/* ==========================================================
+   THICK YELLOW WEBSITE FOOTER
+========================================================== */
+
+.leadership-card-back-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 27px;
+
+  flex-shrink: 0;
+
+  padding: 5px 12px;
+
+  box-sizing: border-box;
+
+  color: #032F5E;
+  background: #F4C542;
+
+  font-size: 10px;
+  font-weight: 900;
+
+  letter-spacing: 0.6px;
+  text-align: center;
+}
+
+/* ==========================================================
+   RESPONSIVE ADJUSTMENTS
+========================================================== */
+
+@media (max-width: 600px) {
+
+  .leadership-card-back-top {
+    height: 11px;
+  }
+
+  .leadership-card-back-navy-line {
+    height: 10px;
+  }
+
+  .leadership-card-back-content {
+    gap: 12px;
+
+    padding: 12px 13px 10px;
+  }
+
+  .leadership-card-qr-section {
+    width: 34%;
+  }
+
+  .leadership-card-qr-box {
+    padding: 5px;
+  }
+
+  .leadership-card-qr-section > p {
+    font-size: 7px;
+    letter-spacing: 0.5px;
+  }
+
+  .leadership-card-back-details {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .leadership-card-back-detail {
+    gap: 4px;
+  }
+
+  .leadership-card-back-detail svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .leadership-card-back-detail small {
+    font-size: 6px;
+  }
+
+  .leadership-card-back-detail strong {
+    font-size: 8px;
+  }
+
+  .leadership-card-official-statement {
+    padding-top: 8px;
+  }
+
+  .leadership-card-official-statement p {
+    font-size: 6.5px;
+    line-height: 1.4;
+  }
+
+  .leadership-card-back-footer {
+    min-height: 23px;
+
+    font-size: 8px;
+    letter-spacing: 0.3px;
+  }
+
+}
+
+/* ==========================================================
+   REDUCED MOTION
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .leadership-card-back {
+    scroll-behavior: auto;
+  }
+
+}

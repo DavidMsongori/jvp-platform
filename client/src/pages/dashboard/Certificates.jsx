@@ -1,9 +1,8 @@
+
+import MembershipCertificate from "../../features/membership-certificate/MembershipCertificate";
+
 function Certificates() {
-  return (
-    <div>
-      <h1>Certificates</h1>
-    </div>
-  );
+  return <MembershipCertificate />;
 }
 
 export default Certificates;

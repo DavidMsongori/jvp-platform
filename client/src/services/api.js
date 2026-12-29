@@ -1,4 +1,3 @@
-
 import axios from "axios";
 
 /* ==========================================
@@ -18,8 +17,8 @@ api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
 
-    // Preserve an explicitly supplied Authorization header.
-    // This is important for dedicated Awards Voting JWTs.
+    // Preserve explicitly supplied Authorization headers.
+    // Awards Voting may use its own dedicated JWT.
     if (!config.headers.Authorization && token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -42,15 +41,15 @@ api.interceptors.response.use(
     const authorizationHeader =
       error.config?.headers?.Authorization || "";
 
+    const normalToken = localStorage.getItem("token");
+
     const isAwardVotingRequest =
       authorizationHeader !== "" &&
-      authorizationHeader !== `Bearer ${localStorage.getItem("token")}`;
+      authorizationHeader !== `Bearer ${normalToken}`;
 
-    // Do not destroy the normal member session when a dedicated
-    // Awards Voting JWT expires or becomes invalid.
+    // Only clear the normal session when its own token fails.
     if (status === 401 && !isAwardVotingRequest) {
       localStorage.removeItem("token");
-      localStorage.removeItem("user");
       localStorage.removeItem("member");
     }
 
@@ -59,9 +58,7 @@ api.interceptors.response.use(
     }
 
     if (status >= 500) {
-      console.error(
-        "Server error. Please try again later."
-      );
+      console.error("Server error. Please try again later.");
     }
 
     return Promise.reject(error);

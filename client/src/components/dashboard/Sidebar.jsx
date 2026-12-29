@@ -9,6 +9,7 @@ import {
   LogOut,
   Shield,
   X,
+  Award,
   Vote,
 } from "lucide-react";
 
@@ -56,6 +57,11 @@ const Sidebar = ({
       name: "Membership Card",
       icon: CreditCard,
       path: "/dashboard/membership-card",
+    },
+    {
+      name: "Membership Certificate",
+      icon:  Award, 
+      path: "/dashboard/certificates",
     },
     {
       name: "Events",

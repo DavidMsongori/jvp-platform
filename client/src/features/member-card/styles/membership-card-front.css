@@ -1,415 +1,501 @@
+
 /* ==========================================================
-   CARD FRONT
+   JVP MEMBERSHIP CARD FRONT
+   Standard ID-1 dimensions: 1.586:1
 ========================================================== */
+
+.card-front,
+.card-front * {
+  box-sizing: border-box;
+}
 
 .card-front {
   position: relative;
   width: 100%;
   height: 100%;
+
+  display: grid;
+  grid-template-rows: 76px 5px minmax(0, 1fr) 5px;
+
+  overflow: hidden;
+  border-radius: inherit;
+
+  background: #ffffff;
+  color: #032f5e;
+
+  font-family: inherit;
+}
+
+/* ==========================================================
+   NAVY HEADER
+========================================================== */
+
+.card-front-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  width: 100%;
+  min-width: 0;
+  padding: 10px 20px;
+
+  background: #032f5e;
+  color: #ffffff;
+}
+
+/* ==========================================================
+   JVP LOGO
+========================================================== */
+
+.card-front-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  width: 55px;
+  height: 55px;
+
+  padding: 5px;
+
   overflow: hidden;
 
+  border-radius: 13px;
+  background: #ffffff;
+
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+}
+
+.card-front-logo img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+}
+
+/* ==========================================================
+   ORGANIZATION NAME
+========================================================== */
+
+.card-front-brand {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-front-brand h2 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: clamp(13px, 2.2vw, 19px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.005em;
+}
+
+.card-front-brand h3 {
+  margin: 5px 0 0;
+
+  color: #f4c542;
+
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+/* ==========================================================
+   HEADER SHIELD
+========================================================== */
+
+.card-front-shield {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  color: #f4c542;
+}
+
+/* ==========================================================
+   TOP YELLOW DIVIDER
+========================================================== */
+
+.card-front-yellow-line {
+  width: 100%;
+  height: 5px;
+
+  background: #f4c542;
+}
+
+/* ==========================================================
+   MAIN WHITE CONTENT
+========================================================== */
+
+.card-front-content {
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr);
+  align-items: stretch;
+
+  gap: 18px;
+
+  min-width: 0;
+  min-height: 0;
+
+  padding: 14px 18px;
+
+  background: #ffffff;
+}
+
+/* ==========================================================
+   MEMBER PORTRAIT
+========================================================== */
+
+.card-front-photo {
+  position: relative;
+
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+
+  border: 2px solid #dce4ed;
+  border-radius: 9px;
+
+  background: #edf2f7;
+}
+
+.card-front-photo img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center top;
+}
+
+.card-front-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  background: linear-gradient(
+    145deg,
+    #032f5e,
+    #0056a6
+  );
+
+  color: #ffffff;
+
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* ==========================================================
+   RIGHT INFORMATION COLUMN
+========================================================== */
+
+.card-front-information {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 
-  padding: 2rem;
+  min-width: 0;
+  min-height: 0;
 
-  border-radius: 24px;
-
-  background:
-    radial-gradient(circle at top right,
-      rgba(255,255,255,.18),
-      transparent 35%),
-    linear-gradient(
-      145deg,
-      #003366 0%,
-      #0056b3 45%,
-      #0d6efd 100%
-    );
-
-  color: #fff;
+  gap: 8px;
 }
 
 /* ==========================================================
-   BACKGROUND DECORATIONS
+   MEMBER IDENTITY
 ========================================================== */
 
-.card-glow{
-  position:absolute;
-  width:280px;
-  height:280px;
+.front-member-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 
-  top:-140px;
-  right:-120px;
+  min-width: 0;
 
-  border-radius:50%;
+  padding-bottom: 7px;
 
-  background:rgba(255,255,255,.10);
-
-  filter:blur(40px);
+  border-bottom: 1px solid #dce4ed;
 }
 
-.card-wave{
-  position:absolute;
+.front-member-identity h4 {
+  margin: 0;
 
-  border-radius:50%;
+  color: #032f5e;
 
-  border:1px solid rgba(255,255,255,.08);
+  font-size: clamp(14px, 2.1vw, 20px);
+  font-weight: 800;
+  line-height: 1.2;
+
+  overflow-wrap: anywhere;
 }
 
-.card-wave-one{
+.front-member-category {
+  color: #64748b;
 
-  width:520px;
-  height:520px;
-
-  bottom:-360px;
-  left:-220px;
-}
-
-.card-wave-two{
-
-  width:700px;
-  height:700px;
-
-  bottom:-500px;
-  right:-350px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
 }
 
 /* ==========================================================
-   HEADER
+   TWO-COLUMN INFORMATION ROWS
 ========================================================== */
 
-.card-header{
+.front-info-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 
-  position:relative;
+  gap: 10px;
 
-  z-index:2;
-
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
+  min-width: 0;
 }
 
-.brand{
+.front-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 
-  display:flex;
-  align-items:center;
-  gap:1rem;
+  min-width: 0;
 }
 
-.brand-logo{
+.front-info-label {
+  display: block;
 
-  width:56px;
-  height:56px;
+  color: #64748b;
 
-  border-radius:16px;
-
-  display:flex;
-  justify-content:center;
-  align-items:center;
-
-  font-weight:700;
-  font-size:1.15rem;
-
-  background:rgba(255,255,255,.16);
-
-  backdrop-filter:blur(12px);
-
-  border:1px solid rgba(255,255,255,.18);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
 }
 
-.brand h4{
+.front-info-item strong {
+  display: block;
 
-  margin:0;
+  color: #032f5e;
 
-  font-size:1.05rem;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
 
-  letter-spacing:.12em;
-}
-
-.brand span{
-
-  opacity:.75;
-
-  font-size:.8rem;
-}
-
-.verification-badge{
-
-  display:flex;
-  align-items:center;
-  gap:.45rem;
-
-  padding:.55rem .9rem;
-
-  border-radius:999px;
-
-  background:rgba(40,167,69,.18);
-
-  border:1px solid rgba(40,167,69,.45);
-
-  backdrop-filter:blur(10px);
-
-  font-size:.78rem;
-
-  font-weight:600;
+  overflow-wrap: anywhere;
 }
 
 /* ==========================================================
-   BODY
+   MEMBERSHIP STATUS
 ========================================================== */
 
-.card-body{
+.front-status-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
 
-  position:relative;
+  padding-top: 6px;
 
-  z-index:2;
-
-  display:flex;
-  align-items:center;
-
-  gap:1.75rem;
+  border-top: 1px solid #dce4ed;
 }
 
-.member-photo{
+.front-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 
-  width:110px;
-  height:110px;
+  padding: 5px 11px;
 
-  border-radius:50%;
+  border-radius: 20px;
 
-  overflow:hidden;
-
-  border:4px solid rgba(255,255,255,.25);
-
-  background:rgba(255,255,255,.15);
-
-  flex-shrink:0;
-
-  box-shadow:0 15px 35px rgba(0,0,0,.25);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.member-photo img{
-
-  width:100%;
-  height:100%;
-
-  object-fit:cover;
+.front-status-badge.active {
+  color: #087443;
+  background: #e4f6ed;
+  border: 1px solid #b7e5cc;
 }
 
-.member-initials{
-
-  width:100%;
-  height:100%;
-
-  display:flex;
-  justify-content:center;
-  align-items:center;
-
-  font-size:2.3rem;
-  font-weight:700;
+.front-status-badge.inactive {
+  color: #a33a32;
+  background: #fff0ed;
+  border: 1px solid #f2c8c2;
 }
 
-.member-details{
+.front-status-dot {
+  width: 7px;
+  height: 7px;
 
-  flex:1;
-}
+  flex-shrink: 0;
 
-.member-details h2{
-
-  margin:0 0 .5rem;
-
-  font-size:1.85rem;
-
-  font-weight:700;
-
-  line-height:1.2;
-}
-
-.member-status{
-
-  display:inline-flex;
-
-  padding:.45rem .9rem;
-
-  border-radius:999px;
-
-  background:rgba(255,255,255,.18);
-
-  backdrop-filter:blur(12px);
-
-  font-size:.82rem;
-
-  font-weight:600;
-
-  margin-bottom:1rem;
-}
-
-.member-number{
-
-  display:flex;
-  align-items:center;
-
-  gap:.6rem;
-
-  opacity:.95;
-
-  font-size:.95rem;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 /* ==========================================================
-   FOOTER
+   BOTTOM YELLOW LINE
 ========================================================== */
 
-.card-footer{
+.card-front-bottom-line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
 
-  position:relative;
+  width: 100%;
+  height: 8px;
 
-  z-index:2;
-
-  display:grid;
-
-  grid-template-columns:1fr 1fr auto;
-
-  gap:1.5rem;
-
-  align-items:end;
-}
-
-.card-info{
-
-  display:flex;
-  flex-direction:column;
-}
-
-.card-info .label{
-
-  font-size:.7rem;
-
-  letter-spacing:.15em;
-
-  opacity:.7;
-
-  margin-bottom:.4rem;
-}
-
-.card-info .value{
-
-  display:flex;
-  align-items:center;
-
-  gap:.45rem;
-
-  font-size:.95rem;
-
-  font-weight:500;
+  background: #f4c542;
 }
 
 /* ==========================================================
-   EMV CHIP
+   TABLET
 ========================================================== */
 
-.card-chip{
+@media (max-width: 768px) {
+  .card-front {
+    grid-template-rows: 68px 4px minmax(0, 1fr) 4px;
+  }
 
-  width:72px;
-  height:56px;
+  .card-front-header {
+    gap: 11px;
+    padding: 8px 14px;
+  }
 
-  border-radius:12px;
+  .card-front-logo {
+    width: 48px;
+    height: 48px;
+  }
 
-  background:linear-gradient(
-      145deg,
-      #f8d66d,
-      #d9a631
-  );
+  .card-front-content {
+    gap: 12px;
+    padding: 11px 13px;
+  }
 
-  display:grid;
+  .card-front-information {
+    gap: 6px;
+  }
 
-  grid-template-columns:repeat(2,1fr);
-
-  gap:4px;
-
-  padding:7px;
-
-  box-shadow:
-    inset 0 2px 4px rgba(255,255,255,.45),
-    inset 0 -2px 4px rgba(0,0,0,.15);
-}
-
-.chip-line{
-
-  border:1px solid rgba(90,60,0,.35);
-
-  border-radius:4px;
+  .front-info-grid {
+    gap: 7px;
+  }
 }
 
 /* ==========================================================
-   WATERMARK
+   SMALL MOBILE
 ========================================================== */
 
-.card-watermark{
+@media (max-width: 420px) {
+  .card-front {
+    grid-template-rows: 58px 3px minmax(0, 1fr) 3px;
+  }
 
-  position:absolute;
+  .card-front-header {
+    gap: 8px;
+    padding: 6px 10px;
+  }
 
-  right:-25px;
-  bottom:-35px;
+  .card-front-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    padding: 4px;
+  }
 
-  font-size:9rem;
+  .card-front-brand h2 {
+    font-size: 11px;
+  }
 
-  font-weight:800;
+  .card-front-brand h3 {
+    margin-top: 3px;
+    font-size: 8px;
+  }
 
-  color:rgba(255,255,255,.05);
+  .card-front-shield svg {
+    width: 17px;
+    height: 17px;
+  }
 
-  letter-spacing:.2em;
+  .card-front-content {
+    grid-template-columns: 32% minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+  }
 
-  user-select:none;
+  .card-front-photo {
+    border-radius: 6px;
+  }
 
-  pointer-events:none;
+  .card-front-information {
+    gap: 5px;
+  }
+
+  .front-member-identity {
+    gap: 3px;
+    padding-bottom: 5px;
+  }
+
+  .front-member-identity h4 {
+    font-size: 12px;
+  }
+
+  .front-member-category {
+    font-size: 7px;
+  }
+
+  .front-info-grid {
+    gap: 5px;
+  }
+
+  .front-info-item {
+    gap: 3px;
+  }
+
+  .front-info-label {
+    font-size: 6px;
+  }
+
+  .front-info-item strong {
+    font-size: 8px;
+  }
+
+  .front-status-section {
+    gap: 3px;
+    padding-top: 4px;
+  }
+
+  .front-status-badge {
+    padding: 4px 7px;
+    font-size: 7px;
+  }
+
+  .front-status-dot {
+    width: 5px;
+    height: 5px;
+  }
 }
 
-
-
 /* ==========================================================
-   RESPONSIVE
+   ACCESSIBILITY
 ========================================================== */
 
-@media (max-width:768px){
-
-  .card-front{
-
-    padding:1.35rem;
+@media (prefers-reduced-motion: reduce) {
+  .card-front * {
+    scroll-behavior: auto;
   }
-
-  .card-body{
-
-    gap:1rem;
-  }
-
-  .member-photo{
-
-    width:80px;
-    height:80px;
-  }
-
-  .member-details h2{
-
-    font-size:1.35rem;
-  }
-
-  .card-footer{
-
-    grid-template-columns:1fr;
-
-    gap:1rem;
-  }
-
-  .card-chip{
-
-    justify-self:start;
-  }
-
-  .verification-badge{
-
-    display:none;
-  }
-
 }

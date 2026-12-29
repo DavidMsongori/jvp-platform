@@ -1,178 +1,73 @@
 import QRCode from "react-qr-code";
-import {
-  ShieldCheck,
-  Globe,
-  ScanLine,
-} from "lucide-react";
+import signature from "../../../assets/images/signature.png";
 
-const CardBack = ({
-  profile,
-  fullName,
-  memberNumber,
-  membershipStatus,
-}) => {
-  const verificationUrl =
-    memberNumber
-      ? `https://jumuiyapwani.org/verify/${encodeURIComponent(
-          memberNumber
-        )}`
-      : "https://jumuiyapwani.org";
-
-  const status =
-    membershipStatus
-      ?.replace(/_/g, " ")
-      .replace(/\b\w/g, (c) => c.toUpperCase()) ||
-    "Active Member";
+const CardBack = ({ memberNumber }) => {
+  const verificationUrl = memberNumber
+    ? `${window.location.origin}/verify/${encodeURIComponent(memberNumber)}`
+    : `${window.location.origin}/membership`;
 
   return (
     <div className="card-back">
+      <div className="card-back-top-strip" />
 
-      {/* ==========================
-          Background Decoration
-      ========================== */}
+      {/* Plain navy band */}
+      <div className="card-back-navy-band" />
 
-      <div className="card-back-glow" />
+      <div className="card-back-content">
+        {/* Left: QR code and number only */}
+        <section className="card-back-qr-section">
+          <div className="card-back-qr-container">
+            <QRCode
+              value={verificationUrl}
+              size={190}
+              bgColor="#ffffff"
+              fgColor="#032f5e"
+              level="H"
+            />
+          </div>
 
-      {/* ==========================
-          Header
-      ========================== */}
+          <div className="card-back-member-number">
+            <strong>{memberNumber || "Not assigned"}</strong>
+          </div>
+        </section>
 
-      <div className="card-back-header">
+        {/* Right: Identification and signature */}
+        <section className="card-back-official-section">
+          <h3>Official Identification</h3>
 
-        <div>
+          <p className="card-back-identification-text">
+            This card identifies the holder as a member of the Jumuiya ya
+            Vijana wa Pwani. Scan the QR code with any phone camera to
+            confirm it is genuine and active.
+          </p>
 
-          <h3>JVP CONNECT</h3>
+          <p className="card-back-property-text">
+            Property of the Jumuiya ya Vijana wa Pwani. Not transferable.
+            Must be produced on request at Council events. If found, please
+            return to the JVP Secretariat Offices Across Coast.
+          </p>
 
-          <span>
-            Digital Membership Verification
-          </span>
+          <div className="card-back-signature-area">
+            <div className="card-back-signature-image">
+              <img
+                src={signature}
+                alt="President's signature"
+              />
+            </div>
 
-        </div>
+            <div className="card-back-signature-line" />
 
-        <ShieldCheck size={24} />
-
+            <span className="card-back-signature-label">
+              President's Authorized Signature
+            </span>
+          </div>
+        </section>
       </div>
 
-      {/* ==========================
-          QR Section
-      ========================== */}
-
-      <div className="qr-panel">
-
-        <div className="qr-container">
-
-          <QRCode
-            value={verificationUrl}
-            size={170}
-            bgColor="white"
-            fgColor="#003366"
-          />
-
-        </div>
-
-        <div className="scan-text">
-
-          <ScanLine size={18} />
-
-          <span>
-            Scan to verify this membership
-          </span>
-
-        </div>
-
+      {/* Thicker yellow website strip */}
+      <div className="card-back-bottom-strip">
+        <span>https://jvp-platform.vercel.app</span>
       </div>
-
-      {/* ==========================
-          Member Information
-      ========================== */}
-
-      <div className="verification-details">
-
-        <div className="detail-row">
-
-          <span className="detail-label">
-            MEMBER
-          </span>
-
-          <span className="detail-value">
-            {fullName}
-          </span>
-
-        </div>
-
-        <div className="detail-row">
-
-          <span className="detail-label">
-            MEMBERSHIP NO.
-          </span>
-
-          <span className="detail-value">
-            {memberNumber}
-          </span>
-
-        </div>
-
-        <div className="detail-row">
-
-          <span className="detail-label">
-            STATUS
-          </span>
-
-          <span className="detail-value">
-            {status}
-          </span>
-
-        </div>
-
-        <div className="detail-row">
-
-          <span className="detail-label">
-            COUNTY
-          </span>
-
-          <span className="detail-value">
-            {profile?.county || "Coast Region"}
-          </span>
-
-        </div>
-
-      </div>
-
-      {/* ==========================
-          Footer
-      ========================== */}
-
-      <div className="card-back-footer">
-
-        <div className="website">
-
-          <Globe size={16} />
-
-          <span>
-            www.jumuiyapwani.org
-          </span>
-
-        </div>
-
-        <div className="verification-note">
-
-          This QR Code verifies the authenticity
-          of this membership card.
-
-        </div>
-
-      </div>
-
-      {/* ==========================
-          Watermark
-      ========================== */}
-
-      <div className="card-back-watermark">
-
-        VERIFIED
-
-      </div>
-
     </div>
   );
 };

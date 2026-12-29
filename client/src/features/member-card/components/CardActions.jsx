@@ -14,7 +14,6 @@ const CardActions = ({
 }) => {
   return (
     <div className="card-actions">
-
       <button
         type="button"
         className="card-action-btn primary"
@@ -60,7 +59,6 @@ const CardActions = ({
           {loading ? "Refreshing..." : "Refresh"}
         </span>
       </button>
-
     </div>
   );
 };

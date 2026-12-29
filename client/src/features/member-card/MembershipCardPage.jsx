@@ -1,8 +1,11 @@
+
 import { useMemo, useRef } from "react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 
 import MembershipCard from "./components/MembershipCard";
+import CardFront from "./components/CardFront";
+import CardBack from "./components/CardBack";
 import CardActions from "./components/CardActions";
 
 import { useProfile } from "../../context/ProfileContext";
@@ -11,6 +14,7 @@ import "./styles/membership-card.css";
 import "./styles/membership-card-front.css";
 import "./styles/membership-card-back.css";
 import "./styles/membership-card-actions.css";
+import "./styles/membership-card-print.css";
 
 const MembershipCardPage = () => {
   const {
@@ -24,116 +28,125 @@ const MembershipCardPage = () => {
   } = useProfile();
 
   const cardRef = useRef(null);
-
-  /* ==========================================
-     FORMAT DATES
-  ========================================== */
+  const printRef = useRef(null);
 
   const formattedJoinedDate = useMemo(() => {
     if (!joinedDate) return "-";
 
-    return new Date(joinedDate).toLocaleDateString(
-      "en-KE",
-      {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      }
-    );
+    return new Date(joinedDate).toLocaleDateString("en-KE", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   }, [joinedDate]);
 
   /* ==========================================
-     PRINT
+     PRINT FRONT AND BACK
   ========================================== */
 
   const handlePrint = () => {
+    if (!printRef.current) return;
+
     window.print();
   };
 
   /* ==========================================
-     DOWNLOAD PDF
+     DOWNLOAD TWO-SIDED PDF
   ========================================== */
 
   const handleDownload = async () => {
-    if (!cardRef.current) return;
+    if (!printRef.current) return;
 
-    const canvas = await html2canvas(cardRef.current, {
-      scale: 4,
-      useCORS: true,
-      backgroundColor: null,
-    });
-
-    const imgData = canvas.toDataURL("image/png");
-
-    const pdf = new jsPDF({
-      orientation: "landscape",
-      unit: "mm",
-      format: "a4",
-    });
-
-    const pageWidth = pdf.internal.pageSize.getWidth();
-
-    const cardWidth = 180;
-    const cardHeight = cardWidth / 1.6;
-
-    const x = (pageWidth - cardWidth) / 2;
-    const y = 45;
-
-    pdf.addImage(
-      imgData,
-      "PNG",
-      x,
-      y,
-      cardWidth,
-      cardHeight
+    const faces = printRef.current.querySelectorAll(
+      ".membership-card-print-face"
     );
 
-    pdf.save(
-      `${memberNumber || "membership-card"}.pdf`
-    );
+    if (faces.length !== 2) {
+      alert("Unable to prepare both sides of your membership card.");
+      return;
+    }
+
+    try {
+      const pdf = new jsPDF({
+        orientation: "landscape",
+        unit: "mm",
+        format: "a4",
+      });
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      const cardWidth = 180;
+      const cardHeight = cardWidth / 1.586;
+
+      const x = (pageWidth - cardWidth) / 2;
+      const y = (pageHeight - cardHeight) / 2;
+
+      for (let index = 0; index < faces.length; index += 1) {
+        const canvas = await html2canvas(faces[index], {
+          scale: 3,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+        });
+
+        if (index > 0) {
+          pdf.addPage("a4", "landscape");
+        }
+
+        pdf.addImage(
+          canvas.toDataURL("image/png"),
+          "PNG",
+          x,
+          y,
+          cardWidth,
+          cardHeight
+        );
+      }
+
+      pdf.save(`${memberNumber || "membership-card"}.pdf`);
+    } catch (error) {
+      console.error("Membership card PDF generation failed:", error);
+      alert("Unable to download your membership card. Please try again.");
+    }
   };
 
   /* ==========================================
-     SHARE
+     SHARE VERIFICATION LINK
   ========================================== */
 
   const handleShare = async () => {
+    if (!memberNumber) {
+      alert("Your membership number has not been assigned yet.");
+      return;
+    }
+
     const verificationUrl =
-      `${window.location.origin}/verify/${encodeURIComponent(
-        memberNumber || ""
-      )}`;
+      `${window.location.origin}/verify/${encodeURIComponent(memberNumber)}`;
 
     if (navigator.share) {
       try {
         await navigator.share({
-          title: "JVP Membership Card",
-          text: `${fullName}'s JVP Membership Card`,
+          title: "JVP Membership Verification",
+          text: `${fullName}'s official JVP membership verification.`,
           url: verificationUrl,
         });
 
         return;
-      } catch {
-        // Share cancelled
+      } catch (error) {
+        if (error.name === "AbortError") return;
       }
     }
 
     try {
-      await navigator.clipboard.writeText(
-        verificationUrl
-      );
-
-      alert(
-        "Verification link copied to clipboard."
-      );
+      await navigator.clipboard.writeText(verificationUrl);
+      alert("Membership verification link copied successfully.");
     } catch {
-      alert(
-        "Unable to copy the verification link."
-      );
+      alert("Unable to copy the verification link.");
     }
   };
 
   /* ==========================================
-     REFRESH
+     REFRESH PROFILE
   ========================================== */
 
   const handleRefresh = async () => {
@@ -152,10 +165,6 @@ const MembershipCardPage = () => {
     );
   }
 
-  /* ==========================================
-     NO PROFILE
-  ========================================== */
-
   if (!profile) {
     return (
       <div className="membership-card-page-loading">
@@ -164,26 +173,17 @@ const MembershipCardPage = () => {
     );
   }
 
-  /* ==========================================
-     PAGE
-  ========================================== */
-
   return (
     <div className="membership-card-page">
-
       <div className="membership-card-header">
-
         <h1>Membership Card</h1>
-
         <p>
-          Your official JVP Connect digital
-          membership card.
+          Your official JVP Connect digital membership card.
         </p>
-
       </div>
 
+      {/* INTERACTIVE CARD */}
       <div ref={cardRef}>
-
         <MembershipCard
           member={profile}
           profile={profile}
@@ -192,7 +192,36 @@ const MembershipCardPage = () => {
           membershipStatus={membershipStatus}
           joinedDate={formattedJoinedDate}
         />
+      </div>
 
+      {/* PRINT AND PDF VERSIONS: FRONT THEN BACK */}
+      <div
+        ref={printRef}
+        className="membership-card-print-area"
+        aria-hidden="true"
+      >
+        <div className="membership-card-print-page">
+          <div className="membership-card-print-face">
+            <CardFront
+              profile={profile}
+              fullName={fullName}
+              memberNumber={memberNumber}
+              membershipStatus={membershipStatus}
+              joinedDate={formattedJoinedDate}
+            />
+          </div>
+        </div>
+
+        <div className="membership-card-print-page">
+          <div className="membership-card-print-face">
+            <CardBack
+              profile={profile}
+              fullName={fullName}
+              memberNumber={memberNumber}
+              membershipStatus={membershipStatus}
+            />
+          </div>
+        </div>
       </div>
 
       <CardActions
@@ -202,7 +231,6 @@ const MembershipCardPage = () => {
         onShare={handleShare}
         onRefresh={handleRefresh}
       />
-
     </div>
   );
 };

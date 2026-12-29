@@ -788,3 +788,51 @@ export const searchMembers = async (query = "") => {
   return members;
 
 };
+
+
+/* ==========================================================
+   PUBLIC MEMBERSHIP CARD VERIFICATION
+========================================================== */
+
+export const verifyMembershipCard = async (memberNumber) => {
+  const number = String(memberNumber || "").trim();
+
+  if (!number) {
+    return null;
+  }
+
+  const escapedNumber = number.replace(
+    /[.*+?^${}()|[\]\\]/g,
+    "\\$&"
+  );
+
+  const member = await Member.findOne({
+    memberNumber: new RegExp(`^${escapedNumber}$`, "i"),
+  })
+    .select(
+      "memberNumber firstName middleName lastName profilePhoto county membershipStatus membershipExpiry"
+    )
+    .lean();
+
+  if (!member) {
+    return null;
+  }
+
+  const fullName = [
+    member.firstName,
+    member.middleName,
+    member.lastName,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return {
+    memberNumber: member.memberNumber,
+    fullName,
+    profilePhoto: member.profilePhoto || "",
+    county: member.county,
+    membershipStatus: member.membershipStatus,
+    membershipExpiry: member.membershipExpiry || null,
+    isValid: member.membershipStatus === "active",
+  };
+};

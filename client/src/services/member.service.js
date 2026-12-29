@@ -136,6 +136,18 @@ export const getMyCertificates = async () => {
 };
 
 /* ==========================================
+   PUBLIC MEMBERSHIP VERIFICATION
+========================================== */
+
+export const verifyMembershipCard = async (memberNumber) => {
+  const response = await api.get(
+    `/member/verify/${encodeURIComponent(memberNumber)}`
+  );
+
+  return response.data;
+};
+
+/* ==========================================
    DEFAULT EXPORT
 ========================================== */
 
@@ -158,5 +170,7 @@ export default {
   getMyPrograms,
 
   getMyCertificates,
+
+  verifyMembershipCard,
 
 };
