@@ -23,6 +23,7 @@ import {
   FaBullseye,
   FaImages,
   FaTrophy,
+  FaBullhorn,
 } from "react-icons/fa";
 
 import { PERMISSIONS } from "../../utils/permissions";
@@ -132,6 +133,12 @@ function AdminSidebar({ isOpen, onClose }) {
       path: "/admin/news",
       permission: PERMISSIONS.VIEW_NEWS,
     },
+    {
+  name: "Announcements",
+  icon: <FaBullhorn />,
+  path: "/admin/announcements",
+  permission: PERMISSIONS.MANAGE_ANNOUNCEMENTS,
+},
     {
       name: "Programs",
       icon: <FaBullseye />,

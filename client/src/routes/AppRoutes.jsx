@@ -135,6 +135,7 @@ import Payments from "../pages/admin/Payments";
 import LeadershipPage from "../pages/admin/leadership/LeadershipPage";
 import NewsAdmin from "../pages/admin/news/NewsAdmin";
 import NewsEditor from "../pages/admin/news/NewsEditor";
+import AnnouncementsAdmin from "../pages/admin/announcements/AnnouncementsAdmin";
 import ContactInbox from "../pages/admin/contact/ContactInbox";
 import AdminEvents from "../pages/admin/events/Events";
 import CreateEvent from "../pages/admin/events/CreateEvent";
@@ -639,6 +640,17 @@ function AppRoutes() {
               </PermissionRoute>
             }
           />  
+
+          <Route
+  path="announcements"
+  element={
+    <PermissionRoute
+      permission={PERMISSIONS.MANAGE_ANNOUNCEMENTS}
+    >
+      <AnnouncementsAdmin />
+    </PermissionRoute>
+  }
+/>
 
           <Route
   path="/admin/contact"

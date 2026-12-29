@@ -55,6 +55,10 @@ export const PERMISSIONS = {
   ARCHIVE_NEWS: "archive_news",
   VIEW_NEWS_REPORTS: "view_news_reports",
 
+  /* ANNOUNCEMENTS */
+
+MANAGE_ANNOUNCEMENTS: "manage_announcements",
+
 
   /* REPORTS */
 
@@ -137,6 +141,10 @@ export const ROLE_PERMISSIONS = {
     PERMISSIONS.FEATURE_NEWS,
     PERMISSIONS.ARCHIVE_NEWS,
     PERMISSIONS.VIEW_NEWS_REPORTS,
+
+    /* ANNOUNCEMENTS */
+
+    PERMISSIONS.MANAGE_ANNOUNCEMENTS, 
 
 
     /* REPORTS */
