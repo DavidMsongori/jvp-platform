@@ -1,12 +1,7 @@
-import {
-  useEffect,
-  useState,
-} from "react";
 
-import {
-  NavLink,
-  useNavigate,
-} from "react-router-dom";
+import { useEffect, useState } from "react";
+
+import { NavLink, useNavigate } from "react-router-dom";
 
 import {
   FaHome,
@@ -24,9 +19,7 @@ import {
   FaUserCircle,
 } from "react-icons/fa";
 
-import {
-  Award,
-} from "lucide-react";
+import { Award } from "lucide-react";
 
 import { useAuth } from "../../../context/AuthContext";
 import { useProfile } from "../../../context/ProfileContext";
@@ -47,7 +40,6 @@ function LeadershipSidebar({
   const [loggingOut, setLoggingOut] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
 
-  // Retry displaying the image whenever the profile photo changes.
   useEffect(() => {
     setImageFailed(false);
   }, [profilePhoto]);
@@ -55,73 +47,100 @@ function LeadershipSidebar({
   const positionInitial =
     position?.charAt(0)?.toUpperCase() || "L";
 
-  const menuItems = [
+  // ======================================================
+  // SIDEBAR NAVIGATION GROUPS
+  // ======================================================
+
+  const menuSections = [
     {
-      name: "Overview",
-      icon: <FaHome />,
-      path: "/workspace/leadership",
-      end: true,
+      title: "Leadership",
+      items: [
+        {
+          name: "Overview",
+          icon: <FaHome />,
+          path: "/workspace/leadership",
+          end: true,
+        },
+        {
+          name: "My Leadership Card",
+          icon: <FaIdCard />,
+          path: "/workspace/leadership/card",
+        },
+        {
+          name: "My Leadership Certificate",
+          icon: <Award />,
+          path: "/workspace/leadership/certificate",
+        },
+      ],
     },
+
     {
-      name: "My Profile",
-      icon: <FaUserCircle />,
-      path: "/workspace/leadership/profile",
+      title: "Governance & Operations",
+      items: [
+        {
+          name: "Members",
+          icon: <FaUsers />,
+          path: "/workspace/leadership/members",
+        },
+        {
+          name: "Meetings",
+          icon: <FaCalendarAlt />,
+          path: "/workspace/leadership/meetings",
+        },
+        {
+          name: "Announcements",
+          icon: <FaBullhorn />,
+          path: "/workspace/leadership/announcements",
+        },
+        {
+          name: "Committees",
+          icon: <FaSitemap />,
+          path: "/workspace/leadership/committees",
+        },
+      ],
     },
+
     {
-      name: "My Leadership Card",
-      icon: <FaIdCard />,
-      path: "/workspace/leadership/card",
+      title: "Resources & Performance",
+      items: [
+        {
+          name: "Reports",
+          icon: <FaClipboardList />,
+          path: "/workspace/leadership/reports",
+        },
+        {
+          name: "Documents",
+          icon: <FaFolderOpen />,
+          path: "/workspace/leadership/documents",
+        },
+        {
+          name: "Analytics",
+          icon: <FaChartBar />,
+          path: "/workspace/leadership/analytics",
+        },
+      ],
     },
+
     {
-      name: "My Leadership Certificate",
-      icon: <Award />,
-      path: "/workspace/leadership/certificate",
-    },
-    {
-      name: "Members",
-      icon: <FaUsers />,
-      path: "/workspace/leadership/members",
-    },
-    {
-      name: "Meetings",
-      icon: <FaCalendarAlt />,
-      path: "/workspace/leadership/meetings",
-    },
-    {
-      name: "Announcements",
-      icon: <FaBullhorn />,
-      path: "/workspace/leadership/announcements",
-    },
-    {
-      name: "Reports",
-      icon: <FaClipboardList />,
-      path: "/workspace/leadership/reports",
-    },
-    {
-      name: "Documents",
-      icon: <FaFolderOpen />,
-      path: "/workspace/leadership/documents",
-    },
-    {
-      name: "Committees",
-      icon: <FaSitemap />,
-      path: "/workspace/leadership/committees",
-    },
-    {
-      name: "Analytics",
-      icon: <FaChartBar />,
-      path: "/workspace/leadership/analytics",
-    },
-    {
-      name: "Settings",
-      icon: <FaCog />,
-      path: "/workspace/leadership/settings",
+      title: "Personal",
+      items: [
+        {
+          name: "My Profile",
+          icon: <FaUserCircle />,
+          path: "/workspace/leadership/profile",
+        },
+        {
+          name: "Settings",
+          icon: <FaCog />,
+          path: "/workspace/leadership/settings",
+        },
+      ],
     },
   ];
 
-  /* ==========================================
-     LOGOUT
-  ========================================== */
+  // ======================================================
+  // LOGOUT
+  // ======================================================
 
   const handleLogout = async () => {
     if (loggingOut) return;
@@ -140,6 +159,10 @@ function LeadershipSidebar({
       setLoggingOut(false);
     }
   };
+
+  // ======================================================
+  // RENDER
+  // ======================================================
 
   return (
     <aside
@@ -206,30 +229,48 @@ function LeadershipSidebar({
         )}
       </div>
 
-      {/* NAVIGATION */}
+      {/* GROUPED NAVIGATION */}
 
       <nav className="leadership-nav">
-        {menuItems.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            end={item.end}
-            onClick={onClose}
-            className={({ isActive }) =>
-              isActive
-                ? "leadership-nav-link active"
-                : "leadership-nav-link"
-            }
-          >
-            <span className="leadership-nav-icon">
-              {item.icon}
-            </span>
 
+        {menuSections.map((section) => (
+          <div
+            className="leadership-nav-section"
+            key={section.title}
+          >
             {!collapsed && (
-              <span>{item.name}</span>
+              <h5 className="leadership-nav-heading">
+                {section.title}
+              </h5>
             )}
-          </NavLink>
+
+            <div className="leadership-nav-section-items">
+              {section.items.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.end}
+                  onClick={onClose}
+                  title={collapsed ? item.name : undefined}
+                  className={({ isActive }) =>
+                    isActive
+                      ? "leadership-nav-link active"
+                      : "leadership-nav-link"
+                  }
+                >
+                  <span className="leadership-nav-icon">
+                    {item.icon}
+                  </span>
+
+                  {!collapsed && (
+                    <span>{item.name}</span>
+                  )}
+                </NavLink>
+              ))}
+            </div>
+          </div>
         ))}
+
       </nav>
 
       {/* LOGOUT */}
@@ -253,6 +294,7 @@ function LeadershipSidebar({
           )}
         </button>
       </div>
+
     </aside>
   );
 }
