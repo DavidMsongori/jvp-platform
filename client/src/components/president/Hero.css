@@ -1,81 +1,24 @@
+
 /* ==========================================================
-   JVP CONNECT — PRESIDENT HERO
-   Institutional • Responsive • Accessible
+   OFFICE OF THE PRESIDENT — HERO
 ========================================================== */
 
 .president-hero {
-  --hero-navy: #032f5e;
-  --hero-navy-dark: #021f40;
-  --hero-blue: #07518c;
-  --hero-gold: #f4c542;
-  --hero-gold-light: #ffdc72;
-  --hero-text: #f7f9fc;
-  --hero-muted: rgba(239, 246, 253, 0.78);
-
   position: relative;
-  isolation: isolate;
   overflow: hidden;
-  padding: 20px 0 0;
-  color: var(--hero-text);
-
+  padding: 34px 0 30px;
+  color: #ffffff;
   background:
     radial-gradient(
-      ellipse at 82% 18%,
-      rgba(0, 174, 239, 0.17),
-      transparent 34%
+      circle at 82% 25%,
+      rgba(0, 174, 239, 0.14),
+      transparent 32%
     ),
-    radial-gradient(
-      ellipse at 12% 95%,
-      rgba(244, 197, 66, 0.09),
-      transparent 34%
-    ),
-    linear-gradient(
-      125deg,
-      var(--hero-navy-dark) 0%,
-      var(--hero-navy) 52%,
-      var(--hero-blue) 100%
-    );
+    linear-gradient(125deg, #032F5E 0%, #021f42 100%);
 }
 
-.president-hero *,
-.president-hero *::before,
-.president-hero *::after {
-  box-sizing: border-box;
-}
-
-/* Decorative background elements */
-
-.president-hero::before,
-.president-hero::after {
-  position: absolute;
-  z-index: -1;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 50%;
-  content: "";
-  pointer-events: none;
-}
-
-.president-hero::before {
-  top: -235px;
-  right: -150px;
-  width: 550px;
-  height: 550px;
-}
-
-.president-hero::after {
-  top: -145px;
-  right: -60px;
-  width: 370px;
-  height: 370px;
-  border-color: rgba(244, 197, 66, 0.16);
-}
-
-/* ==========================================================
-   CONTAINER
-========================================================== */
-
-.president-hero .president-container {
-  width: min(1160px, calc(100% - 48px));
+.president-container {
+  width: min(1240px, calc(100% - 48px));
   margin: 0 auto;
 }
 
@@ -83,366 +26,270 @@
    BACK NAVIGATION
 ========================================================== */
 
-.president-hero .president-back-link {
+.president-back-link {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  margin-bottom: 22px;
-
-  color: rgba(255, 255, 255, 0.78);
-
-  font-size: 0.83rem;
-  font-weight: 650;
+  margin-bottom: 38px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.88rem;
+  font-weight: 600;
   text-decoration: none;
-
-  transition:
-    color 180ms ease,
-    gap 180ms ease;
+  transition: color 0.2s ease, transform 0.2s ease;
 }
 
-.president-hero .president-back-link:hover {
-  gap: 12px;
-  color: var(--hero-gold);
-}
-
-.president-hero .president-back-link:focus-visible,
-.president-hero .president-primary-link:focus-visible,
-.president-hero .president-secondary-link:focus-visible {
-  outline: 3px solid var(--hero-gold);
-  outline-offset: 4px;
+.president-back-link:hover {
+  color: #F4C542;
+  transform: translateX(-3px);
 }
 
 /* ==========================================================
-   MAIN GRID
+   MAIN HERO GRID
 ========================================================== */
 
-.president-hero .president-hero__grid {
+.president-hero__grid {
   display: grid;
-  grid-template-columns:
-    minmax(0, 1.2fr)
-    minmax(270px, 0.8fr);
-
+  grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
   align-items: center;
-  gap: clamp(36px, 6vw, 78px);
-
-  padding: 8px 0 38px;
-}
-
-.president-hero .president-hero__content {
-  min-width: 0;
-  padding: 0 0 8px;
+  gap: clamp(42px, 7vw, 100px);
 }
 
 /* ==========================================================
-   EYEBROW
+   OFFICE INTRODUCTION
 ========================================================== */
 
-.president-hero .president-eyebrow {
+.president-hero__content {
+  min-width: 0;
+  max-width: 700px;
+  padding: 10px 0 28px;
+}
+
+.president-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-
-  color: var(--hero-gold);
-
-  font-size: 0.72rem;
-  font-weight: 850;
-  letter-spacing: 0.14em;
-  line-height: 1.5;
+  gap: 10px;
+  padding: 10px 16px;
+  border: 1px solid rgba(244, 197, 66, 0.35);
+  border-radius: 50px;
+  color: #F4C542;
+  background: rgba(244, 197, 66, 0.09);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
 }
 
-.president-hero .president-eyebrow svg {
+.president-eyebrow svg {
   flex-shrink: 0;
 }
 
-/* ==========================================================
-   MAIN HEADING
-========================================================== */
-
 .president-hero .president-hero__content h1 {
-  margin: 17px 0 0;
-
-  color: #fff;
-
-  font-size: clamp(2.65rem, 4.6vw, 4.1rem);
+  max-width: 680px;
+  margin: 24px 0 0;
+  color: #F4C542;
+  font-size: clamp(2.5rem, 4.4vw, 3.8rem);
   font-weight: 850;
-  letter-spacing: -0.058em;
-  line-height: 1.04;
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
 }
 
-.president-hero .president-hero__content h1 span {
-  display: block;
-  color: var(--hero-gold);
+.president-title-rule {
+  width: 76px;
+  height: 5px;
+  margin: 26px 0;
+  border-radius: 10px;
+  background: #F4C542;
 }
 
-/* Gold accent */
-
-.president-hero .president-title-rule {
-  width: 62px;
-  height: 4px;
-  margin: 21px 0;
-
-  border-radius: 99px;
-  background: var(--hero-gold);
-}
-
-/* ==========================================================
-   INTRODUCTORY CONTENT
-========================================================== */
-
-.president-hero .president-hero__lead {
-  max-width: 590px;
-  margin: 0 0 13px;
-
-  color: #fff;
-
-  font-size: clamp(1.03rem, 1.5vw, 1.22rem);
-  font-weight: 650;
-  line-height: 1.6;
-}
-
-.president-hero .president-hero__text {
-  max-width: 590px;
+.president-hero__lead {
+  max-width: 620px;
   margin: 0;
-
-  color: var(--hero-muted);
-
-  font-size: 0.93rem;
-  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.91);
+  font-size: clamp(1.12rem, 1.7vw, 1.35rem);
+  font-weight: 500;
+  line-height: 1.75;
 }
 
 /* ==========================================================
-   CALLS TO ACTION
+   HERO ACTIONS
 ========================================================== */
 
-.president-hero .president-hero__actions {
+.president-hero__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-
-  margin-top: 25px;
+  gap: 16px;
+  margin-top: 38px;
 }
 
-.president-hero .president-primary-link,
-.president-hero .president-secondary-link {
+.president-primary-link,
+.president-secondary-link {
+  min-height: 50px;
   display: inline-flex;
-  min-height: 46px;
-
   align-items: center;
   justify-content: center;
-  gap: 10px;
-
-  padding: 11px 18px;
-
-  border: 1px solid transparent;
-  border-radius: 8px;
-
-  font-size: 0.85rem;
+  gap: 12px;
+  padding: 0 23px;
+  border-radius: 7px;
+  font-size: 0.91rem;
   font-weight: 750;
-  line-height: 1.4;
-  text-align: center;
   text-decoration: none;
-
   transition:
-    transform 180ms ease,
-    background-color 180ms ease,
-    color 180ms ease,
-    border-color 180ms ease;
+    transform 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
-.president-hero .president-primary-link {
-  color: var(--hero-navy-dark);
-  background: var(--hero-gold);
+.president-primary-link {
+  color: #032F5E;
+  background: #F4C542;
+  border: 1px solid #F4C542;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
 }
 
-.president-hero .president-primary-link:hover {
-  transform: translateY(-2px);
-  background: var(--hero-gold-light);
+.president-primary-link:hover {
+  color: #032F5E;
+  background: #ffda67;
+  border-color: #ffda67;
+  transform: translateY(-3px);
 }
 
-.president-hero .president-secondary-link {
-  border-color: rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.045);
-  color: #fff;
+.president-secondary-link {
+  color: #ffffff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.42);
 }
 
-.president-hero .president-secondary-link:hover {
-  border-color: var(--hero-gold);
-  background: rgba(255, 255, 255, 0.1);
+.president-secondary-link:hover {
+  color: #F4C542;
+  border-color: #F4C542;
+  transform: translateY(-3px);
 }
 
 /* ==========================================================
-   PRESIDENT PROFILE
+   PRESIDENT PORTRAIT
 ========================================================== */
 
-.president-hero .president-portrait {
-  position: relative;
-
+.president-portrait {
   width: 100%;
-  max-width: 350px;
-
+  max-width: 410px;
   justify-self: end;
-
   padding: 0 0 18px 18px;
 }
 
-/* Decorative portrait frame */
+.president-portrait__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.6;
+  overflow: hidden;
+  border: 7px solid rgba(255, 255, 255, 0.94);
+  border-radius: 14px;
+  background: #e8eef5;
+  box-shadow:
+    0 24px 55px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.12);
+}
 
-.president-hero .president-portrait::before {
+.president-portrait__frame::before {
   position: absolute;
-
-  top: 12px;
-  right: -9px;
-  bottom: 38px;
-  left: 30px;
-
-  border: 1px solid rgba(244, 197, 66, 0.68);
-  border-radius: 13px;
-
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(3, 47, 94, 0.08);
   content: "";
   pointer-events: none;
 }
 
-/* Image container */
-
-.president-hero .president-portrait__frame {
-  position: relative;
-  overflow: hidden;
-
-  width: 100%;
-  aspect-ratio: 4 / 4.35;
-
-  border: 4px solid rgba(255, 255, 255, 0.15);
-  border-radius: 11px;
-
-  background: #153d63;
-
-  box-shadow:
-    0 20px 48px rgba(0, 0, 0, 0.28),
-    0 0 0 1px rgba(255, 255, 255, 0.04);
-}
-
-.president-hero .president-portrait__frame img {
+.president-portrait__frame img {
   display: block;
-
   width: 100%;
   height: 100%;
-
   object-fit: cover;
   object-position: center 20%;
 }
 
 /* ==========================================================
-   PROFILE CAPTION
+   PORTRAIT CAPTION
 ========================================================== */
 
-.president-hero .president-portrait__caption {
+.president-portrait__caption {
   position: relative;
-  z-index: 1;
-
-  margin: -34px 0 0 -18px;
-  padding: 17px 19px;
-
-  border: 1px solid rgba(15, 43, 62, 0.08);
+  z-index: 2;
+  width: calc(100% - 28px);
+  margin: -32px auto 0;
+  padding: 19px 22px;
   border-radius: 9px;
-
-  background: #fff;
-
-  box-shadow: 0 13px 30px rgba(0, 0, 0, 0.19);
-
-  color: #142e43;
+  color: #032F5E;
+  background: #ffffff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
 }
 
-.president-hero .president-portrait__label {
+.president-portrait__label {
   display: block;
-
-  margin-bottom: 7px;
-
-  color: #946d00;
-
-  font-size: 0.68rem;
+  margin-bottom: 8px;
+  color: #9a7611;
+  font-size: 0.72rem;
   font-weight: 850;
   letter-spacing: 0.1em;
-  line-height: 1.5;
   text-transform: uppercase;
-
-  overflow-wrap: anywhere;
 }
 
-.president-hero .president-portrait__caption h2 {
+.president-portrait__caption p {
   margin: 0;
-
-  color: var(--hero-navy);
-
-  font-size: clamp(1.15rem, 1.8vw, 1.55rem);
-  font-weight: 850;
-  letter-spacing: -0.035em;
-  line-height: 1.3;
-
-  overflow-wrap: anywhere;
-}
-
-.president-hero .president-portrait__caption p {
-  margin: 8px 0 0;
-
-  color: #647586;
-
-  font-size: 0.79rem;
+  color: #526579;
+  font-size: 0.84rem;
+  font-weight: 550;
   line-height: 1.6;
-
-  overflow-wrap: anywhere;
 }
 
-.president-hero .president-portrait__caption p[role="status"] {
-  color: #8a5a18;
+.president-portrait__caption p[role="status"] {
+  margin-top: 9px;
+  color: #8a5b12;
+  font-size: 0.8rem;
 }
 
 /* ==========================================================
-   LEADERSHIP DATA FEEDBACK
+   DATA FEEDBACK
 ========================================================== */
 
-.president-hero .president-data-message {
-  margin: 0 0 16px;
-
-  color: #ffe5a4;
-
-  font-size: 0.84rem;
-  line-height: 1.65;
+.president-data-message {
+  margin: 22px 0 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.82rem;
+  line-height: 1.6;
 }
 
 /* ==========================================================
    HERO FOOTER
 ========================================================== */
 
-.president-hero .president-hero__footer {
+.president-hero__footer {
   display: flex;
-  flex-wrap: wrap;
-
   align-items: center;
   justify-content: space-between;
-
-  gap: 10px 20px;
-
-  padding: 15px 0;
-
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-
-  color: rgba(240, 248, 252, 0.76);
-
-  font-size: 0.77rem;
-  line-height: 1.55;
+  gap: 18px;
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.17);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.035em;
 }
 
-.president-hero .president-hero__footer span {
+.president-hero__footer span {
   display: inline-flex;
   align-items: center;
   gap: 9px;
 }
 
-.president-hero .president-hero__footer svg {
+.president-hero__footer svg {
+  color: #F4C542;
   flex-shrink: 0;
-  color: var(--hero-gold);
 }
 
 /* ==========================================================
@@ -450,30 +297,21 @@
 ========================================================== */
 
 @media (max-width: 900px) {
-  .president-hero .president-container {
-    width: min(calc(100% - 40px), 780px);
+  .president-hero__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 0.8fr);
+    gap: 34px;
   }
 
-  .president-hero .president-hero__grid {
-    grid-template-columns:
-      minmax(0, 1.1fr)
-      minmax(235px, 0.8fr);
-
-    gap: 30px;
-    padding-bottom: 31px;
+  .president-portrait {
+    max-width: 340px;
   }
 
   .president-hero .president-hero__content h1 {
-    font-size: clamp(2.4rem, 5vw, 3.4rem);
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
   }
 
-  .president-hero .president-hero__text {
-    font-size: 0.89rem;
-    line-height: 1.75;
-  }
-
-  .president-hero .president-portrait {
-    max-width: 300px;
+  .president-hero__lead {
+    font-size: 1.08rem;
   }
 }
 
@@ -483,160 +321,97 @@
 
 @media (max-width: 640px) {
   .president-hero {
-    padding-top: 17px;
+    padding: 25px 0 24px;
   }
 
-  .president-hero .president-container {
-    width: calc(100% - 32px);
+  .president-container {
+    width: min(100% - 36px, 520px);
   }
 
-  .president-hero .president-back-link {
-    margin-bottom: 21px;
-    font-size: 0.8rem;
+  .president-back-link {
+    margin-bottom: 28px;
   }
 
-  .president-hero .president-hero__grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 30px;
-
-    padding: 0 0 28px;
+  .president-hero__grid {
+    grid-template-columns: 1fr;
+    gap: 34px;
   }
 
-  .president-hero .president-hero__content {
-    padding-bottom: 0;
+  .president-hero__content {
+    padding: 0;
   }
 
-  .president-hero .president-eyebrow {
-    font-size: 0.69rem;
-    letter-spacing: 0.12em;
+  .president-eyebrow {
+    padding: 9px 13px;
+    font-size: 0.7rem;
   }
 
   .president-hero .president-hero__content h1 {
-    margin-top: 14px;
-
-    font-size: clamp(2.45rem, 10.5vw, 3.55rem);
-    line-height: 1.04;
+    margin-top: 20px;
+    font-size: clamp(2.1rem, 9vw, 3rem);
+    line-height: 1.13;
   }
 
-  .president-hero .president-title-rule {
-    width: 51px;
-    height: 3px;
-    margin: 17px 0;
+  .president-title-rule {
+    margin: 21px 0;
   }
 
-  .president-hero .president-hero__lead {
-    margin-bottom: 11px;
-
-    font-size: 1rem;
-    line-height: 1.62;
+  .president-hero__lead {
+    font-size: 1.04rem;
+    line-height: 1.7;
   }
 
-  .president-hero .president-hero__text {
-    font-size: 0.89rem;
-    line-height: 1.75;
+  .president-hero__actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 28px;
   }
 
-  /* Mobile actions */
-
-  .president-hero .president-hero__actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-
-    margin-top: 21px;
-  }
-
-  .president-hero .president-primary-link,
-  .president-hero .president-secondary-link {
+  .president-primary-link,
+  .president-secondary-link {
     width: 100%;
-    min-height: 46px;
   }
 
-  /* Mobile portrait */
-
-  .president-hero .president-portrait {
-    width: min(100%, 340px);
-    max-width: 340px;
-
+  .president-portrait {
+    width: min(100%, 360px);
+    max-width: 360px;
     justify-self: center;
-
-    padding-left: 13px;
+    padding-left: 0;
   }
 
-  .president-hero .president-portrait::before {
-    right: -5px;
-    bottom: 33px;
-    left: 25px;
+  .president-portrait__frame {
+    aspect-ratio: 4 / 4.35;
   }
 
-  .president-hero .president-portrait__frame {
-    aspect-ratio: 4 / 4.15;
+  .president-portrait__caption {
+    width: calc(100% - 24px);
+    padding: 17px 19px;
   }
 
-  .president-hero .president-portrait__caption {
-    margin-top: -29px;
-    margin-left: -13px;
-
-    padding: 16px 17px;
-  }
-
-  .president-hero .president-portrait__caption h2 {
-    font-size: 1.28rem;
-  }
-
-  /* Footer */
-
-  .president-hero .president-hero__footer {
+  .president-hero__footer {
     align-items: flex-start;
     flex-direction: column;
-
-    gap: 9px;
-
-    padding: 14px 0;
-
-    font-size: 0.75rem;
+    gap: 12px;
+    margin-top: 38px;
+    padding-top: 18px;
   }
 }
 
 /* ==========================================================
-   SMALL PHONES
+   SMALL MOBILE
 ========================================================== */
 
-@media (max-width: 360px) {
-  .president-hero .president-container {
-    width: calc(100% - 26px);
+@media (max-width: 380px) {
+  .president-container {
+    width: calc(100% - 28px);
   }
 
   .president-hero .president-hero__content h1 {
-    font-size: 2.25rem;
+    font-size: 2rem;
   }
 
-  .president-hero .president-eyebrow {
-    font-size: 0.65rem;
-    letter-spacing: 0.1em;
-  }
-
-  .president-hero .president-portrait {
-    max-width: 285px;
-  }
-
-  .president-hero .president-portrait__caption {
-    padding: 14px;
-  }
-}
-
-/* ==========================================================
-   ACCESSIBILITY
-========================================================== */
-
-@media (prefers-reduced-motion: reduce) {
-  .president-hero .president-back-link,
-  .president-hero .president-primary-link,
-  .president-hero .president-secondary-link {
-    transition: none;
-  }
-
-  .president-hero .president-primary-link:hover {
-    transform: none;
+  .president-hero__lead {
+    font-size: 0.98rem;
   }
 }

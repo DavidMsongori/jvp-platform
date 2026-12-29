@@ -1,16 +1,26 @@
 
 /* ==========================================================
-   PRESIDENCY TEAM — COMPACT LAYOUT
+   PRESIDENCY TEAM — JVP MODERN DESIGN
 ========================================================== */
 
 .presidency-team {
-  --pt-navy: #102a43;
-  --pt-teal: #087f8c;
-  --pt-muted: #62748a;
-  --pt-border: #e2e8f0;
+  --pt-navy: #032f5e;
+  --pt-navy-dark: #021f40;
+  --pt-blue: #0056a6;
+  --pt-gold: #f4c542;
+  --pt-muted: #64748b;
+  --pt-border: #e1e8f0;
 
-  padding: 32px 0 36px;
-  background: #f6f8fb;
+  position: relative;
+  padding: 76px 0 78px;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 5% 10%,
+      rgb(0 86 166 / 5%),
+      transparent 30%
+    ),
+    #f7f9fc;
   color: var(--pt-navy);
 }
 
@@ -21,207 +31,270 @@
 }
 
 .presidency-team__container {
-  width: min(1180px, calc(100% - 40px));
+  position: relative;
+  z-index: 1;
+  width: min(1200px, calc(100% - 48px));
   margin: 0 auto;
 }
 
-/* SECTION HEADER */
+/* ==========================================================
+   HEADER
+========================================================== */
 
 .presidency-team__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 30px;
+  margin-bottom: 30px;
 }
 
 .presidency-team__heading {
-  max-width: 760px;
+  max-width: 790px;
 }
 
 .presidency-team__eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 7px;
-  color: var(--pt-teal);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.09em;
+  gap: 9px;
+  margin-bottom: 13px;
+  color: var(--pt-blue);
+  font-size: 0.76rem;
+  font-weight: 850;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
+.presidency-team__eyebrow-line {
+  width: 25px;
+  height: 3px;
+  border-radius: 4px;
+  background: var(--pt-gold);
+}
+
 .presidency-team__eyebrow svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 .presidency-team__heading h2 {
   margin: 0;
   color: var(--pt-navy);
-  font-size: clamp(1.45rem, 2.4vw, 1.95rem);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.25;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+
+.presidency-team__heading h2 span {
+  color: var(--pt-blue);
 }
 
 .presidency-team__heading > p {
-  max-width: 680px;
-  margin: 7px 0 0;
+  max-width: 690px;
+  margin: 15px 0 0;
   color: var(--pt-muted);
-  font-size: 0.82rem;
-  line-height: 1.6;
+  font-size: 0.98rem;
+  line-height: 1.8;
 }
 
 .presidency-team__header-icon {
   display: grid;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  width: 76px;
+  height: 76px;
+  flex: 0 0 76px;
   place-items: center;
-  border: 1px solid #d4e7e9;
-  border-radius: 10px;
-  background: #e8f5f5;
-  color: var(--pt-teal);
+  border: 1px solid #d8e3ef;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--pt-blue);
+  box-shadow: 0 12px 30px rgb(3 47 94 / 6%);
 }
 
 .presidency-team__header-icon svg {
-  width: 20px;
-  height: 20px;
+  width: 32px;
+  height: 32px;
 }
 
-/* COMPACT INTRODUCTION */
+/* ==========================================================
+   INTRODUCTION STRIP
+========================================================== */
 
 .presidency-team__intro {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 11px;
-  margin-bottom: 17px;
-  padding: 12px 15px;
-  border: 1px solid #dce9ed;
-  border-radius: 9px;
+  gap: 17px;
+  margin-bottom: 36px;
+  padding: 20px 23px;
+  overflow: hidden;
+  border: 1px solid #dce6f0;
+  border-radius: 13px;
   background: #fff;
+  box-shadow: 0 5px 18px rgb(3 47 94 / 3%);
 }
 
 .presidency-team__intro-icon {
   display: grid;
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
+  width: 47px;
+  height: 47px;
+  flex: 0 0 47px;
   place-items: center;
-  border-radius: 8px;
-  background: #e6f4f4;
-  color: var(--pt-teal);
+  border-radius: 12px;
+  background: #edf4fb;
+  color: var(--pt-blue);
 }
 
 .presidency-team__intro-icon svg {
-  width: 17px;
-  height: 17px;
+  width: 23px;
+  height: 23px;
+}
+
+.presidency-team__intro-content {
+  min-width: 0;
 }
 
 .presidency-team__intro h3 {
-  margin: 0 0 3px;
-  font-size: 0.84rem;
+  margin: 0 0 5px;
+  color: var(--pt-navy);
+  font-size: 0.98rem;
   font-weight: 800;
-  line-height: 1.4;
 }
 
 .presidency-team__intro p {
   margin: 0;
   color: var(--pt-muted);
-  font-size: 0.76rem;
-  line-height: 1.5;
+  font-size: 0.84rem;
+  line-height: 1.65;
 }
 
-/* TEAM SUMMARY */
+.presidency-team__intro-accent {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 5px;
+  height: 100%;
+  background: var(--pt-gold);
+}
+
+/* ==========================================================
+   TEAM SUMMARY
+========================================================== */
 
 .presidency-team__summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: 16px;
+  margin-bottom: 19px;
 }
 
-.presidency-team__summary > span {
-  display: inline-flex;
+.presidency-team__summary-label {
+  display: flex;
   align-items: center;
-  gap: 7px;
-  color: #42566b;
-  font-size: 0.78rem;
-  font-weight: 700;
+  gap: 12px;
 }
 
-.presidency-team__summary > span svg {
-  width: 15px;
-  height: 15px;
+.presidency-team__summary-icon {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  place-items: center;
+  border-radius: 10px;
+  background: #eaf1f9;
+  color: var(--pt-blue);
 }
 
-.presidency-team__summary strong {
-  padding: 5px 10px;
-  border: 1px solid var(--pt-border);
-  border-radius: 999px;
-  background: #fff;
+.presidency-team__summary-label > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.presidency-team__summary-label strong {
   color: var(--pt-navy);
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-size: 0.92rem;
+  font-weight: 850;
 }
 
-/* TEAM GRID */
+.presidency-team__summary-label > div > span {
+  color: var(--pt-muted);
+  font-size: 0.76rem;
+}
+
+.presidency-team__count {
+  padding: 8px 14px;
+  border: 1px solid #eadb9c;
+  border-radius: 30px;
+  background: #fff9e8;
+  color: #765b00;
+  font-size: 0.77rem;
+  font-weight: 850;
+}
+
+/* ==========================================================
+   TEAM GRID
+========================================================== */
 
 .presidency-team__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 21px;
 }
 
 .presidency-team__card {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--pt-border);
-  border-radius: 11px;
+  border-radius: 15px;
   background: #fff;
-  box-shadow: 0 3px 12px rgb(16 42 67 / 3%);
+  box-shadow: 0 5px 18px rgb(3 47 94 / 4%);
   transition:
-    transform 180ms ease,
-    box-shadow 180ms ease,
-    border-color 180ms ease;
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
 }
 
 .presidency-team__card:hover {
-  transform: translateY(-2px);
-  border-color: #c8dfe3;
-  box-shadow: 0 8px 18px rgb(16 42 67 / 7%);
+  transform: translateY(-5px);
+  border-color: #c5d5e7;
+  box-shadow: 0 17px 34px rgb(3 47 94 / 11%);
 }
 
-/* SMALLER PROFILE AREA */
+/* ==========================================================
+   MEMBER PHOTO
+========================================================== */
 
 .presidency-team__card-top {
   position: relative;
   display: flex;
-  min-height: 112px;
+  min-height: 190px;
   align-items: center;
   justify-content: center;
-  padding: 13px;
+  padding: 25px 15px;
   background:
     radial-gradient(
-      circle at 50% 10%,
-      rgb(8 127 140 / 10%),
-      transparent 58%
+      circle at 50% 35%,
+      rgb(244 197 66 / 18%),
+      transparent 52%
     ),
-    #f0f5f8;
+    linear-gradient(145deg, #edf3fa, #e3ecf6);
 }
 
 .presidency-team__avatar-wrap {
-  width: 76px;
-  height: 76px;
+  width: 125px;
+  height: 125px;
   overflow: hidden;
-  border: 3px solid #fff;
+  border: 5px solid #fff;
   border-radius: 50%;
-  background: #e2e8f0;
-  box-shadow: 0 3px 10px rgb(16 42 67 / 10%);
+  background: #dce5ef;
+  box-shadow:
+    0 5px 18px rgb(3 47 94 / 13%),
+    0 0 0 1px rgb(3 47 94 / 5%);
 }
 
 .presidency-team__avatar {
@@ -234,38 +307,43 @@
 
 .presidency-team__member-mark {
   position: absolute;
-  right: 9px;
-  bottom: 9px;
+  right: 16px;
+  bottom: 14px;
   display: grid;
-  width: 25px;
-  height: 25px;
+  width: 33px;
+  height: 33px;
   place-items: center;
-  border: 2px solid #fff;
+  border: 3px solid #fff;
   border-radius: 50%;
-  background: var(--pt-teal);
-  color: #fff;
+  background: var(--pt-navy);
+  color: var(--pt-gold);
+  box-shadow: 0 3px 9px rgb(3 47 94 / 12%);
 }
 
 .presidency-team__member-mark svg {
-  width: 12px;
-  height: 12px;
+  width: 15px;
+  height: 15px;
 }
 
-/* PROFILE DETAILS */
+/* ==========================================================
+   MEMBER DETAILS
+========================================================== */
 
 .presidency-team__card-content {
   flex: 1;
-  padding: 13px 13px 12px;
+  padding: 20px 19px 18px;
+  text-align: center;
 }
 
 .presidency-team__position {
   display: inline-block;
-  margin-bottom: 6px;
-  color: var(--pt-teal);
-  font-size: 0.63rem;
-  font-weight: 800;
-  letter-spacing: 0.035em;
-  line-height: 1.45;
+  max-width: 100%;
+  margin-bottom: 10px;
+  color: var(--pt-blue);
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.065em;
+  line-height: 1.55;
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -273,87 +351,110 @@
 .presidency-team__card-content h3 {
   margin: 0;
   color: var(--pt-navy);
-  font-size: 0.9rem;
-  font-weight: 800;
+  font-size: 1.04rem;
+  font-weight: 850;
+  letter-spacing: -0.015em;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .presidency-team__department {
-  margin: 5px 0 0;
+  margin: 8px 0 0;
   color: var(--pt-muted);
-  font-size: 0.73rem;
-  line-height: 1.5;
+  font-size: 0.8rem;
+  line-height: 1.55;
   overflow-wrap: anywhere;
 }
 
+/* ==========================================================
+   CARD FOOTER
+========================================================== */
+
 .presidency-team__card-footer {
-  padding: 9px 13px;
-  border-top: 1px solid #edf1f5;
-  color: #718096;
-  font-size: 0.66rem;
-  font-weight: 600;
-  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 15px;
+  border-top: 1px solid #edf1f6;
+  background: #fcfdff;
+  color: #60748b;
+  font-size: 0.71rem;
+  font-weight: 750;
+  line-height: 1.4;
+  text-align: center;
 }
 
-/* LOADING, ERROR AND EMPTY STATES */
+.presidency-team__footer-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--pt-gold);
+}
+
+/* ==========================================================
+   LOADING / ERROR / EMPTY STATES
+========================================================== */
 
 .presidency-team__state {
   display: flex;
-  min-height: 125px;
+  min-height: 190px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  padding: 22px 16px;
-  border: 1px dashed #ccd8e3;
-  border-radius: 11px;
+  gap: 12px;
+  padding: 30px 20px;
+  border: 1px dashed #cbd8e5;
+  border-radius: 15px;
   background: #fff;
   text-align: center;
 }
 
 .presidency-team__state p {
-  max-width: 560px;
+  max-width: 570px;
   margin: 0;
   color: var(--pt-muted);
-  font-size: 0.8rem;
-  line-height: 1.6;
+  font-size: 0.88rem;
+  line-height: 1.7;
   overflow-wrap: anywhere;
 }
 
 .presidency-team__state h3 {
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 800;
+  color: var(--pt-navy);
+  font-size: 1.02rem;
+  font-weight: 850;
 }
 
 .presidency-team__state--error {
-  border-color: #efcaca;
+  border-color: #edcaca;
   background: #fffafa;
 }
 
 .presidency-team__spinner {
-  width: 25px;
-  height: 25px;
-  border: 3px solid #dce9ed;
-  border-top-color: var(--pt-teal);
+  width: 31px;
+  height: 31px;
+  border: 3px solid #dce6f0;
+  border-top-color: var(--pt-blue);
+  border-right-color: var(--pt-gold);
   border-radius: 50%;
   animation: presidency-team-spin 750ms linear infinite;
 }
 
 .presidency-team__empty-icon {
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 49px;
+  height: 49px;
   place-items: center;
-  border-radius: 10px;
-  background: #e8f5f5;
-  color: var(--pt-teal);
+  border-radius: 13px;
+  background: #edf4fb;
+  color: var(--pt-blue);
 }
 
 .presidency-team__empty-icon svg {
-  width: 21px;
-  height: 21px;
+  width: 25px;
+  height: 25px;
 }
 
 .presidency-team__retry,
@@ -361,61 +462,71 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  color: var(--pt-teal);
-  font-size: 0.78rem;
-  font-weight: 750;
+  gap: 8px;
+  color: var(--pt-blue);
+  font-size: 0.82rem;
+  font-weight: 800;
   text-decoration: none;
 }
 
 .presidency-team__retry {
-  padding: 8px 11px;
-  border: 1px solid #c8dfe3;
+  padding: 10px 15px;
+  border: 1px solid #d5e2ef;
   border-radius: 8px;
   background: #fff;
   cursor: pointer;
+  transition: background 180ms ease;
 }
 
-.presidency-team__retry:hover,
+.presidency-team__retry:hover {
+  background: #edf4fb;
+}
+
 .presidency-team__text-link:hover {
-  color: #075c65;
+  color: var(--pt-navy);
 }
 
-/* SECTION FOOTER */
+/* ==========================================================
+   SECTION FOOTER
+========================================================== */
 
 .presidency-team__footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--pt-border);
+  gap: 20px;
+  margin-top: 34px;
+  padding-top: 22px;
+  border-top: 1px solid #dce5ef;
 }
 
 .presidency-team__footer > p {
   margin: 0;
   color: var(--pt-muted);
-  font-size: 0.73rem;
-  line-height: 1.5;
+  font-size: 0.8rem;
+  line-height: 1.6;
 }
 
 .presidency-team__view-link {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 6px;
-  color: var(--pt-teal);
-  font-size: 0.77rem;
-  font-weight: 800;
+  gap: 9px;
+  color: var(--pt-blue);
+  font-size: 0.83rem;
+  font-weight: 850;
   text-decoration: none;
+  transition: gap 180ms ease;
 }
 
 .presidency-team__view-link:hover {
-  color: #075c65;
+  gap: 14px;
+  color: var(--pt-navy);
 }
 
-/* ANIMATION */
+/* ==========================================================
+   ANIMATION
+========================================================== */
 
 @keyframes presidency-team-spin {
   to {
@@ -423,120 +534,258 @@
   }
 }
 
-/* TABLETS */
+/* ==========================================================
+   LARGE TABLETS
+========================================================== */
 
-@media (max-width: 1000px) {
+@media (max-width: 1050px) {
   .presidency-team__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+  }
+
+  .presidency-team__card-top {
+    min-height: 175px;
+  }
+
+  .presidency-team__avatar-wrap {
+    width: 112px;
+    height: 112px;
   }
 }
 
+/* ==========================================================
+   TABLETS
+========================================================== */
+
 @media (max-width: 760px) {
   .presidency-team {
-    padding: 27px 0 30px;
+    padding: 57px 0 60px;
   }
 
   .presidency-team__container {
-    width: calc(100% - 32px);
+    width: calc(100% - 36px);
+  }
+
+  .presidency-team__header {
+    gap: 18px;
+  }
+
+  .presidency-team__header-icon {
+    width: 58px;
+    height: 58px;
+    flex-basis: 58px;
+    border-radius: 15px;
+  }
+
+  .presidency-team__header-icon svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .presidency-team__heading h2 {
+    font-size: clamp(1.9rem, 5vw, 2.5rem);
+  }
+
+  .presidency-team__heading > p {
+    font-size: 0.88rem;
   }
 
   .presidency-team__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 14px;
+  }
+
+  .presidency-team__card-top {
+    min-height: 160px;
+  }
+
+  .presidency-team__avatar-wrap {
+    width: 105px;
+    height: 105px;
   }
 
   .presidency-team__card-content {
-    padding: 12px;
+    padding: 17px 13px;
   }
 
-  .presidency-team__card-footer {
-    padding: 8px 12px;
+  .presidency-team__card-content h3 {
+    font-size: 0.94rem;
   }
 }
 
-/* MOBILE */
+/* ==========================================================
+   MOBILE
+========================================================== */
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
+  .presidency-team {
+    padding: 45px 0 48px;
+  }
+
+  .presidency-team__container {
+    width: calc(100% - 30px);
+  }
+
   .presidency-team__header {
+    align-items: flex-start;
     gap: 10px;
+    margin-bottom: 23px;
+  }
+
+  .presidency-team__eyebrow {
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 0.65rem;
+  }
+
+  .presidency-team__eyebrow-line {
+    width: 17px;
   }
 
   .presidency-team__heading h2 {
-    font-size: 1.45rem;
+    font-size: 1.85rem;
   }
 
   .presidency-team__heading > p {
-    font-size: 0.78rem;
+    margin-top: 10px;
+    font-size: 0.83rem;
+    line-height: 1.7;
   }
 
   .presidency-team__header-icon {
-    width: 34px;
-    height: 34px;
-    flex-basis: 34px;
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
+    border-radius: 11px;
   }
 
   .presidency-team__header-icon svg {
-    width: 17px;
-    height: 17px;
+    width: 19px;
+    height: 19px;
   }
 
   .presidency-team__intro {
     align-items: flex-start;
-    padding: 11px;
+    gap: 11px;
+    margin-bottom: 27px;
+    padding: 15px 13px;
+  }
+
+  .presidency-team__intro-icon {
+    width: 37px;
+    height: 37px;
+    flex-basis: 37px;
+  }
+
+  .presidency-team__intro-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .presidency-team__intro h3 {
+    font-size: 0.86rem;
+  }
+
+  .presidency-team__intro p {
+    font-size: 0.76rem;
   }
 
   .presidency-team__grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 
   .presidency-team__card {
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-columns: 112px minmax(0, 1fr);
     align-items: stretch;
   }
 
   .presidency-team__card-top {
     grid-row: 1 / span 2;
-    min-height: 100%;
-    padding: 10px;
+    min-height: 125px;
+    padding: 12px;
   }
 
   .presidency-team__avatar-wrap {
-    width: 64px;
-    height: 64px;
+    width: 82px;
+    height: 82px;
+    border-width: 4px;
   }
 
   .presidency-team__member-mark {
-    right: 4px;
-    bottom: 5px;
-    width: 22px;
-    height: 22px;
+    right: 5px;
+    bottom: 7px;
+    width: 26px;
+    height: 26px;
   }
 
   .presidency-team__card-content {
-    padding: 12px 12px 8px;
+    align-self: center;
+    padding: 15px 13px 10px;
+    text-align: left;
+  }
+
+  .presidency-team__position {
+    margin-bottom: 6px;
+    font-size: 0.62rem;
   }
 
   .presidency-team__card-content h3 {
-    font-size: 0.88rem;
+    font-size: 0.93rem;
+  }
+
+  .presidency-team__department {
+    margin-top: 5px;
+    font-size: 0.74rem;
   }
 
   .presidency-team__card-footer {
     grid-column: 2;
-    padding: 7px 12px;
+    justify-content: flex-start;
+    padding: 9px 13px;
+    font-size: 0.66rem;
+    text-align: left;
+  }
+
+  .presidency-team__summary-label strong {
+    font-size: 0.84rem;
+  }
+
+  .presidency-team__count {
+    padding: 7px 10px;
+    font-size: 0.7rem;
   }
 
   .presidency-team__footer {
     align-items: flex-start;
     flex-direction: column;
-    gap: 9px;
+    gap: 12px;
+    margin-top: 26px;
+    padding-top: 17px;
+  }
+
+  .presidency-team__footer > p {
+    font-size: 0.75rem;
   }
 }
 
-/* ACCESSIBILITY */
+/* ==========================================================
+   ACCESSIBILITY
+========================================================== */
+
+.presidency-team__retry:focus-visible,
+.presidency-team__view-link:focus-visible,
+.presidency-team__text-link:focus-visible {
+  outline: 3px solid var(--pt-gold);
+  outline-offset: 4px;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .presidency-team__card {
+  .presidency-team__card,
+  .presidency-team__view-link,
+  .presidency-team__retry {
     transition: none;
   }
 

@@ -10,9 +10,7 @@ import {
 import { Link } from "react-router-dom";
 
 import { useLeaders } from "../../context/LeaderContext";
-import {
-  getPublicOfficeTeam,
-} from "../../services/officeAssignment.service";
+import { getPublicOfficeTeam } from "../../services/officeAssignment.service";
 
 import "./Team.css";
 
@@ -52,19 +50,46 @@ const getId = (item = {}) =>
   item.profile?.id ||
   "";
 
-const getName = (person = {}) =>
-  person.fullName ||
-  person.name ||
-  person.displayName ||
-  person.profile?.fullName ||
-  person.profile?.name ||
-  person.member?.fullName ||
-  person.member?.name ||
-  person.user?.fullName ||
-  person.user?.name ||
-  "JVP Team Member";
+const buildMemberName = (member = {}) =>
+  [
+    member.firstName,
+    member.middleName,
+    member.lastName,
+  ]
+    .filter((part) => typeof part === "string" && part.trim())
+    .map((part) => part.trim())
+    .join(" ");
+
+const getName = (person = {}) => {
+  const member = person.member || {};
+  const user = person.user || {};
+  const profile = person.profile || {};
+
+  const possibleNames = [
+    buildMemberName(person),
+    buildMemberName(member),
+    buildMemberName(user),
+    buildMemberName(profile),
+    person.fullName,
+    person.name,
+    person.displayName,
+    profile.fullName,
+    profile.name,
+    member.fullName,
+    member.name,
+    user.fullName,
+    user.name,
+  ];
+
+  return (
+    possibleNames.find(
+      (name) => typeof name === "string" && name.trim()
+    )?.trim() || "JVP Team Member"
+  );
+};
 
 const getPosition = (assignment = {}) =>
+  assignment.designation ||
   assignment.assignedPosition ||
   assignment.assignmentTitle ||
   assignment.title ||
@@ -73,9 +98,15 @@ const getPosition = (assignment = {}) =>
   assignment.role ||
   assignment.position ||
   assignment.office ||
-  assignment.designation ||
   assignment.docket ||
   "Office Support";
+
+const getDepartment = (assignment = {}) =>
+  assignment.department ||
+  assignment.ministry ||
+  assignment.portfolioTitle ||
+  assignment.docket ||
+  "";
 
 const getPhoto = (person = {}) => {
   const profile = person.profile || {};
@@ -91,6 +122,7 @@ const getPhoto = (person = {}) => {
     person.profileImage,
     person.photoUrl,
     person.imageUrl,
+
     profile.profilePhoto,
     profile.profilePhotoUrl,
     profile.photo,
@@ -99,10 +131,13 @@ const getPhoto = (person = {}) => {
     profile.profileImage,
     profile.photoUrl,
     profile.imageUrl,
+
     member.profilePhoto,
+    member.profilePhotoUrl,
     member.photo,
     member.avatar,
     member.profileImage,
+
     user.profilePhoto,
     user.photo,
     user.avatar,
@@ -126,7 +161,7 @@ const getPhoto = (person = {}) => {
   });
 
   if (typeof photo === "string") {
-    return photo;
+    return photo.trim();
   }
 
   if (photo && typeof photo === "object") {
@@ -142,10 +177,6 @@ const getPhoto = (person = {}) => {
   return "/avatar.png";
 };
 
-/**
- * Supports common response shapes without assuming
- * one exact backend response wrapper.
- */
 const extractAssignments = (response) => {
   const candidates = [
     response?.data?.assignments,
@@ -206,6 +237,7 @@ export default function PresidencyTeam() {
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
 
   const president = useMemo(
     () =>
@@ -259,7 +291,7 @@ export default function PresidencyTeam() {
     return () => {
       cancelled = true;
     };
-  }, [presidentId]);
+  }, [presidentId, retryCount]);
 
   const activeAssignments = useMemo(
     () =>
@@ -268,11 +300,14 @@ export default function PresidencyTeam() {
           assignment.status || assignment.assignmentStatus || ""
         );
 
-        // Public API should already filter the team.
-        // These checks provide an additional display safeguard.
         if (
-          ["inactive", "deactivated", "completed", "cancelled", "deleted"]
-            .includes(status)
+          [
+            "inactive",
+            "deactivated",
+            "completed",
+            "cancelled",
+            "deleted",
+          ].includes(status)
         ) {
           return false;
         }
@@ -296,42 +331,56 @@ export default function PresidencyTeam() {
       aria-labelledby="presidency-team-title"
     >
       <div className="presidency-team__container">
+
+        {/* SECTION HEADING */}
+
         <header className="presidency-team__header">
           <div className="presidency-team__heading">
             <span className="presidency-team__eyebrow">
+              <span className="presidency-team__eyebrow-line" />
               <Users size={15} aria-hidden="true" />
-              The Office of the President
+              Office of the President
             </span>
 
             <h2 id="presidency-team-title">
-              The Team Behind the Presidency
+              The Presidency <span>Team</span>
             </h2>
 
             <p>
-              Meet the assigned personnel supporting the Presidency
-              in coordination, administration, communication and
-              the delivery of JVP's regional mandate.
+              Meet the dedicated officers supporting the Presidency
+              in coordinating regional leadership, strengthening
+              administration and advancing JVP's coastal mandate.
             </p>
           </div>
 
-          <div className="presidency-team__header-icon" aria-hidden="true">
-            <BriefcaseBusiness size={27} />
+          <div
+            className="presidency-team__header-icon"
+            aria-hidden="true"
+          >
+            <BriefcaseBusiness size={28} />
           </div>
         </header>
 
+        {/* INTRODUCTION */}
+
         <div className="presidency-team__intro">
           <div className="presidency-team__intro-icon">
-            <ShieldCheck size={21} aria-hidden="true" />
+            <ShieldCheck size={22} aria-hidden="true" />
           </div>
 
-          <div>
-            <h3>Supporting effective regional leadership</h3>
+          <div className="presidency-team__intro-content">
+            <h3>Leadership, coordination and service</h3>
             <p>
-              This directory is populated from the official office
-              assignments recorded in JVP Connect.
+              The team works alongside the President to support
+              effective operations and the implementation of JVP's
+              regional priorities.
             </p>
           </div>
+
+          <span className="presidency-team__intro-accent" />
         </div>
+
+        {/* LOADING */}
 
         {loading && (
           <div
@@ -340,38 +389,23 @@ export default function PresidencyTeam() {
             aria-live="polite"
           >
             <span className="presidency-team__spinner" />
-            <p>Loading the assigned Presidency team…</p>
+            <p>Loading the Presidency team…</p>
           </div>
         )}
 
+        {/* ERROR */}
+
         {!loading && error && (
-          <div className="presidency-team__state presidency-team__state--error">
+          <div
+            className="presidency-team__state presidency-team__state--error"
+            role="alert"
+          >
             <p>{error}</p>
 
             <button
               type="button"
               className="presidency-team__retry"
-              onClick={() => {
-                // Changing the state is unnecessary; refresh the
-                // current component by calling the request again.
-                if (!presidentId) return;
-
-                setLoading(true);
-                setError("");
-
-                getPublicOfficeTeam(presidentId)
-                  .then((response) => {
-                    setAssignments(extractAssignments(response));
-                  })
-                  .catch((err) => {
-                    setError(
-                      err?.response?.data?.message ||
-                      err?.message ||
-                      "Unable to load the team. Please try again."
-                    );
-                  })
-                  .finally(() => setLoading(false));
-              }}
+              onClick={() => setRetryCount((count) => count + 1)}
             >
               <RefreshCw size={15} aria-hidden="true" />
               Try again
@@ -379,17 +413,26 @@ export default function PresidencyTeam() {
           </div>
         )}
 
+        {/* PRESIDENT NOT FOUND */}
+
         {!loading && !error && !presidentId && (
           <div className="presidency-team__state">
             <p>
-              The Presidency profile could not be identified from the
-              current leadership records.
+              The Presidency profile could not be identified from
+              the current leadership records.
             </p>
-            <Link to="/leadership" className="presidency-team__text-link">
-              View JVP leadership <ArrowRight size={15} />
+
+            <Link
+              to="/leadership"
+              className="presidency-team__text-link"
+            >
+              View JVP leadership
+              <ArrowRight size={15} />
             </Link>
           </div>
         )}
+
+        {/* EMPTY TEAM */}
 
         {!loading &&
           !error &&
@@ -401,25 +444,34 @@ export default function PresidencyTeam() {
               </div>
 
               <h3>Team assignments will appear here</h3>
+
               <p>
-                There are no public active assignments available for
-                the Office of the President at the moment.
+                There are currently no public active assignments
+                available for the Office of the President.
               </p>
             </div>
           )}
 
+        {/* TEAM MEMBERS */}
+
         {!loading && !error && activeAssignments.length > 0 && (
           <>
             <div className="presidency-team__summary">
-              <span>
-                <Users size={16} aria-hidden="true" />
-                Assigned team
-              </span>
+              <div className="presidency-team__summary-label">
+                <span className="presidency-team__summary-icon">
+                  <Users size={17} aria-hidden="true" />
+                </span>
 
-              <strong>
+                <div>
+                  <strong>Presidency personnel</strong>
+                  <span>Official office assignments</span>
+                </div>
+              </div>
+
+              <span className="presidency-team__count">
                 {activeAssignments.length}{" "}
-                {activeAssignments.length === 1 ? "member" : "members"}
-              </strong>
+                {activeAssignments.length === 1 ? "Member" : "Members"}
+              </span>
             </div>
 
             <div className="presidency-team__grid">
@@ -428,6 +480,7 @@ export default function PresidencyTeam() {
                 const personId = getId(person);
                 const name = getName(person);
                 const position = getPosition(assignment);
+                const department = getDepartment(assignment);
                 const photo = getPhoto(person);
 
                 return (
@@ -462,21 +515,16 @@ export default function PresidencyTeam() {
 
                       <h3>{name}</h3>
 
-                      {(
-                        assignment.department ||
-                        assignment.ministry ||
-                        assignment.docket
-                      ) && (
+                      {department && (
                         <p className="presidency-team__department">
-                          {assignment.department ||
-                            assignment.ministry ||
-                            assignment.docket}
+                          {department}
                         </p>
                       )}
                     </div>
 
                     <div className="presidency-team__card-footer">
-                      <span>Office of the President</span>
+                      <span className="presidency-team__footer-dot" />
+                      Office of the President
                     </div>
                   </article>
                 );
@@ -485,10 +533,12 @@ export default function PresidencyTeam() {
           </>
         )}
 
+        {/* SECTION FOOTER */}
+
         <footer className="presidency-team__footer">
           <p>
-            Public team information reflects the assignments made
-            available through JVP Connect.
+            Public team information reflects official assignments
+            published through JVP Connect.
           </p>
 
           <Link

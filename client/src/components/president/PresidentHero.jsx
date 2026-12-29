@@ -1,3 +1,4 @@
+
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,13 +23,6 @@ const normalizeOffice = (value) =>
     .replace(/[_-]+/g, " ")
     .replace(/\s+/g, " ");
 
-/**
- * Identify the Regional President without accidentally
- * selecting a Deputy President or Vice President.
- *
- * Uses the existing leader fields and does not change
- * the Regional Executive position structure.
- */
 const isPresident = (leader) => {
   if (!leader) return false;
 
@@ -49,10 +43,6 @@ const isPresident = (leader) => {
   });
 };
 
-/**
- * Convert stored office names into readable text.
- * Example: regional_president -> Regional President.
- */
 const formatOffice = (value) => {
   const office = String(value || "")
     .trim()
@@ -171,12 +161,6 @@ export default function PresidentHero() {
     error,
   } = useLeaders();
 
-  /*
-   * Prefer the President already identified within the
-   * existing Regional Executive collection.
-   *
-   * Fall back to the complete public leadership directory.
-   */
   const president =
     executive.find(isPresident) ||
     leaders.find(isPresident) ||
@@ -212,18 +196,19 @@ export default function PresidentHero() {
 
         <div className="president-hero__grid">
 
-          {/* Institutional introduction */}
+          {/* Office introduction */}
 
           <div className="president-hero__content">
 
             <span className="president-eyebrow">
               <Landmark size={15} aria-hidden="true" />
-              <span>JVP Regional Executive</span>
+              <span>Office of the President</span>
             </span>
 
             <h1 id="president-hero-title">
-              Office of the
-              <span>President</span>
+              {isLoading
+                ? "Hon. Loading..."
+                : `Hon. ${fullName}`}
             </h1>
 
             <div
@@ -235,14 +220,6 @@ export default function PresidentHero() {
               Providing strategic direction, uniting regional
               leadership and championing an empowered coastal
               youth community.
-            </p>
-
-            <p className="president-hero__text">
-              The Office of the President leads the Regional
-              Executive of Jumuiya ya Vijana wa Pwani (JVP),
-              providing overall direction and coordinating
-              the delivery of the organisation&apos;s regional
-              mandate across the six Coastal Counties.
             </p>
 
             {/* Hero actions */}
@@ -277,12 +254,13 @@ export default function PresidentHero() {
                 src={photo}
                 alt={
                   president
-                    ? `Portrait of ${fullName}, ${position}`
+                    ? `Portrait of Hon. ${fullName}, ${position}`
                     : "JVP Regional President profile"
                 }
                 onError={handleImageError}
                 loading="eager"
                 decoding="async"
+                fetchPriority="high"
               />
 
             </div>
@@ -294,10 +272,6 @@ export default function PresidentHero() {
                   ? "Loading leadership..."
                   : position}
               </span>
-
-              <h2>
-                {isLoading ? "Loading..." : fullName}
-              </h2>
 
               <p>
                 {county
@@ -336,7 +310,7 @@ export default function PresidentHero() {
 
           <span>
             <Building2 size={15} aria-hidden="true" />
-            Regional Executive Office
+            Office of the President
           </span>
 
           <span>
