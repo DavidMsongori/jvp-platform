@@ -1,3 +1,4 @@
+
 import {
   useEffect,
   useMemo,
@@ -10,11 +11,9 @@ import {
   FiCopy,
   FiExternalLink,
   FiLogIn,
-  FiLogOut,
   FiMic,
   FiMicOff,
   FiMonitor,
-  FiPhoneOff,
   FiSettings,
   FiShield,
   FiUsers,
@@ -37,6 +36,10 @@ import {
 } from "../../features/live-meeting/LiveMeetingContext";
 
 import "./MeetingLiveRoom.css";
+
+/* ==========================================================
+   DEFAULT ROOM SETTINGS
+========================================================== */
 
 const DEFAULT_SETTINGS = {
   roomEnabled: true,
@@ -64,15 +67,14 @@ const INVITATION_OPTIONS = [
   },
 ];
 
-const normalizeBoolean = (
-  value,
-  fallback = false
-) => {
-  if (typeof value === "boolean") {
-    return value;
-  }
+/* ==========================================================
+   HELPERS
+========================================================== */
 
-  return fallback;
+const normalizeBoolean = (value, fallback = false) => {
+  return typeof value === "boolean"
+    ? value
+    : fallback;
 };
 
 const getRoomSettings = (meeting) => {
@@ -84,40 +86,32 @@ const getRoomSettings = (meeting) => {
 
   return {
     roomEnabled: normalizeBoolean(
-      settings.roomEnabled ??
-        settings.enabled,
+      settings.roomEnabled ?? settings.enabled,
       DEFAULT_SETTINGS.roomEnabled
     ),
 
     waitingRoomEnabled: normalizeBoolean(
-      settings.waitingRoomEnabled ??
-        settings.waitingRoom,
+      settings.waitingRoomEnabled ?? settings.waitingRoom,
       DEFAULT_SETTINGS.waitingRoomEnabled
     ),
 
-    participantsCanUseMicrophone:
-      normalizeBoolean(
-        settings.participantsCanUseMicrophone ??
-          settings.allowMicrophone,
-        DEFAULT_SETTINGS
-          .participantsCanUseMicrophone
-      ),
+    participantsCanUseMicrophone: normalizeBoolean(
+      settings.participantsCanUseMicrophone ??
+        settings.allowMicrophone,
+      DEFAULT_SETTINGS.participantsCanUseMicrophone
+    ),
 
-    participantsCanUseCamera:
-      normalizeBoolean(
-        settings.participantsCanUseCamera ??
-          settings.allowCamera,
-        DEFAULT_SETTINGS
-          .participantsCanUseCamera
-      ),
+    participantsCanUseCamera: normalizeBoolean(
+      settings.participantsCanUseCamera ??
+        settings.allowCamera,
+      DEFAULT_SETTINGS.participantsCanUseCamera
+    ),
 
-    participantsCanShareScreen:
-      normalizeBoolean(
-        settings.participantsCanShareScreen ??
-          settings.allowScreenShare,
-        DEFAULT_SETTINGS
-          .participantsCanShareScreen
-      ),
+    participantsCanShareScreen: normalizeBoolean(
+      settings.participantsCanShareScreen ??
+        settings.allowScreenShare,
+      DEFAULT_SETTINGS.participantsCanShareScreen
+    ),
 
     participantsCanChat: normalizeBoolean(
       settings.participantsCanChat ??
@@ -125,31 +119,20 @@ const getRoomSettings = (meeting) => {
       DEFAULT_SETTINGS.participantsCanChat
     ),
 
-    autoAdmitParticipants:
-      normalizeBoolean(
-        settings.autoAdmitParticipants ??
-          settings.autoAdmit,
-        DEFAULT_SETTINGS
-          .autoAdmitParticipants
-      ),
+    autoAdmitParticipants: normalizeBoolean(
+      settings.autoAdmitParticipants ?? settings.autoAdmit,
+      DEFAULT_SETTINGS.autoAdmitParticipants
+    ),
 
-    muteParticipantsOnEntry:
-      normalizeBoolean(
-        settings.muteParticipantsOnEntry ??
-          settings.muteOnEntry,
-        DEFAULT_SETTINGS
-          .muteParticipantsOnEntry
-      ),
+    muteParticipantsOnEntry: normalizeBoolean(
+      settings.muteParticipantsOnEntry ?? settings.muteOnEntry,
+      DEFAULT_SETTINGS.muteParticipantsOnEntry
+    ),
   };
 };
 
-const getCurrentParticipant = (
-  meeting,
-  currentUserId
-) => {
-  const participants = Array.isArray(
-    meeting?.participants
-  )
+const getCurrentParticipant = (meeting, currentUserId) => {
+  const participants = Array.isArray(meeting?.participants)
     ? meeting.participants
     : [];
 
@@ -168,15 +151,11 @@ const getCurrentParticipant = (
   });
 };
 
-const getInvitationStatus = (
-  meeting,
-  currentUserId
-) => {
-  const participant =
-    getCurrentParticipant(
-      meeting,
-      currentUserId
-    );
+const getInvitationStatus = (meeting, currentUserId) => {
+  const participant = getCurrentParticipant(
+    meeting,
+    currentUserId
+  );
 
   return (
     participant?.invitationStatus ||
@@ -214,17 +193,12 @@ const getRoomUrl = (meeting) => {
 
 const getParticipantCount = (meeting) => {
   if (
-    typeof meeting?.activeParticipantCount ===
-    "number"
+    typeof meeting?.activeParticipantCount === "number"
   ) {
     return meeting.activeParticipantCount;
   }
 
-  if (
-    Array.isArray(
-      meeting?.activeParticipants
-    )
-  ) {
+  if (Array.isArray(meeting?.activeParticipants)) {
     return meeting.activeParticipants.length;
   }
 
@@ -233,13 +207,16 @@ const getParticipantCount = (meeting) => {
       (participant) =>
         participant?.isInRoom ||
         participant?.joined ||
-        participant?.attendanceStatus ===
-          "present"
+        participant?.attendanceStatus === "present"
     ).length;
   }
 
   return 0;
 };
+
+/* ==========================================================
+   MEETING LIVE ROOM
+========================================================== */
 
 const MeetingLiveRoom = ({
   meetingId,
@@ -252,9 +229,14 @@ const MeetingLiveRoom = ({
 
   canManage = false,
   enterRoom = false,
+
   onMeetingRefresh,
-   onLiveRoomExit,
+  onLiveRoomExit,
 }) => {
+  /* --------------------------------------------------------
+     USER
+  -------------------------------------------------------- */
+
   const resolvedCurrentUserId =
     currentUserId ||
     currentUser?._id ||
@@ -262,29 +244,38 @@ const MeetingLiveRoom = ({
     currentUser?.userId ||
     "";
 
+  /* --------------------------------------------------------
+     SETTINGS
+  -------------------------------------------------------- */
+
   const initialSettings = useMemo(
     () => getRoomSettings(meeting),
     [meeting]
   );
 
-  const [settings, setSettings] =
-    useState(initialSettings);
+  const [settings, setSettings] = useState(initialSettings);
 
-  const [showSettings, setShowSettings] =
-    useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
- const [isJoined, setIsJoined] = useState(
-  Boolean(
-    getCurrentParticipant(
-      meeting,
-      resolvedCurrentUserId
-    )?.isInRoom ||
-      getCurrentParticipant(
-        meeting,
-        resolvedCurrentUserId
-      )?.joined
-  )
-);
+  useEffect(() => {
+    setSettings(initialSettings);
+  }, [initialSettings]);
+
+  /* --------------------------------------------------------
+     PARTICIPANT AND ROOM STATE
+  -------------------------------------------------------- */
+
+  const initialParticipant = getCurrentParticipant(
+    meeting,
+    resolvedCurrentUserId
+  );
+
+  const [isJoined, setIsJoined] = useState(
+    Boolean(
+      initialParticipant?.isInRoom ||
+      initialParticipant?.joined
+    )
+  );
 
   const [microphoneEnabled, setMicrophoneEnabled] =
     useState(false);
@@ -292,11 +283,9 @@ const MeetingLiveRoom = ({
   const [cameraEnabled, setCameraEnabled] =
     useState(false);
 
-  const [joining, setJoining] =
-    useState(false);
+  const [joining, setJoining] = useState(false);
 
-  const [leaving, setLeaving] =
-    useState(false);
+  const [leaving, setLeaving] = useState(false);
 
   const [savingSettings, setSavingSettings] =
     useState(false);
@@ -306,57 +295,70 @@ const MeetingLiveRoom = ({
     setRespondingInvitation,
   ] = useState("");
 
-  const [copied, setCopied] =
-    useState(false);
+  const [copied, setCopied] = useState(false);
 
   const [error, setError] = useState("");
+
   const [successMessage, setSuccessMessage] =
     useState("");
 
-  useEffect(() => {
-    setSettings(initialSettings);
-  }, [initialSettings]);
+  /* --------------------------------------------------------
+     SYNC PARTICIPANT STATUS
+  -------------------------------------------------------- */
 
-useEffect(() => {
-  const participant =
-    getCurrentParticipant(
+  useEffect(() => {
+    const participant = getCurrentParticipant(
       meeting,
       resolvedCurrentUserId
     );
 
-  const participantJoined =
-    Boolean(
+    const participantJoined = Boolean(
       participant?.isInRoom ||
-        participant?.joined
+      participant?.joined
     );
 
-  /*
-   * Only open the room when either the page requested entry
-   * or the backend confirms that the participant joined.
-   *
-   * Do not automatically set isJoined to false here.
-   * Leaving is handled explicitly by handleLiveRoomExit.
-   */
-  if (
-    enterRoom ||
-    participantJoined
-  ) {
-    setIsJoined(true);
-  }
-}, [
-  meeting,
-  resolvedCurrentUserId,
-  enterRoom,
-]);
+    if (enterRoom || participantJoined) {
+      setIsJoined(true);
+    }
+  }, [
+    meeting,
+    resolvedCurrentUserId,
+    enterRoom,
+  ]);
 
-  const meetingStatus =
-    getMeetingStatus(meeting);
+  /* --------------------------------------------------------
+     FULLSCREEN BODY SCROLL LOCK
+
+     This must be a separate top-level effect.
+  -------------------------------------------------------- */
+
+  useEffect(() => {
+    if (!isJoined) {
+      return undefined;
+    }
+
+    const previousOverflow =
+      document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow =
+        previousOverflow;
+    };
+  }, [isJoined]);
+
+  /* --------------------------------------------------------
+     MEETING INFORMATION
+  -------------------------------------------------------- */
+
+  const meetingStatus = getMeetingStatus(meeting);
 
   const roomCode = getRoomCode(meeting);
+
   const roomUrl = getRoomUrl(meeting);
 
- const invitationStatus =
-  getInvitationStatus(
+  const invitationStatus = getInvitationStatus(
     meeting,
     resolvedCurrentUserId
   );
@@ -367,16 +369,18 @@ useEffect(() => {
   const roomIsAvailable =
     settings.roomEnabled &&
     !["cancelled", "completed"].includes(
-      meetingStatus
+      String(meetingStatus).toLowerCase()
     );
+
+  /* --------------------------------------------------------
+     INVITATION RESPONSE
+  -------------------------------------------------------- */
 
   const handleInvitationResponse = async (
     responseStatus
   ) => {
     try {
-      setRespondingInvitation(
-        responseStatus
-      );
+      setRespondingInvitation(responseStatus);
 
       setError("");
       setSuccessMessage("");
@@ -409,12 +413,22 @@ useEffect(() => {
     }
   };
 
+  /* --------------------------------------------------------
+     JOIN MEETING
+  -------------------------------------------------------- */
+
   const handleJoinMeeting = async () => {
     if (!roomIsAvailable) {
       setError(
         "The live room is not currently available."
       );
+      return;
+    }
 
+    if (invitationStatus === "declined") {
+      setError(
+        "You declined this meeting invitation. Update your response before joining."
+      );
       return;
     }
 
@@ -423,13 +437,17 @@ useEffect(() => {
       setError("");
       setSuccessMessage("");
 
-      await joinMeeting(meetingId);
+      const result = await joinMeeting(meetingId);
 
+      /*
+       * The live-room provider handles whether the
+       * participant enters the room or waits for admission.
+       */
       setIsJoined(true);
 
       setSuccessMessage(
-        settings.waitingRoomEnabled
-          ? "You have joined the meeting waiting room."
+        result?.waitingRoomRequired
+          ? "You have joined the waiting room."
           : "You have joined the meeting."
       );
 
@@ -445,6 +463,10 @@ useEffect(() => {
       setJoining(false);
     }
   };
+
+  /* --------------------------------------------------------
+     LEAVE MEETING
+  -------------------------------------------------------- */
 
   const handleLeaveMeeting = async () => {
     const confirmed = window.confirm(
@@ -470,6 +492,8 @@ useEffect(() => {
         "You have left the meeting room."
       );
 
+      onLiveRoomExit?.();
+
       if (onMeetingRefresh) {
         await onMeetingRefresh();
       }
@@ -483,11 +507,16 @@ useEffect(() => {
     }
   };
 
-const handleLiveRoomExit =
-  async () => {
+  /* --------------------------------------------------------
+     EXIT FROM LIVE ROOM COMPONENT
+  -------------------------------------------------------- */
+
+  const handleLiveRoomExit = async () => {
     setIsJoined(false);
+
     setMicrophoneEnabled(false);
     setCameraEnabled(false);
+
     onLiveRoomExit?.();
 
     try {
@@ -502,10 +531,11 @@ const handleLiveRoomExit =
     }
   };
 
+  /* --------------------------------------------------------
+     SETTINGS
+  -------------------------------------------------------- */
 
-  const handleSettingsChange = (
-    event
-  ) => {
+  const handleSettingsChange = (event) => {
     const {
       name,
       checked,
@@ -520,6 +550,7 @@ const handleLiveRoomExit =
   const handleSaveSettings = async () => {
     try {
       setSavingSettings(true);
+
       setError("");
       setSuccessMessage("");
 
@@ -547,15 +578,17 @@ const handleLiveRoomExit =
     }
   };
 
+  /* --------------------------------------------------------
+     COPY ROOM CODE
+  -------------------------------------------------------- */
+
   const handleCopyRoomCode = async () => {
     if (!roomCode) {
       return;
     }
 
     try {
-      await navigator.clipboard.writeText(
-        roomCode
-      );
+      await navigator.clipboard.writeText(roomCode);
 
       setCopied(true);
 
@@ -563,11 +596,13 @@ const handleLiveRoomExit =
         setCopied(false);
       }, 1800);
     } catch {
-      setError(
-        "Unable to copy the room code."
-      );
+      setError("Unable to copy the room code.");
     }
   };
+
+  /* --------------------------------------------------------
+     EXTERNAL ROOM
+  -------------------------------------------------------- */
 
   const handleOpenExternalRoom = () => {
     if (!roomUrl) {
@@ -581,43 +616,40 @@ const handleLiveRoomExit =
     );
   };
 
-if (isJoined) {
-  return (
-    <LiveMeetingProvider
-      meetingId={meetingId}
-      meeting={meeting}
-      currentUser={currentUser}
-      authToken={authToken}
-    >
-      <LiveMeetingRoom
-        meeting={meeting}
-        currentUser={currentUser}
-        onLeave={
-          handleLiveRoomExit
-        }
-        onOpenChat={() => {
-          console.log(
-            "Open meeting chat"
-          );
-        }}
-        onOpenParticipants={() => {
-          console.log(
-            "Open participants panel"
-          );
-        }}
-        onOpenSettings={() => {
-          console.log(
-            "Open meeting settings"
-          );
-        }}
-      />
-    </LiveMeetingProvider>
-  );
-}
+  /* ========================================================
+     FULLSCREEN LIVE ROOM
 
+     Render this before the normal access page.
+  ======================================================== */
+
+  if (isJoined) {
+    return (
+      <div className="meeting-live-room__fullscreen">
+        <LiveMeetingProvider
+          meetingId={meetingId}
+          meeting={meeting}
+          currentUser={currentUser}
+          authToken={authToken}
+        >
+          <LiveMeetingRoom
+            meeting={meeting}
+            currentUser={currentUser}
+            onLeave={handleLiveRoomExit}
+          />
+        </LiveMeetingProvider>
+      </div>
+    );
+  }
+
+  /* ========================================================
+     NORMAL ROOM ACCESS PAGE
+  ======================================================== */
 
   return (
     <section className="meeting-live-room">
+
+      {/* HEADER */}
+
       <div className="meeting-live-room__header">
         <div>
           <span className="meeting-live-room__eyebrow">
@@ -649,17 +681,10 @@ if (isJoined) {
               type="button"
               className="meeting-live-room__settings-button"
               onClick={() =>
-                setShowSettings(
-                  (currentValue) =>
-                    !currentValue
-                )
+                setShowSettings((current) => !current)
               }
             >
-              {showSettings ? (
-                <FiX />
-              ) : (
-                <FiSettings />
-              )}
+              {showSettings ? <FiX /> : <FiSettings />}
 
               {showSettings
                 ? "Close settings"
@@ -668,6 +693,8 @@ if (isJoined) {
           )}
         </div>
       </div>
+
+      {/* ALERTS */}
 
       {error && (
         <div className="meeting-live-room__alert meeting-live-room__alert--error">
@@ -681,6 +708,8 @@ if (isJoined) {
         </div>
       )}
 
+      {/* SUMMARY */}
+
       <div className="meeting-live-room__summary">
         <article>
           <span>
@@ -689,9 +718,7 @@ if (isJoined) {
 
           <div>
             <small>In room</small>
-            <strong>
-              {activeParticipantCount}
-            </strong>
+            <strong>{activeParticipantCount}</strong>
           </div>
         </article>
 
@@ -726,6 +753,8 @@ if (isJoined) {
         </article>
       </div>
 
+      {/* ROOM SETTINGS */}
+
       {showSettings && canManage && (
         <div className="meeting-live-room__settings-panel">
           <div className="meeting-live-room__settings-header">
@@ -740,195 +769,70 @@ if (isJoined) {
           </div>
 
           <div className="meeting-live-room__settings-grid">
-            <label>
-              <div>
-                <strong>Enable live room</strong>
 
-                <span>
-                  Allow participants to access this
-                  meeting room.
-                </span>
-              </div>
+            {[
+              {
+                name: "roomEnabled",
+                title: "Enable live room",
+                description: "Allow participants to access this meeting room.",
+              },
+              {
+                name: "waitingRoomEnabled",
+                title: "Waiting room",
+                description: "Hold participants until they are admitted.",
+              },
+              {
+                name: "autoAdmitParticipants",
+                title: "Auto-admit participants",
+                description: "Allow participants to enter without host approval.",
+              },
+              {
+                name: "muteParticipantsOnEntry",
+                title: "Mute on entry",
+                description: "Join participants with microphones muted.",
+              },
+              {
+                name: "participantsCanUseMicrophone",
+                title: "Allow microphones",
+                description: "Participants may unmute themselves.",
+              },
+              {
+                name: "participantsCanUseCamera",
+                title: "Allow cameras",
+                description: "Participants may enable video.",
+              },
+              {
+                name: "participantsCanShareScreen",
+                title: "Allow screen sharing",
+                description: "Participants may share their screens.",
+              },
+              {
+                name: "participantsCanChat",
+                title: "Allow room chat",
+                description: "Participants may send messages in the live room.",
+              },
+            ].map((item) => (
+              <label key={item.name}>
+                <div>
+                  <strong>{item.title}</strong>
+                  <span>{item.description}</span>
+                </div>
 
-              <input
-                type="checkbox"
-                name="roomEnabled"
-                checked={
-                  settings.roomEnabled
-                }
-                onChange={
-                  handleSettingsChange
-                }
-              />
-            </label>
+                <input
+                  type="checkbox"
+                  name={item.name}
+                  checked={settings[item.name]}
+                  onChange={handleSettingsChange}
+                />
+              </label>
+            ))}
 
-            <label>
-              <div>
-                <strong>Waiting room</strong>
-
-                <span>
-                  Hold participants until they are
-                  admitted.
-                </span>
-              </div>
-
-              <input
-                type="checkbox"
-                name="waitingRoomEnabled"
-                checked={
-                  settings.waitingRoomEnabled
-                }
-                onChange={
-                  handleSettingsChange
-                }
-              />
-            </label>
-
-            <label>
-              <div>
-                <strong>
-                  Auto-admit participants
-                </strong>
-
-                <span>
-                  Allow participants to enter without
-                  host approval.
-                </span>
-              </div>
-
-              <input
-                type="checkbox"
-                name="autoAdmitParticipants"
-                checked={
-                  settings.autoAdmitParticipants
-                }
-                onChange={
-                  handleSettingsChange
-                }
-              />
-            </label>
-
-            <label>
-              <div>
-                <strong>Mute on entry</strong>
-
-                <span>
-                  Join participants with microphones
-                  muted.
-                </span>
-              </div>
-
-              <input
-                type="checkbox"
-                name="muteParticipantsOnEntry"
-                checked={
-                  settings.muteParticipantsOnEntry
-                }
-                onChange={
-                  handleSettingsChange
-                }
-              />
-            </label>
-
-            <label>
-              <div>
-                <strong>Allow microphones</strong>
-
-                <span>
-                  Participants may unmute themselves.
-                </span>
-              </div>
-
-              <input
-                type="checkbox"
-                name="participantsCanUseMicrophone"
-                checked={
-                  settings
-                    .participantsCanUseMicrophone
-                }
-                onChange={
-                  handleSettingsChange
-                }
-              />
-            </label>
-
-            <label>
-              <div>
-                <strong>Allow cameras</strong>
-
-                <span>
-                  Participants may enable video.
-                </span>
-              </div>
-
-              <input
-                type="checkbox"
-                name="participantsCanUseCamera"
-                checked={
-                  settings.participantsCanUseCamera
-                }
-                onChange={
-                  handleSettingsChange
-                }
-              />
-            </label>
-
-            <label>
-              <div>
-                <strong>
-                  Allow screen sharing
-                </strong>
-
-                <span>
-                  Participants may share their
-                  screens.
-                </span>
-              </div>
-
-              <input
-                type="checkbox"
-                name="participantsCanShareScreen"
-                checked={
-                  settings
-                    .participantsCanShareScreen
-                }
-                onChange={
-                  handleSettingsChange
-                }
-              />
-            </label>
-
-            <label>
-              <div>
-                <strong>Allow room chat</strong>
-
-                <span>
-                  Participants may send messages in
-                  the live room.
-                </span>
-              </div>
-
-              <input
-                type="checkbox"
-                name="participantsCanChat"
-                checked={
-                  settings.participantsCanChat
-                }
-                onChange={
-                  handleSettingsChange
-                }
-              />
-            </label>
           </div>
 
           <div className="meeting-live-room__settings-footer">
             <button
               type="button"
-              onClick={() =>
-                setSettings(
-                  initialSettings
-                )
-              }
+              onClick={() => setSettings(initialSettings)}
               disabled={savingSettings}
             >
               Reset
@@ -950,68 +854,64 @@ if (isJoined) {
         </div>
       )}
 
+      {/* INVITATION */}
+
       <div className="meeting-live-room__invitation">
         <div>
           <h3>Meeting invitation</h3>
 
           <p>
             Your current response is{" "}
-            <strong>
-              {invitationStatus}
-            </strong>
-            .
+            <strong>{invitationStatus}</strong>.
           </p>
         </div>
 
         <div>
-          {INVITATION_OPTIONS.map(
-            (option) => (
-              <button
-                key={option.value}
-                type="button"
-                className={`meeting-live-room__response-button meeting-live-room__response-button--${option.value}`}
-                onClick={() =>
-                  handleInvitationResponse(
-                    option.value
-                  )
-                }
-                disabled={
-                  Boolean(
-                    respondingInvitation
-                  ) ||
-                  invitationStatus ===
-                    option.value
-                }
-              >
-                {respondingInvitation ===
-                option.value
-                  ? "Updating..."
-                  : option.label}
-              </button>
-            )
-          )}
+          {INVITATION_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              className={`meeting-live-room__response-button meeting-live-room__response-button--${option.value}`}
+              onClick={() =>
+                handleInvitationResponse(option.value)
+              }
+              disabled={
+                Boolean(respondingInvitation) ||
+                invitationStatus === option.value
+              }
+            >
+              {respondingInvitation === option.value
+                ? "Updating..."
+                : option.label}
+            </button>
+          ))}
         </div>
       </div>
 
+      {/* ROOM CONTENT */}
+
       <div className="meeting-live-room__room">
-      
-      <div className="meeting-live-room__stage">
-  <div className="meeting-live-room__stage-empty">
-    <div className="meeting-live-room__stage-icon">
-      <FiVideo />
-    </div>
 
-    <h3>Ready to join?</h3>
+        <div className="meeting-live-room__stage">
+          <div className="meeting-live-room__stage-empty">
+            <div className="meeting-live-room__stage-icon">
+              <FiVideo />
+            </div>
 
-    <p>
-      Check your microphone and camera
-      preferences before entering the live
-      meeting room.
-    </p>
-  </div>
-</div>
+            <h3>Ready to join?</h3>
+
+            <p>
+              Check your microphone and camera
+              preferences before entering the live
+              meeting room.
+            </p>
+          </div>
+        </div>
+
+        {/* SIDEBAR */}
 
         <aside className="meeting-live-room__sidebar">
+
           <div className="meeting-live-room__room-info">
             <h3>Room access</h3>
 
@@ -1024,31 +924,22 @@ if (isJoined) {
 
                   <button
                     type="button"
-                    onClick={
-                      handleCopyRoomCode
-                    }
+                    onClick={handleCopyRoomCode}
+                    aria-label="Copy room code"
                   >
-                    {copied ? (
-                      <FiCheck />
-                    ) : (
-                      <FiCopy />
-                    )}
+                    {copied ? <FiCheck /> : <FiCopy />}
                   </button>
                 </div>
               </div>
             ) : (
-              <p>
-                No room code has been assigned.
-              </p>
+              <p>No room code has been assigned.</p>
             )}
 
             {roomUrl && (
               <button
                 type="button"
                 className="meeting-live-room__external-button"
-                onClick={
-                  handleOpenExternalRoom
-                }
+                onClick={handleOpenExternalRoom}
               >
                 <FiExternalLink />
                 Open external meeting link
@@ -1056,33 +947,21 @@ if (isJoined) {
             )}
           </div>
 
+          {/* DEVICE PREFERENCES */}
+
           <div className="meeting-live-room__device-controls">
-            <h3>Device controls</h3>
+            <h3>Device preferences</h3>
 
             <div>
               <button
                 type="button"
-                className={
-                  microphoneEnabled
-                    ? "is-active"
-                    : ""
-                }
+                className={microphoneEnabled ? "is-active" : ""}
                 onClick={() =>
-                  setMicrophoneEnabled(
-                    (currentValue) =>
-                      !currentValue
-                  )
+                  setMicrophoneEnabled((current) => !current)
                 }
-                disabled={
-                  !settings
-                    .participantsCanUseMicrophone
-                }
+                disabled={!settings.participantsCanUseMicrophone}
               >
-                {microphoneEnabled ? (
-                  <FiMic />
-                ) : (
-                  <FiMicOff />
-                )}
+                {microphoneEnabled ? <FiMic /> : <FiMicOff />}
 
                 <span>
                   {microphoneEnabled
@@ -1093,27 +972,13 @@ if (isJoined) {
 
               <button
                 type="button"
-                className={
-                  cameraEnabled
-                    ? "is-active"
-                    : ""
-                }
+                className={cameraEnabled ? "is-active" : ""}
                 onClick={() =>
-                  setCameraEnabled(
-                    (currentValue) =>
-                      !currentValue
-                  )
+                  setCameraEnabled((current) => !current)
                 }
-                disabled={
-                  !settings
-                    .participantsCanUseCamera
-                }
+                disabled={!settings.participantsCanUseCamera}
               >
-                {cameraEnabled ? (
-                  <FiVideo />
-                ) : (
-                  <FiVideoOff />
-                )}
+                {cameraEnabled ? <FiVideo /> : <FiVideoOff />}
 
                 <span>
                   {cameraEnabled
@@ -1125,8 +990,7 @@ if (isJoined) {
               <button
                 type="button"
                 disabled={
-                  !settings
-                    .participantsCanShareScreen ||
+                  !settings.participantsCanShareScreen ||
                   !isJoined
                 }
               >
@@ -1136,22 +1000,29 @@ if (isJoined) {
             </div>
           </div>
 
-          <button
-  type="button"
-  className="meeting-live-room__join-button"
-  onClick={handleJoinMeeting}
-  disabled={
-    joining ||
-    !roomIsAvailable ||
-    invitationStatus === "declined"
-  }
->
-  <FiLogIn />
+          {/* JOIN */}
 
-  {joining
-    ? "Joining..."
-    : "Join live room"}
-</button>
+          <button
+            type="button"
+            className="meeting-live-room__join-button"
+            onClick={handleJoinMeeting}
+            disabled={
+              joining ||
+              !roomIsAvailable ||
+              invitationStatus === "declined"
+            }
+          >
+            <FiLogIn />
+
+            {joining
+              ? "Joining..."
+              : "Join live room"}
+          </button>
+
+          {leaving && (
+            <p>Leaving meeting room...</p>
+          )}
+
         </aside>
       </div>
     </section>

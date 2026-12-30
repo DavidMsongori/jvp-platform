@@ -1,26 +1,29 @@
+
 /* ==========================================================
-   LIVE MEETING ROOM
+   JVP CONNECT — LIVE MEETING ROOM
 ========================================================== */
 
 .live-meeting-room {
   position: relative;
+  isolation: isolate;
   display: grid;
   width: 100%;
-  height: min(900px, calc(100vh - 120px));
-  min-height: 620px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
-  grid-template-rows:
-    auto
-    minmax(0, 1fr)
-    auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   background:
-    radial-gradient(
-      circle at top,
-      #1e293b 0,
-      #0f172a 42%,
-      #020617 100%
-    );
-  color: #ffffff;
+    radial-gradient(circle at 50% 0%, #172b45 0%, #0b1728 42%, #020817 100%);
+  color: #fff;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.live-meeting-room *,
+.live-meeting-room *::before,
+.live-meeting-room *::after {
+  box-sizing: border-box;
 }
 
 /* ==========================================================
@@ -34,12 +37,10 @@
   min-width: 0;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 14px 20px;
-  border-bottom: 1px solid
-    rgba(148, 163, 184, 0.15);
-  background:
-    rgba(2, 6, 23, 0.86);
+  gap: 18px;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(2, 8, 23, 0.94);
   backdrop-filter: blur(18px);
 }
 
@@ -52,21 +53,15 @@
 
 .live-meeting-room__meeting-logo {
   display: inline-flex;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  border: 1px solid
-    rgba(94, 234, 212, 0.2);
+  border: 1px solid rgba(244, 197, 66, 0.35);
   border-radius: 12px;
-  background:
-    linear-gradient(
-      145deg,
-      #0f766e,
-      #115e59
-    );
-  color: #ffffff;
+  background: linear-gradient(145deg, #06447f, #032f5e);
+  color: #f4c542;
   font-size: 0.78rem;
   font-weight: 900;
   letter-spacing: 0.05em;
@@ -80,7 +75,7 @@
   overflow: hidden;
   max-width: 640px;
   margin: 0;
-  color: #ffffff;
+  color: #fff;
   font-size: 1rem;
   font-weight: 800;
   text-overflow: ellipsis;
@@ -93,109 +88,111 @@
   align-items: center;
   gap: 6px 13px;
   margin-top: 5px;
-  color:
-    rgba(226, 232, 240, 0.72);
-  font-size: 0.74rem;
+  color: rgba(226, 232, 240, 0.7);
+  font-size: 0.73rem;
 }
 
 .live-meeting-room__connection {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
-.live-meeting-room__connection
-  > span {
+.live-meeting-room__connection > span {
   width: 7px;
   height: 7px;
+  flex: 0 0 auto;
   border-radius: 50%;
   background: #f59e0b;
-  box-shadow:
-    0 0 0 4px
-    rgba(245, 158, 11, 0.12);
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.12);
 }
 
-.live-meeting-room__connection--online
-  > span {
+.live-meeting-room__connection--online > span {
   background: #10b981;
-  box-shadow:
-    0 0 0 4px
-    rgba(16, 185, 129, 0.12);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
 }
 
 .live-meeting-room__header-actions {
   display: flex;
+  min-width: 0;
   flex: 0 0 auto;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .live-meeting-room__layout-switcher {
   display: flex;
+  flex: 0 0 auto;
   padding: 4px;
-  border: 1px solid
-    rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(148, 163, 184, 0.17);
   border-radius: 10px;
-  background:
-    rgba(15, 23, 42, 0.82);
+  background: rgba(15, 23, 42, 0.9);
 }
 
-.live-meeting-room__layout-switcher
-  button {
+.live-meeting-room__layout-switcher button {
   display: inline-flex;
-  width: 34px;
-  height: 30px;
+  width: 35px;
+  height: 31px;
   align-items: center;
   justify-content: center;
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color:
-    rgba(226, 232, 240, 0.66);
+  color: #aab8ca;
   font: inherit;
   font-weight: 800;
   cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
 }
 
-.live-meeting-room__layout-switcher
-  button:hover,
-.live-meeting-room__layout-switcher
-  button.is-active {
-  background:
-    rgba(51, 65, 85, 0.95);
-  color: #ffffff;
+.live-meeting-room__layout-switcher button:hover,
+.live-meeting-room__layout-switcher button.is-active {
+  background: #032f5e;
+  color: #f4c542;
 }
 
 .live-meeting-room__header-button {
+  display: inline-flex;
   min-height: 38px;
-  padding: 0 13px;
-  border: 1px solid
-    rgba(148, 163, 184, 0.18);
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
   border-radius: 9px;
-  background:
-    rgba(15, 23, 42, 0.78);
+  background: rgba(15, 23, 42, 0.85);
   color: #e2e8f0;
   font: inherit;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.live-meeting-room__header-button:hover {
+  border-color: rgba(244, 197, 66, 0.4);
+  background: #173453;
 }
 
 /* ==========================================================
-   STAGE
+   VIDEO STAGE
 ========================================================== */
 
 .live-meeting-room__stage {
   position: relative;
+  display: flex;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  padding: 16px;
+  padding: 14px;
 }
 
-.live-meeting-room__stage
-  .video-grid {
+.live-meeting-room__stage .video-grid {
+  width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 0;
 }
 
 .live-meeting-room__connection-overlay {
@@ -206,36 +203,29 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  background:
-    rgba(2, 6, 23, 0.78);
+  gap: 10px;
+  background: rgba(2, 8, 23, 0.82);
   text-align: center;
-  backdrop-filter: blur(7px);
+  backdrop-filter: blur(8px);
 }
 
-.live-meeting-room__connection-overlay
-  strong {
+.live-meeting-room__connection-overlay strong {
   font-size: 1rem;
 }
 
-.live-meeting-room__connection-overlay
-  span {
-  color:
-    rgba(226, 232, 240, 0.68);
+.live-meeting-room__connection-overlay span {
+  color: rgba(226, 232, 240, 0.7);
   font-size: 0.82rem;
 }
 
 .live-meeting-room__connection-spinner {
-  width: 36px;
-  height: 36px;
-  margin-bottom: 4px;
-  border: 3px solid
-    rgba(94, 234, 212, 0.2);
-  border-top-color: #5eead4;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 5px;
+  border: 3px solid rgba(0, 174, 239, 0.2);
+  border-top-color: #00aeef;
   border-radius: 50%;
-  animation:
-    live-meeting-spin
-    800ms linear infinite;
+  animation: live-meeting-spin 800ms linear infinite;
 }
 
 @keyframes live-meeting-spin {
@@ -245,40 +235,35 @@
 }
 
 /* ==========================================================
-   ERROR
+   ERROR MESSAGE
 ========================================================== */
 
 .live-meeting-room__error {
   position: absolute;
-  top: 78px;
+  top: 76px;
   left: 50%;
   z-index: 100;
   display: flex;
-  width:
-    min(560px, calc(100% - 32px));
+  width: min(560px, calc(100% - 32px));
   align-items: center;
   justify-content: space-between;
   gap: 14px;
   padding: 11px 14px;
-  border: 1px solid
-    rgba(254, 202, 202, 0.28);
+  border: 1px solid rgba(254, 202, 202, 0.3);
   border-radius: 10px;
-  background:
-    rgba(153, 27, 27, 0.96);
-  color: #ffffff;
+  background: rgba(153, 27, 27, 0.97);
+  color: #fff;
   font-size: 0.8rem;
   font-weight: 600;
   transform: translateX(-50%);
-  box-shadow:
-    0 16px 34px
-    rgba(0, 0, 0, 0.28);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.3);
 }
 
-.live-meeting-room__error
-  button {
+.live-meeting-room__error button {
+  flex: 0 0 auto;
   border: 0;
   background: transparent;
-  color: #ffffff;
+  color: #fff;
   font-size: 1.35rem;
   cursor: pointer;
 }
@@ -292,25 +277,17 @@
   z-index: 40;
   display: grid;
   min-width: 0;
-  grid-template-columns:
-    minmax(190px, 1fr)
-    auto
-    minmax(190px, 1fr);
+  grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr);
   align-items: center;
-  gap: 16px;
-  padding: 12px 18px;
-  border-top: 1px solid
-    rgba(148, 163, 184, 0.15);
-  background:
-    rgba(2, 6, 23, 0.93);
+  gap: 12px;
+  padding: 11px 18px;
+  border-top: 1px solid rgba(148, 163, 184, 0.15);
+  background: rgba(2, 8, 23, 0.97);
   backdrop-filter: blur(20px);
-  transition:
-    opacity 180ms ease,
-    transform 180ms ease;
+  transition: opacity 180ms ease, transform 180ms ease;
 }
 
-.live-meeting-room--controls-hidden
-  .live-meeting-room__toolbar {
+.live-meeting-room--controls-hidden .live-meeting-room__toolbar {
   opacity: 0;
   pointer-events: none;
   transform: translateY(100%);
@@ -333,11 +310,9 @@
 
 .live-meeting-room__control-button,
 .live-meeting-room__control-arrow {
-  border: 1px solid
-    rgba(148, 163, 184, 0.15);
-  background:
-    rgba(30, 41, 59, 0.95);
-  color: #ffffff;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(30, 41, 59, 0.96);
+  color: #fff;
   font: inherit;
   cursor: pointer;
   transition:
@@ -349,27 +324,22 @@
 .live-meeting-room__control-button {
   position: relative;
   display: inline-flex;
-  min-width: 70px;
+  min-width: 68px;
   min-height: 54px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 7px 11px;
+  padding: 7px 10px;
   border-radius: 12px;
   font-size: 0.68rem;
   font-weight: 700;
 }
 
-.live-meeting-room__control-button:hover:not(
-    :disabled
-  ),
-.live-meeting-room__control-arrow:hover:not(
-    :disabled
-  ) {
-  border-color:
-    rgba(94, 234, 212, 0.28);
-  background: #334155;
+.live-meeting-room__control-button:hover:not(:disabled),
+.live-meeting-room__control-arrow:hover:not(:disabled) {
+  border-color: rgba(244, 197, 66, 0.45);
+  background: #173453;
   transform: translateY(-1px);
 }
 
@@ -380,17 +350,14 @@
 }
 
 .live-meeting-room__control-button--disabled {
-  border-color:
-    rgba(248, 113, 113, 0.25);
-  background:
-    rgba(127, 29, 29, 0.92);
+  border-color: rgba(248, 113, 113, 0.3);
+  background: rgba(127, 29, 29, 0.94);
 }
 
 .live-meeting-room__control-button--active {
-  border-color:
-    rgba(94, 234, 212, 0.35);
-  background:
-    rgba(15, 118, 110, 0.95);
+  border-color: rgba(244, 197, 66, 0.4);
+  background: #032f5e;
+  color: #f4c542;
 }
 
 .live-meeting-room__button-icon {
@@ -401,8 +368,7 @@
   font-size: 1.05rem;
 }
 
-.live-meeting-room__control-button
-  small {
+.live-meeting-room__control-button small {
   position: absolute;
   top: 5px;
   right: 7px;
@@ -412,9 +378,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background:
-    rgba(15, 23, 42, 0.88);
-  color: #ffffff;
+  background: #032f5e;
+  color: #f4c542;
   font-size: 0.62rem;
 }
 
@@ -423,35 +388,36 @@
   align-items: stretch;
 }
 
-.live-meeting-room__split-control
-  .live-meeting-room__control-button {
+.live-meeting-room__split-control .live-meeting-room__control-button {
   border-radius: 12px 0 0 12px;
 }
 
 .live-meeting-room__control-arrow {
-  width: 28px;
+  width: 29px;
   border-left: 0;
   border-radius: 0 12px 12px 0;
   font-size: 0.7rem;
 }
 
 .live-meeting-room__leave-button {
+  position: relative;
+  display: inline-flex;
   min-height: 44px;
+  align-items: center;
+  justify-content: center;
   padding: 0 18px;
-  border: 1px solid
-    rgba(254, 202, 202, 0.2);
+  border: 1px solid rgba(254, 202, 202, 0.2);
   border-radius: 10px;
   background: #b91c1c;
-  color: #ffffff;
+  color: #fff;
   font: inherit;
   font-size: 0.76rem;
   font-weight: 800;
   cursor: pointer;
+  transition: background 150ms ease;
 }
 
-.live-meeting-room__leave-button:hover:not(
-    :disabled
-  ) {
+.live-meeting-room__leave-button:hover:not(:disabled) {
   background: #991b1b;
 }
 
@@ -466,19 +432,17 @@
 
 .live-meeting-room__device-menu {
   position: absolute;
-  bottom: 84px;
+  bottom: 88px;
   left: 18px;
   z-index: 90;
   width: min(340px, calc(100% - 36px));
+  max-height: min(70%, 480px);
+  overflow-y: auto;
   padding: 16px;
-  border: 1px solid
-    rgba(148, 163, 184, 0.2);
+  border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 14px;
-  background:
-    rgba(15, 23, 42, 0.98);
-  box-shadow:
-    0 24px 55px
-    rgba(0, 0, 0, 0.42);
+  background: rgba(15, 23, 42, 0.99);
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.42);
   backdrop-filter: blur(20px);
 }
 
@@ -490,32 +454,26 @@
   margin-bottom: 15px;
 }
 
-.live-meeting-room__device-menu-header
-  div {
+.live-meeting-room__device-menu-header div {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
-.live-meeting-room__device-menu-header
-  strong {
+.live-meeting-room__device-menu-header strong {
   font-size: 0.9rem;
 }
 
-.live-meeting-room__device-menu-header
-  small {
-  color:
-    rgba(226, 232, 240, 0.62);
+.live-meeting-room__device-menu-header small {
+  color: rgba(226, 232, 240, 0.65);
   font-size: 0.72rem;
   line-height: 1.4;
 }
 
-.live-meeting-room__device-menu-header
-  button {
+.live-meeting-room__device-menu-header button {
   border: 0;
   background: transparent;
-  color:
-    rgba(226, 232, 240, 0.8);
+  color: #e2e8f0;
   font-size: 1.35rem;
   cursor: pointer;
 }
@@ -527,43 +485,37 @@
   margin-top: 12px;
 }
 
-.live-meeting-room__device-field
-  > span {
+.live-meeting-room__device-field > span {
   color: #cbd5e1;
   font-size: 0.72rem;
   font-weight: 700;
 }
 
-.live-meeting-room__device-field
-  select {
+.live-meeting-room__device-field select {
   width: 100%;
   min-height: 40px;
   padding: 0 10px;
-  border: 1px solid
-    rgba(148, 163, 184, 0.2);
+  border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 8px;
   outline: none;
   background: #1e293b;
-  color: #ffffff;
+  color: #fff;
   font: inherit;
   font-size: 0.78rem;
 }
 
-.live-meeting-room__device-field
-  select:focus {
-  border-color: #14b8a6;
+.live-meeting-room__device-field select:focus {
+  border-color: #00aeef;
 }
 
 .live-meeting-room__refresh-devices {
   width: 100%;
   min-height: 39px;
   margin-top: 14px;
-  border: 1px solid
-    rgba(94, 234, 212, 0.22);
+  border: 1px solid rgba(0, 174, 239, 0.3);
   border-radius: 8px;
-  background:
-    rgba(15, 118, 110, 0.2);
-  color: #5eead4;
+  background: rgba(0, 86, 166, 0.2);
+  color: #7dd3fc;
   font: inherit;
   font-size: 0.75rem;
   font-weight: 700;
@@ -577,11 +529,12 @@
 .live-meeting-room--waiting,
 .live-meeting-room--ended {
   display: flex;
-  height:
-    min(760px, calc(100vh - 120px));
-  min-height: 540px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   align-items: center;
   justify-content: center;
+  overflow-y: auto;
   padding: 24px;
 }
 
@@ -589,15 +542,11 @@
 .live-meeting-room__ended-card {
   width: min(460px, 100%);
   padding: 36px;
-  border: 1px solid
-    rgba(148, 163, 184, 0.18);
+  border: 1px solid rgba(148, 163, 184, 0.18);
   border-radius: 22px;
-  background:
-    rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 0.94);
   text-align: center;
-  box-shadow:
-    0 25px 60px
-    rgba(0, 0, 0, 0.35);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
 }
 
 .live-meeting-room__waiting-icon,
@@ -608,40 +557,34 @@
   align-items: center;
   justify-content: center;
   margin-bottom: 18px;
-  border: 1px solid
-    rgba(94, 234, 212, 0.2);
+  border: 1px solid rgba(244, 197, 66, 0.3);
   border-radius: 50%;
-  background:
-    rgba(15, 118, 110, 0.18);
-  color: #5eead4;
+  background: rgba(3, 47, 94, 0.5);
+  color: #f4c542;
   font-size: 1.6rem;
 }
 
 .live-meeting-room__eyebrow {
   display: block;
   margin-bottom: 7px;
-  color: #5eead4;
+  color: #f4c542;
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
-.live-meeting-room__waiting-card
-  h2,
-.live-meeting-room__ended-card
-  h2 {
+.live-meeting-room__waiting-card h2,
+.live-meeting-room__ended-card h2 {
   margin: 0;
+  color: #fff;
   font-size: 1.45rem;
 }
 
-.live-meeting-room__waiting-card
-  > p,
-.live-meeting-room__ended-card
-  > p {
+.live-meeting-room__waiting-card > p,
+.live-meeting-room__ended-card > p {
   margin: 12px auto 0;
-  color:
-    rgba(226, 232, 240, 0.68);
+  color: rgba(226, 232, 240, 0.7);
   font-size: 0.88rem;
   line-height: 1.65;
 }
@@ -652,18 +595,14 @@
   gap: 12px;
   margin-top: 25px;
   padding: 13px;
-  border: 1px solid
-    rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.14);
   border-radius: 12px;
-  background:
-    rgba(30, 41, 59, 0.76);
+  background: rgba(30, 41, 59, 0.76);
   text-align: left;
 }
 
-.live-meeting-room__waiting-user
-  img,
-.live-meeting-room__waiting-user
-  > span {
+.live-meeting-room__waiting-user img,
+.live-meeting-room__waiting-user > span {
   display: inline-flex;
   width: 46px;
   height: 46px;
@@ -674,47 +613,40 @@
   object-fit: cover;
 }
 
-.live-meeting-room__waiting-user
-  > span {
-  background: #0f766e;
-  color: #ffffff;
+.live-meeting-room__waiting-user > span {
+  background: #032f5e;
+  color: #f4c542;
   font-weight: 800;
 }
 
-.live-meeting-room__waiting-user
-  div {
+.live-meeting-room__waiting-user div {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 3px;
 }
 
-.live-meeting-room__waiting-user
-  strong {
+.live-meeting-room__waiting-user strong {
   overflow: hidden;
   font-size: 0.86rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.live-meeting-room__waiting-user
-  small {
-  color:
-    rgba(226, 232, 240, 0.6);
+.live-meeting-room__waiting-user small {
+  color: rgba(226, 232, 240, 0.6);
   font-size: 0.72rem;
 }
 
 .live-meeting-room__waiting-leave,
-.live-meeting-room__ended-card
-  button {
+.live-meeting-room__ended-card button {
   min-height: 42px;
   margin-top: 22px;
   padding: 0 18px;
-  border: 1px solid
-    rgba(148, 163, 184, 0.18);
+  border: 1px solid rgba(148, 163, 184, 0.18);
   border-radius: 9px;
-  background: #334155;
-  color: #ffffff;
+  background: #173453;
+  color: #fff;
   font: inherit;
   font-size: 0.78rem;
   font-weight: 700;
@@ -722,22 +654,44 @@
 }
 
 /* ==========================================================
-   RESPONSIVE
+   SIDE PANELS
+   These panels must remain above the video stage.
+========================================================== */
+
+.live-meeting-room > [class*="panel"] {
+  z-index: 60;
+}
+
+/* ==========================================================
+   ACCESSIBILITY
+========================================================== */
+
+.live-meeting-room button:focus-visible,
+.live-meeting-room select:focus-visible {
+  outline: 2px solid #f4c542;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-meeting-room *,
+  .live-meeting-room *::before,
+  .live-meeting-room *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================
+   TABLET
 ========================================================== */
 
 @media (max-width: 1050px) {
-  .live-meeting-room {
-    height:
-      calc(100vh - 90px);
-    min-height: 600px;
-  }
-
   .live-meeting-room__toolbar {
-    grid-template-columns:
-      auto
-      minmax(0, 1fr)
-      auto;
-    gap: 10px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 9px;
+    padding-right: 12px;
+    padding-left: 12px;
   }
 
   .live-meeting-room__control-button {
@@ -747,28 +701,70 @@
   }
 }
 
-@media (max-width: 800px) {
+/* ==========================================================
+   MOBILE
+========================================================== */
+
+@media (max-width: 768px) {
+  .live-meeting-room {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
   .live-meeting-room__header {
-    padding: 11px 13px;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 9px;
+    padding: 10px 12px;
   }
 
-  .live-meeting-room__meeting-heading
-    h1 {
-    max-width: 330px;
+  .live-meeting-room__meeting-info {
+    width: 100%;
   }
 
-  .live-meeting-room__header-button {
+  .live-meeting-room__meeting-heading h1 {
+    max-width: calc(100vw - 100px);
+    font-size: 0.9rem;
+  }
+
+  .live-meeting-room__header-actions {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 3px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .live-meeting-room__header-actions::-webkit-scrollbar {
     display: none;
   }
 
+  .live-meeting-room__header-button {
+    display: inline-flex;
+    min-height: 36px;
+    flex: 0 0 auto;
+    padding: 0 10px;
+  }
+
+  .live-meeting-room__layout-switcher {
+    flex: 0 0 auto;
+  }
+
   .live-meeting-room__stage {
-    padding: 10px;
+    padding: 8px;
   }
 
   .live-meeting-room__toolbar {
     display: flex;
+    max-width: 100%;
+    gap: 8px;
     overflow-x: auto;
+    overflow-y: hidden;
     padding: 9px 10px;
+    scrollbar-width: thin;
+    scrollbar-color: #475569 transparent;
+    -webkit-overflow-scrolling: touch;
   }
 
   .live-meeting-room__toolbar-section {
@@ -789,32 +785,34 @@
   }
 
   .live-meeting-room__control-button {
-    min-width: 58px;
-    min-height: 50px;
+    min-width: 55px;
+    min-height: 49px;
+    padding: 6px 8px;
     font-size: 0.62rem;
   }
 
   .live-meeting-room__leave-button {
     min-height: 42px;
+    padding: 0 13px;
     white-space: nowrap;
   }
 
   .live-meeting-room__device-menu {
     bottom: 76px;
     left: 10px;
+    width: min(340px, calc(100% - 20px));
+  }
+
+  .live-meeting-room__error {
+    top: 125px;
   }
 }
 
+/* ==========================================================
+   SMALL PHONES
+========================================================== */
+
 @media (max-width: 560px) {
-  .live-meeting-room {
-    height: 100dvh;
-    min-height: 500px;
-  }
-
-  .live-meeting-room__header {
-    gap: 10px;
-  }
-
   .live-meeting-room__meeting-logo {
     width: 36px;
     height: 36px;
@@ -822,47 +820,39 @@
     font-size: 0.68rem;
   }
 
-  .live-meeting-room__meeting-heading
-    h1 {
-    max-width: 210px;
-    font-size: 0.86rem;
+  .live-meeting-room__meeting-heading h1 {
+    max-width: calc(100vw - 95px);
+    font-size: 0.84rem;
   }
 
-  .live-meeting-room__meeting-meta
-    span:nth-child(3) {
+  .live-meeting-room__meeting-meta {
+    gap: 5px 9px;
+    font-size: 0.67rem;
+  }
+
+  .live-meeting-room__meeting-meta span:nth-child(3) {
     display: none;
   }
 
-  .live-meeting-room__layout-switcher
-    button {
-    width: 29px;
-  }
-
-  .live-meeting-room__stage {
-    padding: 8px;
-  }
-
-  .live-meeting-room__toolbar {
-    gap: 7px;
+  .live-meeting-room__layout-switcher button {
+    width: 30px;
   }
 
   .live-meeting-room__control-button {
-    min-width: 52px;
-    min-height: 47px;
+    min-width: 49px;
+    min-height: 46px;
     border-radius: 10px;
   }
 
-  .live-meeting-room__control-button
-    > span:last-child {
+  .live-meeting-room__control-button > span:last-child {
     display: none;
   }
 
   .live-meeting-room__button-icon {
-    font-size: 1.12rem;
+    font-size: 1.1rem;
   }
 
-  .live-meeting-room__split-control
-    .live-meeting-room__control-button {
+  .live-meeting-room__split-control .live-meeting-room__control-button {
     border-radius: 10px 0 0 10px;
   }
 
@@ -872,6 +862,7 @@
 
   .live-meeting-room__leave-button {
     width: 46px;
+    min-width: 46px;
     min-height: 46px;
     overflow: hidden;
     padding: 0;
@@ -882,9 +873,13 @@
 
   .live-meeting-room__leave-button::before {
     position: absolute;
-    color: #ffffff;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
     content: "×";
-    font-size: 1.35rem;
+    font-size: 1.4rem;
   }
 
   .live-meeting-room__waiting-card,
@@ -892,54 +887,38 @@
     padding: 28px 20px;
     border-radius: 18px;
   }
+
+  .live-meeting-room--waiting,
+  .live-meeting-room--ended {
+    padding: 16px;
+  }
 }
 
 /* ==========================================================
-   MOBILE HEADER ACTIONS
+   SHORT VIEWPORTS
 ========================================================== */
 
-@media (max-width: 768px) {
+@media (max-height: 650px) {
   .live-meeting-room__header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
-    padding: 10px 12px;
+    padding-top: 7px;
+    padding-bottom: 7px;
   }
 
-  .live-meeting-room__meeting-info {
-    width: 100%;
-    min-width: 0;
+  .live-meeting-room__meeting-logo {
+    width: 36px;
+    height: 36px;
   }
 
-  .live-meeting-room__header-actions {
-    display: flex !important;
-    width: 100%;
-    max-width: 100%;
-    align-items: center;
-    gap: 8px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+  .live-meeting-room__stage {
+    padding: 7px;
   }
 
-  .live-meeting-room__header-actions::-webkit-scrollbar {
-    display: none;
+  .live-meeting-room__toolbar {
+    padding-top: 7px;
+    padding-bottom: 7px;
   }
 
-  .live-meeting-room__header-button {
-    display: inline-flex !important;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    min-height: 38px;
-    padding: 8px 12px;
-    white-space: nowrap;
-  }
-
-  .live-meeting-room__layout-switcher {
-    display: flex;
-    flex: 0 0 auto;
+  .live-meeting-room__control-button {
+    min-height: 44px;
   }
 }
