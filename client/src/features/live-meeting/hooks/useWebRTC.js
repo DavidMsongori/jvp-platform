@@ -1,3 +1,4 @@
+
 import {
   useCallback,
   useEffect,
@@ -13,130 +14,90 @@ import {
   sendWebRTCRenegotiation,
 } from "../../../services/socket.service";
 
-import {
-  useLiveMeeting,
-} from "../LiveMeetingContext";
-
+import { useLiveMeeting } from "../LiveMeetingContext";
 import rtcConfiguration from "../config/webrtc.config";
 
 /* ==========================================================
-   DEFAULT WEBRTC CONFIGURATION
+   DEFAULT CONFIGURATION
 ========================================================== */
 
-const DEFAULT_RTC_CONFIGURATION =
-  rtcConfiguration;
+const DEFAULT_RTC_CONFIGURATION = rtcConfiguration;
 
 /* ==========================================================
    HELPERS
 ========================================================== */
 
-const normalizeSocketId = (
-  value
-) => {
-  return String(value || "").trim();
-};
+const normalizeSocketId = (value) =>
+  String(value || "").trim();
 
-const isPeerConnectionUsable = (
-  peerConnection
-) => {
-  return Boolean(
-    peerConnection &&
-      peerConnection.signalingState !==
-        "closed" &&
-      peerConnection.connectionState !==
-        "closed"
+const isPeerConnectionUsable = (pc) =>
+  Boolean(
+    pc &&
+      pc.signalingState !== "closed" &&
+      pc.connectionState !== "closed"
   );
-};
 
-const safelyClosePeerConnection = (
-  peerConnection
-) => {
-  if (!peerConnection) {
-    return;
-  }
+const safelyClosePeerConnection = (pc) => {
+  if (!pc) return;
 
   try {
-    peerConnection.onicecandidate =
-      null;
-
-    peerConnection.ontrack = null;
-
-    peerConnection.onconnectionstatechange =
-      null;
-
-    peerConnection.oniceconnectionstatechange =
-      null;
-
-    peerConnection.onsignalingstatechange =
-      null;
-
-    peerConnection.onnegotiationneeded =
-      null;
-
-    peerConnection.close();
+    pc.onicecandidate = null;
+    pc.ontrack = null;
+    pc.onconnectionstatechange = null;
+    pc.oniceconnectionstatechange = null;
+    pc.onsignalingstatechange = null;
+    pc.onnegotiationneeded = null;
+    pc.close();
   } catch {
-    // The peer may already be closed.
+    // Already closed.
   }
 };
 
-const createRemoteMediaStream = () => {
-  return new MediaStream();
-};
+const createRemoteMediaStream = () => new MediaStream();
 
-const getStreamTracksByKind = (
-  stream,
-  kind
-) => {
-  if (!stream) {
-    return [];
-  }
+const getStreamTracksByKind = (stream, kind) => {
+  if (!stream) return [];
 
-  if (kind === "audio") {
-    return stream.getAudioTracks();
-  }
-
-  if (kind === "video") {
-    return stream.getVideoTracks();
-  }
+  if (kind === "audio") return stream.getAudioTracks();
+  if (kind === "video") return stream.getVideoTracks();
 
   return stream.getTracks();
 };
 
-const getSenderForKind = (
-  peerConnection,
-  kind
-) => {
-  return (
-    peerConnection
-      ?.getSenders?.()
-      .find(
-        (sender) =>
-          sender.track?.kind ===
-          kind
-      ) || null
-  );
+/*
+ * Look through both senders and transceivers.
+ * A sender whose track is temporarily null must still be reusable.
+ */
+const getSenderForKind = (pc, kind) => {
+  if (!pc) return null;
+
+  const sender = pc
+    .getSenders?.()
+    .find((item) => item.track?.kind === kind);
+
+  if (sender) return sender;
+
+  const transceiver = pc
+    .getTransceivers?.()
+    .find(
+      (item) =>
+        item.receiver?.track?.kind === kind ||
+        item.sender?.track?.kind === kind
+    );
+
+  return transceiver?.sender || null;
 };
 
-const getTransceiverForKind = (
-  peerConnection,
-  kind
-) => {
-  return (
-    peerConnection
-      ?.getTransceivers?.()
-      .find(
-        (transceiver) =>
-          transceiver.receiver?.track
-            ?.kind === kind ||
-          transceiver.sender?.track
-            ?.kind === kind
-      ) || null
-  );
-};
+const getTransceiverForKind = (pc, kind) =>
+  pc
+    ?.getTransceivers?.()
+    .find(
+      (item) =>
+        item.receiver?.track?.kind === kind ||
+        item.sender?.track?.kind === kind
+    ) || null;
 
-const normalizeWebRTCError = (
-  error
-) => {
+const normalizeWebRTCError = (error) => {
   const name = error?.name || "";
 
   switch (name) {
@@ -157,8 +118,7 @@ const normalizeWebRTCError = (
     case "TypeError":
       return {
         code: "WEBRTC_INVALID_SIGNAL",
-        message:
-          "The received WebRTC signal is invalid.",
+        message: "The received WebRTC signal is invalid.",
       };
 
     default:
@@ -171,2052 +131,1187 @@ const normalizeWebRTCError = (
   }
 };
 
+/*
+ * A signature changes when a camera, microphone or screen track
+ * is added, removed, replaced, enabled or disabled.
+ */
+const getStreamSignature = (localStream, screenStream) => {
+  const describe = (stream, source) => {
+    if (!stream) return `${source}:none`;
+
+    return stream
+      .getTracks()
+      .map(
+        (track) =>
+          [
+            source,
+            track.id,
+            track.kind,
+            track.readyState,
+            track.enabled,
+            track.muted,
+          ].join(":")
+      )
+      .sort()
+      .join("|");
+  };
+
+  return [
+    describe(localStream, "local"),
+    describe(screenStream, "screen"),
+  ].join("||");
+};
+
 /* ==========================================================
    HOOK
 ========================================================== */
 
 const useWebRTC = ({
-  rtcConfiguration =
-    DEFAULT_RTC_CONFIGURATION,
-
+  rtcConfiguration: rtcConfig = DEFAULT_RTC_CONFIGURATION,
   autoCreateOffers = true,
-
   politeStrategy = "socket-id",
-
   onRemoteStreamAdded,
-
   onRemoteStreamRemoved,
-
   onPeerStateChanged,
-
   onError,
 } = {}) => {
   const {
     meetingId,
-
     socket,
-
     socketId,
-
     isJoined,
     isAdmitted,
-
     connectedParticipants,
-
     localStreamRef,
     screenStreamRef,
-
     peerConnectionsRef,
     remoteStreamsRef,
     pendingIceCandidatesRef,
-
     setPeerConnection,
     removePeerConnection,
-
     setRemoteStream,
     getRemoteStream,
-
     subscribeToWebRTC,
   } = useLiveMeeting();
 
-  const [
-    peerStates,
-    setPeerStates,
-  ] = useState({});
+  const [peerStates, setPeerStates] = useState({});
+  const [webRTCError, setWebRTCError] = useState(null);
+  const [remoteStreamVersion, setRemoteStreamVersion] = useState(0);
+  const [peerVersion, setPeerVersion] = useState(0);
 
-  const [
-    webRTCError,
-    setWebRTCError,
-  ] = useState(null);
-
-  const [
-    remoteStreamVersion,
-    setRemoteStreamVersion,
-  ] = useState(0);
-
-  const [
-    peerVersion,
-    setPeerVersion,
-  ] = useState(0);
-
-  const makingOfferRef =
-    useRef(new Map());
-
-  const ignoreOfferRef =
-    useRef(new Map());
-
-  const settingRemoteAnswerRef =
-    useRef(new Map());
-
-  const negotiationLocksRef =
-    useRef(new Map());
-
-  const peerMetadataRef =
-    useRef(new Map());
-
-  const mountedRef =
-    useRef(true);
+  const makingOfferRef = useRef(new Map());
+  const ignoreOfferRef = useRef(new Map());
+  const settingRemoteAnswerRef = useRef(new Map());
+  const negotiationLocksRef = useRef(new Map());
+  const peerMetadataRef = useRef(new Map());
+  const mountedRef = useRef(true);
 
   /* ========================================================
      ERROR HANDLING
   ======================================================== */
 
-  const handleWebRTCError =
-    useCallback(
-      (
-        error,
-        metadata = {}
-      ) => {
-        const normalized =
-          normalizeWebRTCError(
-            error
-          );
+  const handleWebRTCError = useCallback(
+    (error, metadata = {}) => {
+      const normalized = normalizeWebRTCError(error);
 
-        const payload = {
-          ...normalized,
-          originalError: error,
-          metadata,
-        };
+      const payload = {
+        ...normalized,
+        originalError: error,
+        metadata,
+      };
 
-        if (mountedRef.current) {
-          setWebRTCError(payload);
-        }
+      if (mountedRef.current) {
+        setWebRTCError(payload);
+      }
 
-        if (
-          typeof onError ===
-          "function"
-        ) {
-          onError(payload);
-        }
+      onError?.(payload);
 
-        return payload;
-      },
-      [onError]
-    );
+      return payload;
+    },
+    [onError]
+  );
 
-  const clearWebRTCError =
-    useCallback(() => {
-      setWebRTCError(null);
-    }, []);
+  const clearWebRTCError = useCallback(() => {
+    setWebRTCError(null);
+  }, []);
 
   /* ========================================================
      PEER STATE
   ======================================================== */
 
-  const updatePeerState =
-    useCallback(
-      (
-        targetSocketId,
-        updates
-      ) => {
-        const normalizedTargetSocketId =
-          normalizeSocketId(
-            targetSocketId
-          );
+  const updatePeerState = useCallback(
+    (targetSocketId, updates) => {
+      const id = normalizeSocketId(targetSocketId);
+      if (!id) return;
 
-        if (
-          !normalizedTargetSocketId
-        ) {
-          return;
-        }
+      setPeerStates((current) => {
+        const nextState = {
+          ...(current[id] || {}),
+          ...updates,
+          socketId: id,
+          updatedAt: new Date().toISOString(),
+        };
 
-        setPeerStates(
-          (currentStates) => {
-            const nextState = {
-              ...(currentStates[
-                normalizedTargetSocketId
-              ] || {}),
-              ...updates,
-              socketId:
-                normalizedTargetSocketId,
-              updatedAt:
-                new Date().toISOString(),
-            };
+        onPeerStateChanged?.(id, nextState);
 
-            if (
-              typeof onPeerStateChanged ===
-              "function"
-            ) {
-              onPeerStateChanged(
-                normalizedTargetSocketId,
-                nextState
-              );
-            }
+        return {
+          ...current,
+          [id]: nextState,
+        };
+      });
+    },
+    [onPeerStateChanged]
+  );
 
-            return {
-              ...currentStates,
-              [normalizedTargetSocketId]:
-                nextState,
-            };
-          }
-        );
-      },
-      [onPeerStateChanged]
-    );
+  const removePeerState = useCallback((targetSocketId) => {
+    const id = normalizeSocketId(targetSocketId);
 
-  const removePeerState =
-    useCallback(
-      (targetSocketId) => {
-        const normalizedTargetSocketId =
-          normalizeSocketId(
-            targetSocketId
-          );
-
-        setPeerStates(
-          (currentStates) => {
-            const nextStates = {
-              ...currentStates,
-            };
-
-            delete nextStates[
-              normalizedTargetSocketId
-            ];
-
-            return nextStates;
-          }
-        );
-      },
-      []
-    );
+    setPeerStates((current) => {
+      const next = { ...current };
+      delete next[id];
+      return next;
+    });
+  }, []);
 
   /* ========================================================
-     POLITE PEER DETERMINATION
-
-     Perfect negotiation prevents offer collisions. One peer is
-     polite and accepts a competing offer while the impolite peer
-     may ignore it.
+     PERFECT NEGOTIATION
   ======================================================== */
 
-  const isPolitePeer =
-    useCallback(
-      (targetSocketId) => {
-        if (
-          politeStrategy ===
-          "always"
-        ) {
-          return true;
-        }
+  const isPolitePeer = useCallback(
+    (targetSocketId) => {
+      if (politeStrategy === "always") return true;
+      if (politeStrategy === "never") return false;
 
-        if (
-          politeStrategy ===
-          "never"
-        ) {
-          return false;
-        }
+      const localId = normalizeSocketId(socketId || socket?.id);
+      const remoteId = normalizeSocketId(targetSocketId);
 
-        const localSocketId =
-          normalizeSocketId(
-            socketId || socket?.id
-          );
+      if (!localId || !remoteId) return true;
 
-        const remoteSocketId =
-          normalizeSocketId(
-            targetSocketId
-          );
-
-        if (
-          !localSocketId ||
-          !remoteSocketId
-        ) {
-          return true;
-        }
-
-        return (
-          localSocketId.localeCompare(
-            remoteSocketId
-          ) > 0
-        );
-      },
-      [
-        politeStrategy,
-        socketId,
-        socket,
-      ]
-    );
+      return localId.localeCompare(remoteId) > 0;
+    },
+    [politeStrategy, socketId, socket]
+  );
 
   /* ========================================================
-     PENDING ICE CANDIDATES
+     ICE CANDIDATES
   ======================================================== */
 
-  const queueIceCandidate =
-    useCallback(
-      (
-        targetSocketId,
-        candidate
-      ) => {
-        const normalizedTargetSocketId =
-          normalizeSocketId(
-            targetSocketId
-          );
+  const queueIceCandidate = useCallback(
+    (targetSocketId, candidate) => {
+      const id = normalizeSocketId(targetSocketId);
 
-        const existingCandidates =
-          pendingIceCandidatesRef.current.get(
-            normalizedTargetSocketId
-          ) || [];
+      const candidates =
+        pendingIceCandidatesRef.current.get(id) || [];
 
-        existingCandidates.push(
-          candidate
-        );
+      candidates.push(candidate);
+      pendingIceCandidatesRef.current.set(id, candidates);
+    },
+    [pendingIceCandidatesRef]
+  );
 
-        pendingIceCandidatesRef.current.set(
-          normalizedTargetSocketId,
-          existingCandidates
-        );
-      },
-      [pendingIceCandidatesRef]
-    );
+  const flushPendingIceCandidates = useCallback(
+    async (targetSocketId, pc) => {
+      const id = normalizeSocketId(targetSocketId);
 
-  const flushPendingIceCandidates =
-    useCallback(
-      async (
-        targetSocketId,
-        peerConnection
-      ) => {
-        const normalizedTargetSocketId =
-          normalizeSocketId(
-            targetSocketId
-          );
+      if (!pc?.remoteDescription) return;
 
-        const queuedCandidates =
-          pendingIceCandidatesRef.current.get(
-            normalizedTargetSocketId
-          ) || [];
+      const candidates =
+        pendingIceCandidatesRef.current.get(id) || [];
 
-        if (
-          !peerConnection
-            ?.remoteDescription
-        ) {
-          return;
+      for (const candidate of candidates) {
+        try {
+          if (!isPeerConnectionUsable(pc)) break;
+
+          await pc.addIceCandidate(candidate);
+        } catch (error) {
+          handleWebRTCError(error, {
+            action: "flush-ice-candidate",
+            targetSocketId: id,
+          });
         }
+      }
 
-        for (
-          const candidate of
-          queuedCandidates
-        ) {
-          try {
-            await peerConnection.addIceCandidate(
-              candidate
-            );
-          } catch (error) {
-            handleWebRTCError(
-              error,
-              {
-                action:
-                  "flush-ice-candidate",
-
-                targetSocketId:
-                  normalizedTargetSocketId,
-              }
-            );
-          }
-        }
-
-        pendingIceCandidatesRef.current.delete(
-          normalizedTargetSocketId
-        );
-      },
-      [
-        pendingIceCandidatesRef,
-        handleWebRTCError,
-      ]
-    );
+      pendingIceCandidatesRef.current.delete(id);
+    },
+    [pendingIceCandidatesRef, handleWebRTCError]
+  );
 
   /* ========================================================
      LOCAL TRACKS
   ======================================================== */
 
-  const getCurrentOutgoingTracks =
-    useCallback(() => {
-      const localStream =
-        localStreamRef.current;
+  const getCurrentOutgoingTracks = useCallback(() => {
+    const localStream = localStreamRef.current;
+    const screenStream = screenStreamRef.current;
 
-      const screenStream =
-        screenStreamRef.current;
+    const audioTrack =
+      localStream?.getAudioTracks?.()[0] || null;
 
-      const audioTrack =
-        localStream
-          ?.getAudioTracks?.()[0] ||
-        null;
+    const screenVideoTrack =
+      screenStream?.getVideoTracks?.()[0] || null;
 
-      const screenVideoTrack =
-        screenStream
-          ?.getVideoTracks?.()[0] ||
-        null;
+    const cameraVideoTrack =
+      localStream?.getVideoTracks?.()[0] || null;
 
-      const cameraVideoTrack =
-        localStream
-          ?.getVideoTracks?.()[0] ||
-        null;
+    return {
+      audioTrack,
+      videoTrack: screenVideoTrack || cameraVideoTrack,
+      cameraVideoTrack,
+      screenVideoTrack,
+      audioStream: audioTrack ? localStream : null,
+      videoStream: screenVideoTrack
+        ? screenStream
+        : cameraVideoTrack
+          ? localStream
+          : null,
+    };
+  }, [localStreamRef, screenStreamRef]);
 
-      return {
-        audioTrack,
+  /*
+   * Reuse existing senders/transceivers.
+   * Do not create a second sender just because sender.track is null.
+   */
+  const addOrReplaceTrack = useCallback(
+    async ({ peerConnection: pc, kind, track, stream }) => {
+      if (!isPeerConnectionUsable(pc)) return;
 
-        videoTrack:
-          screenVideoTrack ||
-          cameraVideoTrack,
+      let sender = getSenderForKind(pc, kind);
 
-        cameraVideoTrack,
-
-        screenVideoTrack,
-
-        audioStream:
-          audioTrack
-            ? localStream
-            : null,
-
-        videoStream:
-          screenVideoTrack
-            ? screenStream
-            : cameraVideoTrack
-              ? localStream
-              : null,
-      };
-    }, [
-      localStreamRef,
-      screenStreamRef,
-    ]);
-
-  const addOrReplaceTrack =
-    useCallback(
-      async ({
-        peerConnection,
-        kind,
-        track,
-        stream,
-      }) => {
-        if (
-          !peerConnection ||
-          !isPeerConnectionUsable(
-            peerConnection
-          )
-        ) {
-          return;
+      if (sender) {
+        if (sender.track !== track) {
+          await sender.replaceTrack(track || null);
         }
 
-        const sender =
-          getSenderForKind(
-            peerConnection,
-            kind
-          );
+        return;
+      }
 
-        if (sender) {
-          if (
-            sender.track !== track
-          ) {
-            await sender.replaceTrack(
-              track || null
-            );
-          }
+      const transceiver = getTransceiverForKind(pc, kind);
 
-          return;
+      if (transceiver?.sender) {
+        await transceiver.sender.replaceTrack(track || null);
+
+        if (track && transceiver.direction === "recvonly") {
+          transceiver.direction = "sendrecv";
         }
 
-        if (track) {
-          peerConnection.addTrack(
-            track,
-            stream ||
-              new MediaStream([
-                track,
-              ])
-          );
+        return;
+      }
 
-          return;
-        }
-
-        const transceiver =
-          getTransceiverForKind(
-            peerConnection,
-            kind
-          );
-
-        if (!transceiver) {
-          peerConnection.addTransceiver(
-            kind,
-            {
-              direction:
-                "recvonly",
-            }
-          );
-        }
-      },
-      []
-    );
-
-  const synchronizePeerTracks =
-    useCallback(
-      async (
-        peerConnection
-      ) => {
-        const {
-          audioTrack,
-          videoTrack,
-          audioStream,
-          videoStream,
-        } =
-          getCurrentOutgoingTracks();
-
-        await addOrReplaceTrack({
-          peerConnection,
-          kind: "audio",
-          track: audioTrack,
-          stream: audioStream,
-        });
-
-        await addOrReplaceTrack({
-          peerConnection,
-          kind: "video",
-          track: videoTrack,
-          stream: videoStream,
-        });
-      },
-      [
-        addOrReplaceTrack,
-        getCurrentOutgoingTracks,
-      ]
-    );
-
-  const synchronizeAllPeerTracks =
-    useCallback(async () => {
-      const peerEntries =
-        Array.from(
-          peerConnectionsRef.current
-            .entries()
+      if (track) {
+        pc.addTrack(
+          track,
+          stream || new MediaStream([track])
         );
 
-      await Promise.allSettled(
-        peerEntries.map(
-          async ([
+        return;
+      }
+
+      if (!transceiver) {
+        pc.addTransceiver(kind, {
+          direction: "recvonly",
+        });
+      }
+    },
+    []
+  );
+
+  const synchronizePeerTracks = useCallback(
+    async (pc) => {
+      if (!isPeerConnectionUsable(pc)) return;
+
+      const {
+        audioTrack,
+        videoTrack,
+        audioStream,
+        videoStream,
+      } = getCurrentOutgoingTracks();
+
+      await addOrReplaceTrack({
+        peerConnection: pc,
+        kind: "audio",
+        track: audioTrack,
+        stream: audioStream,
+      });
+
+      await addOrReplaceTrack({
+        peerConnection: pc,
+        kind: "video",
+        track: videoTrack,
+        stream: videoStream,
+      });
+    },
+    [addOrReplaceTrack, getCurrentOutgoingTracks]
+  );
+
+  const synchronizeAllPeerTracks = useCallback(async () => {
+    const entries = Array.from(
+      peerConnectionsRef.current.entries()
+    );
+
+    await Promise.allSettled(
+      entries.map(async ([targetSocketId, pc]) => {
+        if (!isPeerConnectionUsable(pc)) return;
+
+        try {
+          await synchronizePeerTracks(pc);
+
+          updatePeerState(targetSocketId, {
+            tracksSynchronized: true,
+          });
+        } catch (error) {
+          handleWebRTCError(error, {
+            action: "synchronize-peer-tracks",
             targetSocketId,
-            peerConnection,
-          ]) => {
-            if (
-              !isPeerConnectionUsable(
-                peerConnection
-              )
-            ) {
-              return;
-            }
+          });
+        }
+      })
+    );
+  }, [
+    peerConnectionsRef,
+    synchronizePeerTracks,
+    updatePeerState,
+    handleWebRTCError,
+  ]);
 
-            try {
-              await synchronizePeerTracks(
-                peerConnection
-              );
-
-              updatePeerState(
-                targetSocketId,
-                {
-                  tracksSynchronized:
-                    true,
-                }
-              );
-            } catch (error) {
-              handleWebRTCError(
-                error,
-                {
-                  action:
-                    "synchronize-peer-tracks",
-
-                  targetSocketId,
-                }
-              );
-            }
-          }
-        )
+  const replaceTrackForAllPeers = useCallback(
+    async (kind, replacementTrack, stream = null) => {
+      const entries = Array.from(
+        peerConnectionsRef.current.entries()
       );
-    }, [
+
+      await Promise.allSettled(
+        entries.map(async ([targetSocketId, pc]) => {
+          if (!isPeerConnectionUsable(pc)) return;
+
+          try {
+            const sender = getSenderForKind(pc, kind);
+
+            if (sender) {
+              await sender.replaceTrack(
+                replacementTrack || null
+              );
+            } else if (replacementTrack) {
+              pc.addTrack(
+                replacementTrack,
+                stream ||
+                  new MediaStream([replacementTrack])
+              );
+            }
+
+            updatePeerState(targetSocketId, {
+              [`${kind}TrackAvailable`]:
+                Boolean(replacementTrack),
+            });
+          } catch (error) {
+            handleWebRTCError(error, {
+              action: "replace-track",
+              targetSocketId,
+              kind,
+            });
+          }
+        })
+      );
+    },
+    [
       peerConnectionsRef,
+      updatePeerState,
+      handleWebRTCError,
+    ]
+  );
+
+  /* ========================================================
+     REMOTE STREAMS
+  ======================================================== */
+
+  const ensureRemoteStream = useCallback(
+    (targetSocketId) => {
+      const id = normalizeSocketId(targetSocketId);
+
+      let stream = getRemoteStream(id);
+
+      if (!stream) {
+        stream = createRemoteMediaStream();
+
+        setRemoteStream(id, stream);
+        setRemoteStreamVersion((version) => version + 1);
+
+        onRemoteStreamAdded?.(id, stream);
+      }
+
+      return stream;
+    },
+    [
+      getRemoteStream,
+      setRemoteStream,
+      onRemoteStreamAdded,
+    ]
+  );
+
+  const removeRemoteStream = useCallback(
+    (targetSocketId) => {
+      const id = normalizeSocketId(targetSocketId);
+      const stream = remoteStreamsRef.current.get(id);
+
+      if (stream) {
+        stream.getTracks().forEach((track) => {
+          try {
+            stream.removeTrack(track);
+          } catch {
+            // Already removed.
+          }
+        });
+      }
+
+      remoteStreamsRef.current.delete(id);
+      setRemoteStreamVersion((version) => version + 1);
+
+      onRemoteStreamRemoved?.(id);
+    },
+    [
+      remoteStreamsRef,
+      onRemoteStreamRemoved,
+    ]
+  );
+
+  /* ========================================================
+     CREATE AND SEND OFFER
+  ======================================================== */
+
+  const createAndSendOffer = useCallback(
+    async (
+      targetSocketId,
+      { iceRestart = false, metadata = null } = {}
+    ) => {
+      const id = normalizeSocketId(targetSocketId);
+
+      if (!id) {
+        throw new Error("Target socket ID is required.");
+      }
+
+      const pc = peerConnectionsRef.current.get(id);
+
+      if (!isPeerConnectionUsable(pc)) {
+        throw new Error("Peer connection is not available.");
+      }
+
+      if (negotiationLocksRef.current.get(id)) return null;
+
+      negotiationLocksRef.current.set(id, true);
+      makingOfferRef.current.set(id, true);
+
+      try {
+        await synchronizePeerTracks(pc);
+
+        if (!isPeerConnectionUsable(pc)) return null;
+
+        const offer = await pc.createOffer({ iceRestart });
+
+        if (!isPeerConnectionUsable(pc)) return null;
+
+        await pc.setLocalDescription(offer);
+
+        await sendWebRTCOffer(
+          meetingId,
+          id,
+          pc.localDescription,
+          {
+            iceRestart,
+            ...metadata,
+          }
+        );
+
+        updatePeerState(id, {
+          offerSent: true,
+          signalingState: pc.signalingState,
+        });
+
+        return offer;
+      } catch (error) {
+        handleWebRTCError(error, {
+          action: "create-offer",
+          targetSocketId: id,
+        });
+
+        throw error;
+      } finally {
+        makingOfferRef.current.set(id, false);
+        negotiationLocksRef.current.delete(id);
+      }
+    },
+    [
+      peerConnectionsRef,
+      meetingId,
       synchronizePeerTracks,
       updatePeerState,
       handleWebRTCError,
-    ]);
-
-  const replaceTrackForAllPeers =
-    useCallback(
-      async (
-        kind,
-        replacementTrack,
-        stream = null
-      ) => {
-        const peerEntries =
-          Array.from(
-            peerConnectionsRef.current
-              .entries()
-          );
-
-        await Promise.allSettled(
-          peerEntries.map(
-            async ([
-              targetSocketId,
-              peerConnection,
-            ]) => {
-              if (
-                !isPeerConnectionUsable(
-                  peerConnection
-                )
-              ) {
-                return;
-              }
-
-              const sender =
-                getSenderForKind(
-                  peerConnection,
-                  kind
-                );
-
-              try {
-                if (sender) {
-                  await sender.replaceTrack(
-                    replacementTrack ||
-                      null
-                  );
-                } else if (
-                  replacementTrack
-                ) {
-                  peerConnection.addTrack(
-                    replacementTrack,
-                    stream ||
-                      new MediaStream([
-                        replacementTrack,
-                      ])
-                  );
-                }
-
-                updatePeerState(
-                  targetSocketId,
-                  {
-                    [`${kind}TrackAvailable`]:
-                      Boolean(
-                        replacementTrack
-                      ),
-                  }
-                );
-              } catch (error) {
-                handleWebRTCError(
-                  error,
-                  {
-                    action:
-                      "replace-track",
-
-                    targetSocketId,
-                    kind,
-                  }
-                );
-              }
-            }
-          )
-        );
-      },
-      [
-        peerConnectionsRef,
-        updatePeerState,
-        handleWebRTCError,
-      ]
-    );
-
-  /* ========================================================
-     REMOTE STREAM
-  ======================================================== */
-
-  const ensureRemoteStream =
-    useCallback(
-      (targetSocketId) => {
-        const normalizedTargetSocketId =
-          normalizeSocketId(
-            targetSocketId
-          );
-
-        let remoteStream =
-          getRemoteStream(
-            normalizedTargetSocketId
-          );
-
-        if (!remoteStream) {
-          remoteStream =
-            createRemoteMediaStream();
-
-          setRemoteStream(
-            normalizedTargetSocketId,
-            remoteStream
-          );
-
-          setRemoteStreamVersion(
-            (version) =>
-              version + 1
-          );
-
-          if (
-            typeof onRemoteStreamAdded ===
-            "function"
-          ) {
-            onRemoteStreamAdded(
-              normalizedTargetSocketId,
-              remoteStream
-            );
-          }
-        }
-
-        return remoteStream;
-      },
-      [
-        getRemoteStream,
-        setRemoteStream,
-        onRemoteStreamAdded,
-      ]
-    );
-
-  const removeRemoteStream =
-    useCallback(
-      (targetSocketId) => {
-        const normalizedTargetSocketId =
-          normalizeSocketId(
-            targetSocketId
-          );
-
-        const remoteStream =
-          remoteStreamsRef.current.get(
-            normalizedTargetSocketId
-          );
-
-        if (remoteStream) {
-          remoteStream
-            .getTracks()
-            .forEach((track) => {
-              try {
-                remoteStream.removeTrack(
-                  track
-                );
-              } catch {
-                // Track may already be removed.
-              }
-            });
-        }
-
-        remoteStreamsRef.current.delete(
-          normalizedTargetSocketId
-        );
-
-        setRemoteStreamVersion(
-          (version) =>
-            version + 1
-        );
-
-        if (
-          typeof onRemoteStreamRemoved ===
-          "function"
-        ) {
-          onRemoteStreamRemoved(
-            normalizedTargetSocketId
-          );
-        }
-      },
-      [
-        remoteStreamsRef,
-        onRemoteStreamRemoved,
-      ]
-    );
-
-  /* ========================================================
-     SEND OFFER
-  ======================================================== */
-
-  const createAndSendOffer =
-    useCallback(
-      async (
-        targetSocketId,
-        {
-          iceRestart = false,
-          metadata = null,
-        } = {}
-      ) => {
-        const normalizedTargetSocketId =
-          normalizeSocketId(
-            targetSocketId
-          );
-
-        if (
-          !normalizedTargetSocketId
-        ) {
-          throw new Error(
-            "Target socket ID is required."
-          );
-        }
-
-        const peerConnection =
-          peerConnectionsRef.current.get(
-            normalizedTargetSocketId
-          );
-
-        if (
-          !isPeerConnectionUsable(
-            peerConnection
-          )
-        ) {
-          throw new Error(
-            "Peer connection is not available."
-          );
-        }
-
-        if (
-          negotiationLocksRef.current.get(
-            normalizedTargetSocketId
-          )
-        ) {
-          return null;
-        }
-
-        negotiationLocksRef.current.set(
-          normalizedTargetSocketId,
-          true
-        );
-
-        makingOfferRef.current.set(
-          normalizedTargetSocketId,
-          true
-        );
-
-        try {
-          await synchronizePeerTracks(
-            peerConnection
-          );
-
-          const offer =
-            await peerConnection.createOffer(
-              {
-                iceRestart,
-              }
-            );
-
-          if (
-            peerConnection.signalingState ===
-            "closed"
-          ) {
-            return null;
-          }
-
-          await peerConnection.setLocalDescription(
-            offer
-          );
-
-          await sendWebRTCOffer(
-            meetingId,
-            normalizedTargetSocketId,
-            peerConnection.localDescription,
-            {
-              iceRestart,
-              ...metadata,
-            }
-          );
-
-          updatePeerState(
-            normalizedTargetSocketId,
-            {
-              offerSent: true,
-
-              signalingState:
-                peerConnection
-                  .signalingState,
-            }
-          );
-
-          return offer;
-        } catch (error) {
-          handleWebRTCError(
-            error,
-            {
-              action:
-                "create-offer",
-
-              targetSocketId:
-                normalizedTargetSocketId,
-            }
-          );
-
-          throw error;
-        } finally {
-          makingOfferRef.current.set(
-            normalizedTargetSocketId,
-            false
-          );
-
-          negotiationLocksRef.current.delete(
-            normalizedTargetSocketId
-          );
-        }
-      },
-      [
-        peerConnectionsRef,
-        meetingId,
-        synchronizePeerTracks,
-        updatePeerState,
-        handleWebRTCError,
-      ]
-    );
+    ]
+  );
 
   /* ========================================================
      PEER CONNECTION CREATION
   ======================================================== */
 
-  const createPeerConnection =
-    useCallback(
-      async (
-        targetSocketId,
-        metadata = {}
-      ) => {
-        const normalizedTargetSocketId =
-          normalizeSocketId(
-            targetSocketId
-          );
+  const createPeerConnection = useCallback(
+    async (targetSocketId, metadata = {}) => {
+      const id = normalizeSocketId(targetSocketId);
 
-        if (
-          !normalizedTargetSocketId
-        ) {
-          throw new Error(
-            "Target socket ID is required."
-          );
-        }
+      if (!id) {
+        throw new Error("Target socket ID is required.");
+      }
 
-        const existingPeer =
-          peerConnectionsRef.current.get(
-            normalizedTargetSocketId
-          );
+      const existing = peerConnectionsRef.current.get(id);
 
-        if (
-          isPeerConnectionUsable(
-            existingPeer
-          )
-        ) {
-          return existingPeer;
-        }
+      if (isPeerConnectionUsable(existing)) {
+        return existing;
+      }
 
-        if (existingPeer) {
-          safelyClosePeerConnection(
-            existingPeer
-          );
+      if (existing) {
+        safelyClosePeerConnection(existing);
+        peerConnectionsRef.current.delete(id);
+      }
 
-          peerConnectionsRef.current.delete(
-            normalizedTargetSocketId
-          );
-        }
+      const pc = new RTCPeerConnection(rtcConfig);
 
-        const peerConnection =
-          new RTCPeerConnection(
-            rtcConfiguration
-          );
+      peerMetadataRef.current.set(id, metadata);
+      setPeerConnection(id, pc);
 
-        peerMetadataRef.current.set(
-          normalizedTargetSocketId,
-          metadata
-        );
+      /*
+       * Install handlers BEFORE adding tracks.
+       * addTrack can trigger negotiationneeded.
+       */
 
-        setPeerConnection(
-          normalizedTargetSocketId,
-          peerConnection
-        );
+      pc.onicecandidate = (event) => {
+        if (!event.candidate) return;
 
-        await synchronizePeerTracks(
-          peerConnection
-        );
+        sendWebRTCIceCandidate(
+          meetingId,
+          id,
+          event.candidate
+        ).catch((error) => {
+          handleWebRTCError(error, {
+            action: "send-ice-candidate",
+            targetSocketId: id,
+          });
+        });
+      };
 
-        peerConnection.onicecandidate =
-          (event) => {
-            if (!event.candidate) {
-              return;
+      pc.ontrack = (event) => {
+        const remoteStream = ensureRemoteStream(id);
+        const incomingStreams = event.streams || [];
+
+        const incomingTracks =
+          incomingStreams.length > 0
+            ? incomingStreams.flatMap((stream) =>
+                stream.getTracks()
+              )
+            : event.track
+              ? [event.track]
+              : [];
+
+        incomingTracks.forEach((incomingTrack) => {
+          const exists = remoteStream
+            .getTracks()
+            .some((track) => track.id === incomingTrack.id);
+
+          if (!exists) {
+            remoteStream.addTrack(incomingTrack);
+          }
+
+          incomingTrack.onended = () => {
+            try {
+              remoteStream.removeTrack(incomingTrack);
+            } catch {
+              // Already removed.
             }
 
-            sendWebRTCIceCandidate(
-              meetingId,
-              normalizedTargetSocketId,
-              event.candidate
-            ).catch((error) => {
-              handleWebRTCError(
-                error,
-                {
-                  action:
-                    "send-ice-candidate",
+            setRemoteStreamVersion((version) => version + 1);
 
-                  targetSocketId:
-                    normalizedTargetSocketId,
-                }
-              );
+            updatePeerState(id, {
+              remoteAudioTracks:
+                remoteStream.getAudioTracks().length,
+              remoteVideoTracks:
+                remoteStream.getVideoTracks().length,
             });
           };
 
-        peerConnection.ontrack =
-          (event) => {
-            const remoteStream =
-              ensureRemoteStream(
-                normalizedTargetSocketId
-              );
-
-            const incomingStreams =
-              event.streams || [];
-
-            if (
-              incomingStreams.length >
-              0
-            ) {
-              incomingStreams.forEach(
-                (incomingStream) => {
-                  incomingStream
-                    .getTracks()
-                    .forEach(
-                      (
-                        incomingTrack
-                      ) => {
-                        const existingTrack =
-                          remoteStream
-                            .getTracks()
-                            .find(
-                              (
-                                track
-                              ) =>
-                                track.id ===
-                                incomingTrack.id
-                            );
-
-                        if (
-                          !existingTrack
-                        ) {
-                          remoteStream.addTrack(
-                            incomingTrack
-                          );
-                        }
-                      }
-                    );
-                }
-              );
-            } else if (
-              event.track
-            ) {
-              const existingTrack =
-                remoteStream
-                  .getTracks()
-                  .find(
-                    (track) =>
-                      track.id ===
-                      event.track.id
-                  );
-
-              if (!existingTrack) {
-                remoteStream.addTrack(
-                  event.track
-                );
-              }
-            }
-
-            if (event.track) {
-              event.track.onended =
-                () => {
-                  try {
-                    remoteStream.removeTrack(
-                      event.track
-                    );
-                  } catch {
-                    // Track may already be removed.
-                  }
-
-                  setRemoteStreamVersion(
-                    (version) =>
-                      version + 1
-                  );
-                };
-            }
-
-            setRemoteStreamVersion(
-              (version) =>
-                version + 1
-            );
-
-            updatePeerState(
-              normalizedTargetSocketId,
-              {
-                remoteTrackReceived:
-                  true,
-
-                remoteAudioTracks:
-                  remoteStream
-                    .getAudioTracks()
-                    .length,
-
-                remoteVideoTracks:
-                  remoteStream
-                    .getVideoTracks()
-                    .length,
-              }
-            );
+          incomingTrack.onmute = () => {
+            setRemoteStreamVersion((version) => version + 1);
           };
 
-        peerConnection.onconnectionstatechange =
-          () => {
-            const connectionState =
-              peerConnection
-                .connectionState;
-
-            updatePeerState(
-              normalizedTargetSocketId,
-              {
-                connectionState,
-              }
-            );
-
-            if (
-              [
-                "failed",
-                "closed",
-              ].includes(
-                connectionState
-              )
-            ) {
-              removeRemoteStream(
-                normalizedTargetSocketId
-              );
-            }
-
-            if (
-              connectionState ===
-              "failed"
-            ) {
-              createAndSendOffer(
-                normalizedTargetSocketId,
-                {
-                  iceRestart: true,
-
-                  metadata: {
-                    reason:
-                      "connection-failed",
-                  },
-                }
-              ).catch(() => {});
-            }
+          incomingTrack.onunmute = () => {
+            setRemoteStreamVersion((version) => version + 1);
           };
+        });
 
-        peerConnection.oniceconnectionstatechange =
-          () => {
-            const iceConnectionState =
-              peerConnection
-                .iceConnectionState;
+        setRemoteStreamVersion((version) => version + 1);
 
-            updatePeerState(
-              normalizedTargetSocketId,
-              {
-                iceConnectionState,
-              }
-            );
+        updatePeerState(id, {
+          remoteTrackReceived: true,
+          remoteAudioTracks:
+            remoteStream.getAudioTracks().length,
+          remoteVideoTracks:
+            remoteStream.getVideoTracks().length,
+        });
+      };
 
-            if (
-              iceConnectionState ===
-              "failed"
-            ) {
-              peerConnection.restartIce?.();
-            }
-          };
+      pc.onconnectionstatechange = () => {
+        const state = pc.connectionState;
 
-        peerConnection.onsignalingstatechange =
-          () => {
-            updatePeerState(
-              normalizedTargetSocketId,
-              {
-                signalingState:
-                  peerConnection
-                    .signalingState,
-              }
-            );
-          };
+        updatePeerState(id, {
+          connectionState: state,
+        });
 
-        peerConnection.onnegotiationneeded =
-          async () => {
-            if (
-              !autoCreateOffers
-            ) {
-              return;
-            }
+        if (["failed", "closed"].includes(state)) {
+          removeRemoteStream(id);
+        }
 
-            try {
-              await createAndSendOffer(
-                normalizedTargetSocketId,
-                {
-                  metadata: {
-                    reason:
-                      "negotiation-needed",
-                  },
-                }
-              );
-            } catch {
-              // Error already handled.
-            }
-          };
+        if (state === "failed") {
+          createAndSendOffer(id, {
+            iceRestart: true,
+            metadata: { reason: "connection-failed" },
+          }).catch(() => {});
+        }
+      };
 
-        updatePeerState(
-          normalizedTargetSocketId,
-          {
-            created: true,
+      pc.oniceconnectionstatechange = () => {
+        const state = pc.iceConnectionState;
 
-            connectionState:
-              peerConnection
-                .connectionState,
+        updatePeerState(id, {
+          iceConnectionState: state,
+        });
 
-            iceConnectionState:
-              peerConnection
-                .iceConnectionState,
+        if (state === "failed") {
+          pc.restartIce?.();
+        }
+      };
 
-            signalingState:
-              peerConnection
-                .signalingState,
+      pc.onsignalingstatechange = () => {
+        updatePeerState(id, {
+          signalingState: pc.signalingState,
+        });
+      };
 
-            metadata,
-          }
+      pc.onnegotiationneeded = async () => {
+        if (!autoCreateOffers) return;
+
+        /*
+         * If another offer is already being created, let that
+         * negotiation finish instead of creating a collision.
+         */
+        if (negotiationLocksRef.current.get(id)) return;
+
+        try {
+          await createAndSendOffer(id, {
+            metadata: { reason: "negotiation-needed" },
+          });
+        } catch {
+          // Error already handled.
+        }
+      };
+
+      try {
+        await synchronizePeerTracks(pc);
+      } catch (error) {
+        handleWebRTCError(error, {
+          action: "initial-peer-track-sync",
+          targetSocketId: id,
+        });
+      }
+
+      updatePeerState(id, {
+        created: true,
+        connectionState: pc.connectionState,
+        iceConnectionState: pc.iceConnectionState,
+        signalingState: pc.signalingState,
+        metadata,
+      });
+
+      setPeerVersion((version) => version + 1);
+
+      return pc;
+    },
+    [
+      peerConnectionsRef,
+      rtcConfig,
+      setPeerConnection,
+      synchronizePeerTracks,
+      meetingId,
+      ensureRemoteStream,
+      removeRemoteStream,
+      updatePeerState,
+      createAndSendOffer,
+      autoCreateOffers,
+      handleWebRTCError,
+    ]
+  );
+
+  /* ========================================================
+     HANDLE INCOMING OFFER
+  ======================================================== */
+
+  const handleIncomingOffer = useCallback(
+    async (payload) => {
+      const senderSocketId = normalizeSocketId(
+        payload?.senderSocketId
+      );
+
+      const offer = payload?.signal;
+
+      if (!senderSocketId || !offer) return;
+
+      try {
+        const pc = await createPeerConnection(
+          senderSocketId,
+          { participant: payload?.sender || null }
         );
 
-        setPeerVersion(
-          (version) =>
-            version + 1
+        const polite = isPolitePeer(senderSocketId);
+
+        const readyForOffer =
+          !makingOfferRef.current.get(senderSocketId) &&
+          (
+            pc.signalingState === "stable" ||
+            settingRemoteAnswerRef.current.get(senderSocketId)
+          );
+
+        const offerCollision = !readyForOffer;
+
+        ignoreOfferRef.current.set(
+          senderSocketId,
+          !polite && offerCollision
         );
 
-        return peerConnection;
-      },
-      [
-        peerConnectionsRef,
-        rtcConfiguration,
-        setPeerConnection,
-        synchronizePeerTracks,
-        meetingId,
-        ensureRemoteStream,
-        removeRemoteStream,
-        updatePeerState,
-        createAndSendOffer,
-        autoCreateOffers,
-        handleWebRTCError,
-      ]
-    );
+        if (ignoreOfferRef.current.get(senderSocketId)) {
+          updatePeerState(senderSocketId, {
+            offerIgnored: true,
+          });
+
+          return;
+        }
+
+        if (offerCollision && polite) {
+          await pc.setLocalDescription({
+            type: "rollback",
+          });
+        }
+
+        await pc.setRemoteDescription(offer);
+
+        await flushPendingIceCandidates(
+          senderSocketId,
+          pc
+        );
+
+        await synchronizePeerTracks(pc);
+
+        const answer = await pc.createAnswer();
+
+        await pc.setLocalDescription(answer);
+
+        await sendWebRTCAnswer(
+          meetingId,
+          senderSocketId,
+          pc.localDescription
+        );
+
+        updatePeerState(senderSocketId, {
+          offerReceived: true,
+          answerSent: true,
+          offerIgnored: false,
+        });
+      } catch (error) {
+        handleWebRTCError(error, {
+          action: "handle-offer",
+          senderSocketId,
+        });
+      }
+    },
+    [
+      createPeerConnection,
+      isPolitePeer,
+      updatePeerState,
+      flushPendingIceCandidates,
+      synchronizePeerTracks,
+      meetingId,
+      handleWebRTCError,
+    ]
+  );
 
   /* ========================================================
-     HANDLE OFFER
+     HANDLE INCOMING ANSWER
   ======================================================== */
 
-  const handleIncomingOffer =
-    useCallback(
-      async (payload) => {
-        const senderSocketId =
-          normalizeSocketId(
-            payload?.senderSocketId
-          );
+  const handleIncomingAnswer = useCallback(
+    async (payload) => {
+      const senderSocketId = normalizeSocketId(
+        payload?.senderSocketId
+      );
 
-        const offer =
-          payload?.signal;
+      const answer = payload?.signal;
 
-        if (
-          !senderSocketId ||
-          !offer
-        ) {
-          return;
-        }
+      if (!senderSocketId || !answer) return;
 
-        try {
-          const peerConnection =
-            await createPeerConnection(
-              senderSocketId,
-              {
-                participant:
-                  payload?.sender ||
-                  null,
-              }
-            );
+      const pc = peerConnectionsRef.current.get(senderSocketId);
 
-          const polite =
-            isPolitePeer(
-              senderSocketId
-            );
+      if (!isPeerConnectionUsable(pc)) return;
 
-          const readyForOffer =
-            !makingOfferRef.current.get(
-              senderSocketId
-            ) &&
-            (
-              peerConnection
-                .signalingState ===
-                "stable" ||
-              settingRemoteAnswerRef.current.get(
-                senderSocketId
-              )
-            );
+      try {
+        settingRemoteAnswerRef.current.set(
+          senderSocketId,
+          true
+        );
 
-          const offerCollision =
-            !readyForOffer;
+        await pc.setRemoteDescription(answer);
 
-          ignoreOfferRef.current.set(
-            senderSocketId,
-            !polite &&
-              offerCollision
-          );
+        await flushPendingIceCandidates(
+          senderSocketId,
+          pc
+        );
 
-          if (
-            ignoreOfferRef.current.get(
-              senderSocketId
-            )
-          ) {
-            updatePeerState(
-              senderSocketId,
-              {
-                offerIgnored: true,
-              }
-            );
-
-            return;
-          }
-
-          if (
-            offerCollision &&
-            polite
-          ) {
-            await Promise.all([
-              peerConnection.setLocalDescription(
-                {
-                  type: "rollback",
-                }
-              ),
-
-              peerConnection.setRemoteDescription(
-                offer
-              ),
-            ]);
-          } else {
-            await peerConnection.setRemoteDescription(
-              offer
-            );
-          }
-
-          await flushPendingIceCandidates(
-            senderSocketId,
-            peerConnection
-          );
-
-          await synchronizePeerTracks(
-            peerConnection
-          );
-
-          const answer =
-            await peerConnection.createAnswer();
-
-          await peerConnection.setLocalDescription(
-            answer
-          );
-
-          await sendWebRTCAnswer(
-            meetingId,
-            senderSocketId,
-            peerConnection.localDescription
-          );
-
-          updatePeerState(
-            senderSocketId,
-            {
-              offerReceived: true,
-              answerSent: true,
-              offerIgnored: false,
-            }
-          );
-        } catch (error) {
-          handleWebRTCError(
-            error,
-            {
-              action:
-                "handle-offer",
-
-              senderSocketId,
-            }
-          );
-        }
-      },
-      [
-        createPeerConnection,
-        isPolitePeer,
-        updatePeerState,
-        flushPendingIceCandidates,
-        synchronizePeerTracks,
-        meetingId,
-        handleWebRTCError,
-      ]
-    );
+        updatePeerState(senderSocketId, {
+          answerReceived: true,
+        });
+      } catch (error) {
+        handleWebRTCError(error, {
+          action: "handle-answer",
+          senderSocketId,
+        });
+      } finally {
+        settingRemoteAnswerRef.current.set(
+          senderSocketId,
+          false
+        );
+      }
+    },
+    [
+      peerConnectionsRef,
+      flushPendingIceCandidates,
+      updatePeerState,
+      handleWebRTCError,
+    ]
+  );
 
   /* ========================================================
-     HANDLE ANSWER
+     HANDLE INCOMING ICE CANDIDATE
   ======================================================== */
 
-  const handleIncomingAnswer =
-    useCallback(
-      async (payload) => {
-        const senderSocketId =
-          normalizeSocketId(
-            payload?.senderSocketId
-          );
+  const handleIncomingIceCandidate = useCallback(
+    async (payload) => {
+      const senderSocketId = normalizeSocketId(
+        payload?.senderSocketId
+      );
 
-        const answer =
-          payload?.signal;
+      const candidate = payload?.signal;
 
-        if (
-          !senderSocketId ||
-          !answer
-        ) {
+      if (!senderSocketId || !candidate) return;
+
+      try {
+        const pc = await createPeerConnection(
+          senderSocketId,
+          { participant: payload?.sender || null }
+        );
+
+        if (ignoreOfferRef.current.get(senderSocketId)) {
           return;
         }
 
-        const peerConnection =
-          peerConnectionsRef.current.get(
-            senderSocketId
-          );
-
-        if (
-          !isPeerConnectionUsable(
-            peerConnection
-          )
-        ) {
+        if (!pc.remoteDescription) {
+          queueIceCandidate(senderSocketId, candidate);
           return;
         }
 
-        try {
-          settingRemoteAnswerRef.current.set(
-            senderSocketId,
-            true
-          );
+        await pc.addIceCandidate(candidate);
 
-          await peerConnection.setRemoteDescription(
-            answer
-          );
-
-          await flushPendingIceCandidates(
+        updatePeerState(senderSocketId, {
+          iceCandidateReceived: true,
+        });
+      } catch (error) {
+        if (!ignoreOfferRef.current.get(senderSocketId)) {
+          handleWebRTCError(error, {
+            action: "handle-ice-candidate",
             senderSocketId,
-            peerConnection
-          );
-
-          updatePeerState(
-            senderSocketId,
-            {
-              answerReceived:
-                true,
-            }
-          );
-        } catch (error) {
-          handleWebRTCError(
-            error,
-            {
-              action:
-                "handle-answer",
-
-              senderSocketId,
-            }
-          );
-        } finally {
-          settingRemoteAnswerRef.current.set(
-            senderSocketId,
-            false
-          );
+          });
         }
-      },
-      [
-        peerConnectionsRef,
-        flushPendingIceCandidates,
-        updatePeerState,
-        handleWebRTCError,
-      ]
-    );
-
-  /* ========================================================
-     HANDLE ICE CANDIDATE
-  ======================================================== */
-
-  const handleIncomingIceCandidate =
-    useCallback(
-      async (payload) => {
-        const senderSocketId =
-          normalizeSocketId(
-            payload?.senderSocketId
-          );
-
-        const candidate =
-          payload?.signal;
-
-        if (
-          !senderSocketId ||
-          !candidate
-        ) {
-          return;
-        }
-
-        try {
-          const peerConnection =
-            await createPeerConnection(
-              senderSocketId,
-              {
-                participant:
-                  payload?.sender ||
-                  null,
-              }
-            );
-
-          if (
-            ignoreOfferRef.current.get(
-              senderSocketId
-            )
-          ) {
-            return;
-          }
-
-          if (
-            !peerConnection
-              .remoteDescription
-          ) {
-            queueIceCandidate(
-              senderSocketId,
-              candidate
-            );
-
-            return;
-          }
-
-          await peerConnection.addIceCandidate(
-            candidate
-          );
-
-          updatePeerState(
-            senderSocketId,
-            {
-              iceCandidateReceived:
-                true,
-            }
-          );
-        } catch (error) {
-          if (
-            !ignoreOfferRef.current.get(
-              senderSocketId
-            )
-          ) {
-            handleWebRTCError(
-              error,
-              {
-                action:
-                  "handle-ice-candidate",
-
-                senderSocketId,
-              }
-            );
-          }
-        }
-      },
-      [
-        createPeerConnection,
-        queueIceCandidate,
-        updatePeerState,
-        handleWebRTCError,
-      ]
-    );
+      }
+    },
+    [
+      createPeerConnection,
+      queueIceCandidate,
+      updatePeerState,
+      handleWebRTCError,
+    ]
+  );
 
   /* ========================================================
      HANDLE RENEGOTIATION
   ======================================================== */
 
-  const handleIncomingRenegotiation =
-    useCallback(
-      async (payload) => {
-        const senderSocketId =
-          normalizeSocketId(
-            payload?.senderSocketId
-          );
+  const handleIncomingRenegotiation = useCallback(
+    async (payload) => {
+      const senderSocketId = normalizeSocketId(
+        payload?.senderSocketId
+      );
 
-        if (!senderSocketId) {
+      if (!senderSocketId) return;
+
+      try {
+        const pc = await createPeerConnection(
+          senderSocketId,
+          { participant: payload?.sender || null }
+        );
+
+        await synchronizePeerTracks(pc);
+
+        if (payload?.signal?.type === "offer") {
+          await handleIncomingOffer(payload);
           return;
         }
 
-        try {
-          const peerConnection =
-            await createPeerConnection(
-              senderSocketId,
-              {
-                participant:
-                  payload?.sender ||
-                  null,
-              }
-            );
-
-          await synchronizePeerTracks(
-            peerConnection
-          );
-
-          const signal =
-            payload?.signal;
-
-          if (
-            signal?.type ===
-            "offer"
-          ) {
-            await handleIncomingOffer(
-              payload
-            );
-
-            return;
-          }
-
-          if (
-            autoCreateOffers
-          ) {
-            await createAndSendOffer(
-              senderSocketId,
-              {
-                metadata: {
-                  reason:
-                    "remote-renegotiation-request",
-                },
-              }
-            );
-          }
-        } catch (error) {
-          handleWebRTCError(
-            error,
-            {
-              action:
-                "handle-renegotiation",
-
-              senderSocketId,
-            }
-          );
+        if (autoCreateOffers) {
+          await createAndSendOffer(senderSocketId, {
+            metadata: {
+              reason: "remote-renegotiation-request",
+            },
+          });
         }
-      },
-      [
-        createPeerConnection,
-        synchronizePeerTracks,
-        handleIncomingOffer,
-        autoCreateOffers,
-        createAndSendOffer,
-        handleWebRTCError,
-      ]
-    );
+      } catch (error) {
+        handleWebRTCError(error, {
+          action: "handle-renegotiation",
+          senderSocketId,
+        });
+      }
+    },
+    [
+      createPeerConnection,
+      synchronizePeerTracks,
+      handleIncomingOffer,
+      autoCreateOffers,
+      createAndSendOffer,
+      handleWebRTCError,
+    ]
+  );
 
   /* ========================================================
      REQUEST RENEGOTIATION
   ======================================================== */
 
-  const requestRenegotiation =
-    useCallback(
-      async (
-        targetSocketId,
-        metadata = null
-      ) => {
-        const normalizedTargetSocketId =
-          normalizeSocketId(
-            targetSocketId
-          );
+  const requestRenegotiation = useCallback(
+    async (targetSocketId, metadata = null) => {
+      const id = normalizeSocketId(targetSocketId);
 
-        if (
-          !normalizedTargetSocketId
-        ) {
-          throw new Error(
-            "Target socket ID is required."
-          );
-        }
+      if (!id) {
+        throw new Error("Target socket ID is required.");
+      }
 
-        return sendWebRTCRenegotiation(
-          meetingId,
-          normalizedTargetSocketId,
-          null,
-          metadata
-        );
-      },
-      [meetingId]
-    );
+      return sendWebRTCRenegotiation(
+        meetingId,
+        id,
+        null,
+        metadata
+      );
+    },
+    [meetingId]
+  );
 
-  const requestRenegotiationForAllPeers =
-    useCallback(
-      async (
-        metadata = null
-      ) => {
-        const targetSocketIds =
-          Array.from(
-            peerConnectionsRef.current
-              .keys()
-          );
+  const requestRenegotiationForAllPeers = useCallback(
+    async (metadata = null) => {
+      const ids = Array.from(
+        peerConnectionsRef.current.keys()
+      );
 
-        return Promise.allSettled(
-          targetSocketIds.map(
-            (targetSocketId) =>
-              requestRenegotiation(
-                targetSocketId,
-                metadata
-              )
-          )
-        );
-      },
-      [
-        peerConnectionsRef,
-        requestRenegotiation,
-      ]
-    );
+      return Promise.allSettled(
+        ids.map((id) =>
+          requestRenegotiation(id, metadata)
+        )
+      );
+    },
+    [peerConnectionsRef, requestRenegotiation]
+  );
 
   /* ========================================================
      CONNECT TO PEER
   ======================================================== */
 
-  const connectToPeer =
-    useCallback(
-      async (
-        targetSocketId,
-        metadata = {}
-      ) => {
-        const normalizedTargetSocketId =
-          normalizeSocketId(
-            targetSocketId
-          );
+  const connectToPeer = useCallback(
+    async (targetSocketId, metadata = {}) => {
+      const id = normalizeSocketId(targetSocketId);
 
-        const localSocketId =
-          normalizeSocketId(
-            socketId ||
-              socket?.id
-          );
+      const localId = normalizeSocketId(
+        socketId || socket?.id
+      );
 
-        if (
-          !normalizedTargetSocketId ||
-          normalizedTargetSocketId ===
-            localSocketId
-        ) {
-          return null;
-        }
+      if (!id || id === localId) return null;
 
-        const peerConnection =
-          await createPeerConnection(
-            normalizedTargetSocketId,
-            metadata
-          );
+      const pc = await createPeerConnection(id, metadata);
 
-        if (
-          autoCreateOffers &&
-          peerConnection
-            .signalingState ===
-            "stable"
-        ) {
-          await createAndSendOffer(
-            normalizedTargetSocketId,
-            {
-              metadata: {
-                reason:
-                  "peer-connected",
-              },
-            }
-          );
-        }
+      if (
+        autoCreateOffers &&
+        pc.signalingState === "stable"
+      ) {
+        await createAndSendOffer(id, {
+          metadata: { reason: "peer-connected" },
+        });
+      }
 
-        return peerConnection;
-      },
-      [
-        socketId,
-        socket,
-        createPeerConnection,
-        autoCreateOffers,
-        createAndSendOffer,
-      ]
-    );
+      return pc;
+    },
+    [
+      socketId,
+      socket,
+      createPeerConnection,
+      autoCreateOffers,
+      createAndSendOffer,
+    ]
+  );
 
   /* ========================================================
      REMOVE PEER
   ======================================================== */
 
-  const disconnectPeer =
-    useCallback(
-      (targetSocketId) => {
-        const normalizedTargetSocketId =
-          normalizeSocketId(
-            targetSocketId
-          );
+  const disconnectPeer = useCallback(
+    (targetSocketId) => {
+      const id = normalizeSocketId(targetSocketId);
 
-        const peerConnection =
-          peerConnectionsRef.current.get(
-            normalizedTargetSocketId
-          );
+      const pc = peerConnectionsRef.current.get(id);
 
-        safelyClosePeerConnection(
-          peerConnection
-        );
+      safelyClosePeerConnection(pc);
 
-        peerConnectionsRef.current.delete(
-          normalizedTargetSocketId
-        );
+      peerConnectionsRef.current.delete(id);
 
-        removeRemoteStream(
-          normalizedTargetSocketId
-        );
+      removeRemoteStream(id);
 
-        pendingIceCandidatesRef.current.delete(
-          normalizedTargetSocketId
-        );
+      pendingIceCandidatesRef.current.delete(id);
+      makingOfferRef.current.delete(id);
+      ignoreOfferRef.current.delete(id);
+      settingRemoteAnswerRef.current.delete(id);
+      negotiationLocksRef.current.delete(id);
+      peerMetadataRef.current.delete(id);
 
-        makingOfferRef.current.delete(
-          normalizedTargetSocketId
-        );
+      removePeerState(id);
+      removePeerConnection(id);
 
-        ignoreOfferRef.current.delete(
-          normalizedTargetSocketId
-        );
+      setPeerVersion((version) => version + 1);
+    },
+    [
+      peerConnectionsRef,
+      pendingIceCandidatesRef,
+      removeRemoteStream,
+      removePeerState,
+      removePeerConnection,
+    ]
+  );
 
-        settingRemoteAnswerRef.current.delete(
-          normalizedTargetSocketId
-        );
-
-        negotiationLocksRef.current.delete(
-          normalizedTargetSocketId
-        );
-
-        peerMetadataRef.current.delete(
-          normalizedTargetSocketId
-        );
-
-        removePeerState(
-          normalizedTargetSocketId
-        );
-
-        removePeerConnection(
-          normalizedTargetSocketId
-        );
-
-        setPeerVersion(
-          (version) =>
-            version + 1
-        );
-      },
-      [
-        peerConnectionsRef,
-        pendingIceCandidatesRef,
-        removeRemoteStream,
-        removePeerState,
-        removePeerConnection,
-      ]
+  const disconnectAllPeers = useCallback(() => {
+    const ids = Array.from(
+      peerConnectionsRef.current.keys()
     );
 
-  const disconnectAllPeers =
-    useCallback(() => {
-      const socketIds =
-        Array.from(
-          peerConnectionsRef.current
-            .keys()
-        );
-
-      socketIds.forEach(
-        disconnectPeer
-      );
-
-      setPeerStates({});
-    }, [
-      peerConnectionsRef,
-      disconnectPeer,
-    ]);
+    ids.forEach(disconnectPeer);
+    setPeerStates({});
+  }, [peerConnectionsRef, disconnectPeer]);
 
   /* ========================================================
      PEER LOOKUP
   ======================================================== */
 
-  const getPeerConnection =
-    useCallback(
-      (targetSocketId) => {
-        return (
-          peerConnectionsRef.current.get(
-            normalizeSocketId(
-              targetSocketId
-            )
-          ) || null
-        );
-      },
-      [peerConnectionsRef]
-    );
+  const getPeerConnection = useCallback(
+    (targetSocketId) =>
+      peerConnectionsRef.current.get(
+        normalizeSocketId(targetSocketId)
+      ) || null,
+    [peerConnectionsRef]
+  );
 
-  const getPeerRemoteStream =
-    useCallback(
-      (targetSocketId) => {
-        return (
-          remoteStreamsRef.current.get(
-            normalizeSocketId(
-              targetSocketId
-            )
-          ) || null
-        );
-      },
-      [remoteStreamsRef]
-    );
+  const getPeerRemoteStream = useCallback(
+    (targetSocketId) =>
+      remoteStreamsRef.current.get(
+        normalizeSocketId(targetSocketId)
+      ) || null,
+    [remoteStreamsRef]
+  );
 
   /* ========================================================
      ICE RESTART
   ======================================================== */
 
-  const restartPeerIce =
-    useCallback(
-      async (targetSocketId) => {
-        const normalizedTargetSocketId =
-          normalizeSocketId(
-            targetSocketId
-          );
+  const restartPeerIce = useCallback(
+    async (targetSocketId) => {
+      const id = normalizeSocketId(targetSocketId);
+      const pc = peerConnectionsRef.current.get(id);
 
-        const peerConnection =
-          peerConnectionsRef.current.get(
-            normalizedTargetSocketId
-          );
+      if (!isPeerConnectionUsable(pc)) {
+        throw new Error("Peer connection is not available.");
+      }
 
-        if (
-          !isPeerConnectionUsable(
-            peerConnection
-          )
-        ) {
-          throw new Error(
-            "Peer connection is not available."
-          );
-        }
+      pc.restartIce?.();
 
-        peerConnection.restartIce?.();
-
-        return createAndSendOffer(
-          normalizedTargetSocketId,
-          {
-            iceRestart: true,
-
-            metadata: {
-              reason:
-                "manual-ice-restart",
-            },
-          }
-        );
-      },
-      [
-        peerConnectionsRef,
-        createAndSendOffer,
-      ]
-    );
+      return createAndSendOffer(id, {
+        iceRestart: true,
+        metadata: { reason: "manual-ice-restart" },
+      });
+    },
+    [peerConnectionsRef, createAndSendOffer]
+  );
 
   /* ========================================================
      PEER STATISTICS
   ======================================================== */
 
-  const getPeerStats =
-    useCallback(
-      async (targetSocketId) => {
-        const peerConnection =
-          getPeerConnection(
-            targetSocketId
-          );
+  const getPeerStats = useCallback(
+    async (targetSocketId) => {
+      const pc = getPeerConnection(targetSocketId);
 
-        if (
-          !isPeerConnectionUsable(
-            peerConnection
-          )
-        ) {
-          return null;
+      if (!isPeerConnectionUsable(pc)) return null;
+
+      const report = await pc.getStats();
+
+      const stats = {
+        inboundAudio: [],
+        inboundVideo: [],
+        outboundAudio: [],
+        outboundVideo: [],
+        candidatePairs: [],
+        codecs: [],
+      };
+
+      report.forEach((entry) => {
+        const kind = entry.kind || entry.mediaType;
+
+        if (entry.type === "inbound-rtp") {
+          if (kind === "audio") stats.inboundAudio.push(entry);
+          if (kind === "video") stats.inboundVideo.push(entry);
         }
 
-        const report =
-          await peerConnection.getStats();
+        if (entry.type === "outbound-rtp") {
+          if (kind === "audio") stats.outboundAudio.push(entry);
+          if (kind === "video") stats.outboundVideo.push(entry);
+        }
 
-        const stats = {
-          inboundAudio: [],
-          inboundVideo: [],
-          outboundAudio: [],
-          outboundVideo: [],
-          candidatePairs: [],
-          codecs: [],
-        };
+        if (entry.type === "candidate-pair") {
+          stats.candidatePairs.push(entry);
+        }
 
-        report.forEach(
-          (entry) => {
-            if (
-              entry.type ===
-              "inbound-rtp"
-            ) {
-              if (
-                entry.kind ===
-                  "audio" ||
-                entry.mediaType ===
-                  "audio"
-              ) {
-                stats.inboundAudio.push(
-                  entry
-                );
-              }
+        if (entry.type === "codec") {
+          stats.codecs.push(entry);
+        }
+      });
 
-              if (
-                entry.kind ===
-                  "video" ||
-                entry.mediaType ===
-                  "video"
-              ) {
-                stats.inboundVideo.push(
-                  entry
-                );
-              }
-            }
-
-            if (
-              entry.type ===
-              "outbound-rtp"
-            ) {
-              if (
-                entry.kind ===
-                  "audio" ||
-                entry.mediaType ===
-                  "audio"
-              ) {
-                stats.outboundAudio.push(
-                  entry
-                );
-              }
-
-              if (
-                entry.kind ===
-                  "video" ||
-                entry.mediaType ===
-                  "video"
-              ) {
-                stats.outboundVideo.push(
-                  entry
-                );
-              }
-            }
-
-            if (
-              entry.type ===
-              "candidate-pair"
-            ) {
-              stats.candidatePairs.push(
-                entry
-              );
-            }
-
-            if (
-              entry.type ===
-              "codec"
-            ) {
-              stats.codecs.push(
-                entry
-              );
-            }
-          }
-        );
-
-        return stats;
-      },
-      [getPeerConnection]
-    );
+      return stats;
+    },
+    [getPeerConnection]
+  );
 
   /* ========================================================
      SOCKET EVENT SUBSCRIPTIONS
   ======================================================== */
 
   useEffect(() => {
-    const unsubscribe =
-      subscribeToWebRTC({
-        onOffer:
-          handleIncomingOffer,
-
-        onAnswer:
-          handleIncomingAnswer,
-
-        onIceCandidate:
-          handleIncomingIceCandidate,
-
-        onRenegotiation:
-          handleIncomingRenegotiation,
-      });
+    const unsubscribe = subscribeToWebRTC({
+      onOffer: handleIncomingOffer,
+      onAnswer: handleIncomingAnswer,
+      onIceCandidate: handleIncomingIceCandidate,
+      onRenegotiation: handleIncomingRenegotiation,
+    });
 
     return unsubscribe;
   }, [
@@ -2229,66 +1324,30 @@ const useWebRTC = ({
 
   /* ========================================================
      AUTOMATIC PEER CREATION
-
-     The backend participant presence only exposes user IDs and
-     connection counts. WebRTC signalling uses socket IDs, so this
-     hook primarily creates peers when participant join events or
-     incoming WebRTC signals provide a socket ID.
   ======================================================== */
 
   useEffect(() => {
-    if (
-      !isJoined ||
-      !isAdmitted
-    ) {
-      return;
-    }
+    if (!isJoined || !isAdmitted) return;
 
-    const localSocketId =
-      normalizeSocketId(
-        socketId || socket?.id
+    const localId = normalizeSocketId(socketId || socket?.id);
+
+    connectedParticipants.forEach((participant) => {
+      const ids = Array.from(
+        new Set([
+          ...(participant?.socketIds || []),
+          participant?.socketId,
+        ].filter(Boolean).map(normalizeSocketId))
       );
 
-    connectedParticipants.forEach(
-      (participant) => {
-        const socketIds =
-          Array.from(
-            new Set([
-              ...(participant.socketIds ||
-                []),
-              participant.socketId,
-            ].filter(Boolean))
-          );
+      ids.forEach((id) => {
+        if (!id || id === localId) return;
+        if (peerConnectionsRef.current.has(id)) return;
 
-        socketIds.forEach(
-          (targetSocketId) => {
-            if (
-              targetSocketId ===
-              localSocketId
-            ) {
-              return;
-            }
-
-            if (
-              peerConnectionsRef.current.has(
-                targetSocketId
-              )
-            ) {
-              return;
-            }
-
-            connectToPeer(
-              targetSocketId,
-              {
-                participant,
-              }
-            ).catch(() => {
-              // Error already handled.
-            });
-          }
-        );
-      }
-    );
+        connectToPeer(id, { participant }).catch(() => {
+          // Error already handled.
+        });
+      });
+    });
   }, [
     isJoined,
     isAdmitted,
@@ -2299,105 +1358,112 @@ const useWebRTC = ({
     connectToPeer,
   ]);
 
-/* ========================================================
-   REMOVE DISCONNECTED PEERS
-======================================================== */
-
-useEffect(() => {
-  if (
-    !isJoined ||
-    !isAdmitted
-  ) {
-    return;
-  }
-
-  const activeSocketIds =
-    new Set(
-      connectedParticipants.flatMap(
-        (participant) => [
-          ...(participant
-            ?.socketIds ||
-            []),
-
-          participant?.socketId,
-        ]
-          .filter(Boolean)
-          .map(normalizeSocketId)
-      )
-    );
-
-  const localSocketId =
-    normalizeSocketId(
-      socketId ||
-      socket?.id
-    );
-
-  Array.from(
-    peerConnectionsRef.current
-      .keys()
-  ).forEach(
-    (targetSocketId) => {
-      const normalizedTargetSocketId =
-        normalizeSocketId(
-          targetSocketId
-        );
-
-      if (
-        normalizedTargetSocketId ===
-        localSocketId
-      ) {
-        return;
-      }
-
-      if (
-        !activeSocketIds.has(
-          normalizedTargetSocketId
-        )
-      ) {
-        disconnectPeer(
-          normalizedTargetSocketId
-        );
-      }
-    }
-  );
-}, [
-  isJoined,
-  isAdmitted,
-  connectedParticipants,
-  socketId,
-  socket,
-  peerConnectionsRef,
-  disconnectPeer,
-]);
-
   /* ========================================================
-     LOCAL TRACK SYNCHRONIZATION
+     REMOVE DISCONNECTED PEERS
   ======================================================== */
 
   useEffect(() => {
-    if (
-      !isJoined ||
-      !isAdmitted
-    ) {
-      return;
-    }
+    if (!isJoined || !isAdmitted) return;
 
-    synchronizeAllPeerTracks().catch(
-      (error) => {
-        handleWebRTCError(
-          error,
-          {
-            action:
-              "automatic-track-sync",
-          }
-        );
+    /*
+     * Do not remove peers just because a presence update has
+     * temporarily omitted socket IDs. Only clean up when the
+     * participant list explicitly identifies active socket IDs
+     * and the peer is actually disconnected/closed.
+     */
+    const activeSocketIds = new Set(
+      connectedParticipants.flatMap((participant) => [
+        ...(participant?.socketIds || []),
+        participant?.socketId,
+      ])
+        .filter(Boolean)
+        .map(normalizeSocketId)
+    );
+
+    const localId = normalizeSocketId(socketId || socket?.id);
+
+    if (activeSocketIds.size === 0) return;
+
+    Array.from(peerConnectionsRef.current.entries()).forEach(
+      ([targetSocketId, pc]) => {
+        const id = normalizeSocketId(targetSocketId);
+
+        if (id === localId) return;
+
+        if (
+          !activeSocketIds.has(id) &&
+          ["closed", "failed"].includes(pc.connectionState)
+        ) {
+          disconnectPeer(id);
+        }
       }
     );
   }, [
     isJoined,
     isAdmitted,
-    localStreamRef.current,
-    screenStreamRef.current,
+    connectedParticipants,
+    socketId,
+    socket,
+    peerConnectionsRef,
+    disconnectPeer,
+  ]);
+
+  /* ========================================================
+     LOCAL TRACK SYNCHRONIZATION
+  ======================================================== */
+
+  /*
+   * Important fix:
+   * localStreamRef.current and screenStreamRef.current are refs.
+   * React does not rerender when their current values change.
+   *
+   * This lightweight monitor detects camera/microphone/screen
+   * track changes and synchronizes those changes with peers.
+   */
+  useEffect(() => {
+    if (!isJoined || !isAdmitted) return undefined;
+
+    let previousSignature = getStreamSignature(
+      localStreamRef.current,
+      screenStreamRef.current
+    );
+
+    const synchronizeIfChanged = () => {
+      const nextSignature = getStreamSignature(
+        localStreamRef.current,
+        screenStreamRef.current
+      );
+
+      if (nextSignature === previousSignature) return;
+
+      previousSignature = nextSignature;
+
+      synchronizeAllPeerTracks().catch((error) => {
+        handleWebRTCError(error, {
+          action: "automatic-track-sync",
+        });
+      });
+    };
+
+    synchronizeAllPeerTracks().catch((error) => {
+      handleWebRTCError(error, {
+        action: "initial-automatic-track-sync",
+      });
+    });
+
+    const intervalId = window.setInterval(
+      synchronizeIfChanged,
+      750
+    );
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [
+    isJoined,
+    isAdmitted,
+    localStreamRef,
+    screenStreamRef,
     synchronizeAllPeerTracks,
     handleWebRTCError,
   ]);
@@ -2407,45 +1473,22 @@ useEffect(() => {
   ======================================================== */
 
   useEffect(() => {
-    const intervalId =
-      window.setInterval(() => {
-        const peerEntries =
-          Array.from(
-            peerConnectionsRef.current
-              .entries()
-          );
-
-        peerEntries.forEach(
-          ([
-            targetSocketId,
-            peerConnection,
-          ]) => {
-            if (
-              [
-                "closed",
-                "failed",
-              ].includes(
-                peerConnection
-                  .connectionState
-              )
-            ) {
-              disconnectPeer(
-                targetSocketId
-              );
-            }
-          }
-        );
-      }, 15000);
-
-    return () => {
-      window.clearInterval(
-        intervalId
+    const intervalId = window.setInterval(() => {
+      const entries = Array.from(
+        peerConnectionsRef.current.entries()
       );
-    };
-  }, [
-    peerConnectionsRef,
-    disconnectPeer,
-  ]);
+
+      entries.forEach(([id, pc]) => {
+        if (
+          ["closed", "failed"].includes(pc.connectionState)
+        ) {
+          disconnectPeer(id);
+        }
+      });
+    }, 15000);
+
+    return () => window.clearInterval(intervalId);
+  }, [peerConnectionsRef, disconnectPeer]);
 
   /* ========================================================
      UNMOUNT CLEANUP
@@ -2455,9 +1498,7 @@ useEffect(() => {
     mountedRef.current = true;
 
     return () => {
-      mountedRef.current =
-        false;
-
+      mountedRef.current = false;
       disconnectAllPeers();
     };
   }, [disconnectAllPeers]);
@@ -2466,89 +1507,63 @@ useEffect(() => {
      DERIVED DATA
   ======================================================== */
 
-  const peers =
-    useMemo(() => {
-      return Array.from(
-        peerConnectionsRef.current
-          .entries()
-      ).map(
-        ([
-          targetSocketId,
-          peerConnection,
-        ]) => ({
-          socketId:
-            targetSocketId,
-
-          peerConnection,
-
+  const peers = useMemo(
+    () =>
+      Array.from(peerConnectionsRef.current.entries()).map(
+        ([targetSocketId, pc]) => ({
+          socketId: targetSocketId,
+          peerConnection: pc,
           remoteStream:
-            remoteStreamsRef.current.get(
-              targetSocketId
-            ) || null,
-
-          state:
-            peerStates[
-              targetSocketId
-            ] || null,
-
+            remoteStreamsRef.current.get(targetSocketId) || null,
+          state: peerStates[targetSocketId] || null,
           metadata:
-            peerMetadataRef.current.get(
-              targetSocketId
-            ) || null,
+            peerMetadataRef.current.get(targetSocketId) || null,
         })
-      );
-    }, [
+      ),
+    [
       peerConnectionsRef,
       remoteStreamsRef,
       peerStates,
       peerVersion,
       remoteStreamVersion,
-    ]);
+    ]
+  );
 
-  const connectedPeers =
-    useMemo(() => {
-      return peers.filter(
+  const connectedPeers = useMemo(
+    () =>
+      peers.filter(
         ({ peerConnection }) =>
-          peerConnection
-            .connectionState ===
-            "connected"
-      );
-    }, [peers]);
+          peerConnection.connectionState === "connected"
+      ),
+    [peers]
+  );
 
-  const connectingPeers =
-    useMemo(() => {
-      return peers.filter(
-        ({ peerConnection }) =>
-          [
-            "new",
-            "connecting",
-          ].includes(
-            peerConnection
-              .connectionState
-          )
-      );
-    }, [peers]);
+  const connectingPeers = useMemo(
+    () =>
+      peers.filter(({ peerConnection }) =>
+        ["new", "connecting"].includes(
+          peerConnection.connectionState
+        )
+      ),
+    [peers]
+  );
 
-  const failedPeers =
-    useMemo(() => {
-      return peers.filter(
-        ({ peerConnection }) =>
-          [
-            "failed",
-            "disconnected",
-          ].includes(
-            peerConnection
-              .connectionState
-          )
-      );
-    }, [peers]);
+  const failedPeers = useMemo(
+    () =>
+      peers.filter(({ peerConnection }) =>
+        ["failed", "disconnected"].includes(
+          peerConnection.connectionState
+        )
+      ),
+    [peers]
+  );
 
   /* ========================================================
      RETURN
   ======================================================== */
 
   return {
-    rtcConfiguration,
+    rtcConfiguration: rtcConfig,
 
     webRTCError,
     clearWebRTCError,
@@ -2560,11 +1575,8 @@ useEffect(() => {
     connectingPeers,
     failedPeers,
 
-    peerCount:
-      peers.length,
-
-    connectedPeerCount:
-      connectedPeers.length,
+    peerCount: peers.length,
+    connectedPeerCount: connectedPeers.length,
 
     remoteStreamVersion,
 

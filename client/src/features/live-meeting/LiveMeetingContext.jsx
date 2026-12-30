@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useCallback,
@@ -57,8 +58,7 @@ import {
    CONTEXT
 ========================================================== */
 
-const LiveMeetingContext =
-  createContext(null);
+const LiveMeetingContext = createContext(null);
 
 /* ==========================================================
    INITIAL STATE
@@ -103,6 +103,11 @@ const createInitialState = ({
     handRaised: false,
   },
 
+  // Incremented whenever a local stream reference changes.
+  // Consumers can use these values in effect dependencies.
+  localStreamVersion: 0,
+  screenStreamVersion: 0,
+
   roomSettings:
     meeting?.liveRoom?.settings ||
     meeting?.liveRoomSettings ||
@@ -128,9 +133,7 @@ const createInitialState = ({
 ========================================================== */
 
 const getUserId = (value) => {
-  if (!value) {
-    return "";
-  }
+  if (!value) return "";
 
   if (typeof value === "string") {
     return value;
@@ -138,12 +141,15 @@ const getUserId = (value) => {
 
   return String(
     value?._id ||
-      value?.id ||
-      value?.userId ||
-      value?.user?._id ||
-      value?.user?.id ||
-      value?.user ||
-      ""
+    value?.id ||
+    value?.userId ||
+    value?.participantUserId ||
+    value?.user?._id ||
+    value?.user?.id ||
+    (typeof value?.user === "string"
+      ? value.user
+      : "") ||
+    ""
   );
 };
 
@@ -156,9 +162,7 @@ const getMember = (value) => {
 };
 
 const getUserName = (value) => {
-  if (!value) {
-    return "Unknown participant";
-  }
+  if (!value) return "Unknown participant";
 
   if (typeof value === "string") {
     return value;
@@ -217,9 +221,7 @@ const getParticipantRole = (
   const participantUserId =
     getUserId(participant);
 
-  const hostId = getUserId(
-    meeting?.host
-  );
+  const hostId = getUserId(meeting?.host);
 
   const coHostIds = (
     meeting?.coHosts || []
@@ -236,19 +238,11 @@ const getParticipantRole = (
     return "host";
   }
 
-  if (
-    coHostIds.includes(
-      participantUserId
-    )
-  ) {
+  if (coHostIds.includes(participantUserId)) {
     return "co_host";
   }
 
-  if (
-    moderatorIds.includes(
-      participantUserId
-    )
-  ) {
+  if (moderatorIds.includes(participantUserId)) {
     return "moderator";
   }
 
@@ -260,6 +254,68 @@ const getParticipantRole = (
 };
 
 /* ==========================================================
+   MEDIA NORMALIZATION
+========================================================== */
+
+const normalizeMedia = (
+  source = {},
+  existing = {}
+) => {
+  const media =
+    source?.media &&
+    typeof source.media === "object"
+      ? source.media
+      : {};
+
+  const existingMedia =
+    existing?.media &&
+    typeof existing.media === "object"
+      ? existing.media
+      : {};
+
+  const microphoneEnabled =
+    source?.microphoneEnabled ??
+    source?.microphone ??
+    media?.microphoneEnabled ??
+    media?.microphone ??
+    existing?.microphoneEnabled ??
+    existingMedia?.microphoneEnabled ??
+    existingMedia?.microphone ??
+    false;
+
+  const cameraEnabled =
+    source?.cameraEnabled ??
+    source?.camera ??
+    media?.cameraEnabled ??
+    media?.camera ??
+    existing?.cameraEnabled ??
+    existingMedia?.cameraEnabled ??
+    existingMedia?.camera ??
+    false;
+
+  const screenSharing =
+    source?.screenSharing ??
+    media?.screenSharing ??
+    existing?.screenSharing ??
+    existingMedia?.screenSharing ??
+    false;
+
+  const handRaised =
+    source?.handRaised ??
+    media?.handRaised ??
+    existing?.handRaised ??
+    existingMedia?.handRaised ??
+    false;
+
+  return {
+    microphoneEnabled: Boolean(microphoneEnabled),
+    cameraEnabled: Boolean(cameraEnabled),
+    screenSharing: Boolean(screenSharing),
+    handRaised: Boolean(handRaised),
+  };
+};
+
+/* ==========================================================
    PARTICIPANT NORMALIZATION
 ========================================================== */
 
@@ -268,9 +324,7 @@ const normalizeParticipant = (
   meeting,
   existingParticipant = null
 ) => {
-  if (!participant) {
-    return null;
-  }
+  if (!participant) return null;
 
   const source =
     participant?.participant ||
@@ -286,12 +340,15 @@ const normalizeParticipant = (
     getUserId(source) ||
     getUserId(user);
 
-  if (!userId) {
-    return null;
-  }
+  if (!userId) return null;
 
   const existing =
     existingParticipant || {};
+
+  const media = normalizeMedia(
+    source,
+    existing
+  );
 
   return {
     ...existing,
@@ -322,7 +379,9 @@ const normalizeParticipant = (
 
     name:
       source?.name ||
-      getUserName(source),
+      getUserName(source) ||
+      existing.name ||
+      "Unknown participant",
 
     email:
       source?.email ||
@@ -380,30 +439,14 @@ const normalizeParticipant = (
       existing.inWaitingRoom ??
       false,
 
-    microphoneEnabled:
-      source?.microphoneEnabled ??
-      source?.media
-        ?.microphoneEnabled ??
-      existing.microphoneEnabled ??
-      false,
+    ...media,
 
-    cameraEnabled:
-      source?.cameraEnabled ??
-      source?.media?.cameraEnabled ??
-      existing.cameraEnabled ??
-      false,
-
-    screenSharing:
-      source?.screenSharing ??
-      source?.media?.screenSharing ??
-      existing.screenSharing ??
-      false,
-
-    handRaised:
-      source?.handRaised ??
-      source?.media?.handRaised ??
-      existing.handRaised ??
-      false,
+    // Keep the nested media representation consistent too.
+    media: {
+      ...(existing.media || {}),
+      ...(source?.media || {}),
+      ...media,
+    },
 
     joinedAt:
       source?.joinedAt ||
@@ -411,15 +454,13 @@ const normalizeParticipant = (
       null,
 
     leftAt:
-      source?.leftAt ||
-      existing.leftAt ||
+      source?.leftAt ??
+      existing.leftAt ??
       null,
   };
 };
 
-const buildInitialParticipants = (
-  meeting
-) => {
+const buildInitialParticipants = (meeting) => {
   const participants = Array.isArray(
     meeting?.participants
   )
@@ -443,6 +484,112 @@ const buildInitialParticipants = (
     },
     {}
   );
+};
+
+/* ==========================================================
+   PRESENCE NORMALIZATION
+========================================================== */
+
+const getPresenceUserId = (entry) => {
+  return String(
+    entry?.userId ||
+    entry?.participantUserId ||
+    entry?.user?._id ||
+    entry?.user?.id ||
+    entry?.participant?.userId ||
+    entry?.participant?.user?._id ||
+    entry?.participant?._id ||
+    entry?._id ||
+    entry?.id ||
+    ""
+  );
+};
+
+const getPresenceParticipant = (entry) => {
+  return (
+    entry?.participant ||
+    entry?.user ||
+    entry
+  );
+};
+
+const normalizePresenceEntry = (
+  entry,
+  meeting,
+  existing
+) => {
+  const source =
+    getPresenceParticipant(entry);
+
+  const userId =
+    getPresenceUserId(entry);
+
+  const media = normalizeMedia(
+    {
+      ...source,
+      ...entry,
+      media: {
+        ...(source?.media || {}),
+        ...(entry?.media || {}),
+      },
+    },
+    existing
+  );
+
+  const normalized =
+    normalizeParticipant(
+      {
+        ...source,
+        ...entry,
+        userId,
+        ...media,
+        media,
+        connected: true,
+      },
+      meeting,
+      existing
+    );
+
+  if (!normalized) return null;
+
+  const socketIds = Array.from(
+    new Set([
+      ...(entry?.socketIds || []),
+      ...(source?.socketIds || []),
+      entry?.socketId,
+      source?.socketId,
+    ].filter(Boolean))
+  );
+
+  return {
+    ...normalized,
+
+    connected: true,
+
+    connectionCount:
+      entry?.connectionCount ??
+      source?.connectionCount ??
+      socketIds.length ??
+      1,
+
+    socketId:
+      entry?.socketId ||
+      source?.socketId ||
+      socketIds[0] ||
+      existing?.socketId ||
+      "",
+
+    socketIds,
+
+    ...media,
+
+    media: {
+      ...(existing?.media || {}),
+      ...(source?.media || {}),
+      ...(entry?.media || {}),
+      ...media,
+    },
+  };
 };
 
 /* ==========================================================
@@ -481,9 +628,7 @@ const liveMeetingReducer = (
           state.roomSettings,
 
         participants: {
-          ...buildInitialParticipants(
-            meeting
-          ),
+          ...buildInitialParticipants(meeting),
           ...state.participants,
         },
 
@@ -550,25 +695,20 @@ const liveMeetingReducer = (
         ...state,
         joining: false,
         isJoined:
-          !action.payload
-            ?.waitingRoomRequired,
+          !action.payload?.waitingRoomRequired,
         isWaiting: Boolean(
-          action.payload
-            ?.waitingRoomRequired
+          action.payload?.waitingRoomRequired
         ),
         isAdmitted:
-          !action.payload
-            ?.waitingRoomRequired,
+          !action.payload?.waitingRoomRequired,
         isRemoved: false,
         removalReason: "",
         joinStatus:
-          action.payload
-            ?.waitingRoomRequired
+          action.payload?.waitingRoomRequired
             ? "waiting"
             : "joined",
         latestNotice:
-          action.payload
-            ?.waitingRoomRequired
+          action.payload?.waitingRoomRequired
             ? "You are waiting for admission."
             : "You joined the meeting.",
       };
@@ -611,8 +751,7 @@ const liveMeetingReducer = (
         isAdmitted: false,
         joinStatus: "left",
         connectedUserIds: [],
-        latestNotice:
-          "You left the meeting.",
+        latestNotice: "You left the meeting.",
       };
 
     case "LEAVE_FAILURE":
@@ -647,14 +786,12 @@ const liveMeetingReducer = (
         ...state,
         meeting: {
           ...state.meeting,
-          ...(action.payload?.meeting ||
-            {}),
+          ...(action.payload?.meeting || {}),
           status: "live",
         },
         roomStatus: "live",
         starting: false,
-        latestNotice:
-          "The meeting has started.",
+        latestNotice: "The meeting has started.",
       };
 
     case "MEETING_ENDED":
@@ -662,8 +799,7 @@ const liveMeetingReducer = (
         ...state,
         meeting: {
           ...state.meeting,
-          ...(action.payload?.meeting ||
-            {}),
+          ...(action.payload?.meeting || {}),
           status: "completed",
         },
         roomStatus: "ended",
@@ -673,8 +809,7 @@ const liveMeetingReducer = (
         isAdmitted: false,
         joinStatus: "ended",
         connectedUserIds: [],
-        latestNotice:
-          "The meeting has ended.",
+        latestNotice: "The meeting has ended.",
       };
 
     case "START_MEETING_PENDING":
@@ -710,41 +845,39 @@ const liveMeetingReducer = (
       };
 
     case "UPSERT_PARTICIPANT": {
+      const incoming =
+        action.payload?.participant;
+
+      const userId = getUserId(incoming);
+
+      if (!userId) return state;
+
       const participant =
         normalizeParticipant(
-          action.payload.participant,
+          incoming,
           state.meeting,
-          state.participants[
-            getUserId(
-              action.payload.participant
-            )
-          ]
+          state.participants[userId]
         );
 
-      if (!participant?.userId) {
-        return state;
-      }
+      if (!participant) return state;
 
       return {
         ...state,
         participants: {
           ...state.participants,
-          [participant.userId]:
-            participant,
+          [participant.userId]: participant,
         },
       };
     }
 
     case "PARTICIPANT_JOINED": {
       const incoming =
-        action.payload.participant;
+        action.payload?.participant ||
+        action.payload;
 
-      const userId =
-        getUserId(incoming);
+      const userId = getUserId(incoming);
 
-      if (!userId) {
-        return state;
-      }
+      if (!userId) return state;
 
       const existing =
         state.participants[userId];
@@ -754,6 +887,12 @@ const liveMeetingReducer = (
           {
             ...incoming,
             connected: true,
+            connectionCount:
+              incoming?.connectionCount ??
+              Math.max(
+                1,
+                existing?.connectionCount || 0
+              ),
             joinedAt:
               incoming?.joinedAt ||
               new Date().toISOString(),
@@ -761,6 +900,8 @@ const liveMeetingReducer = (
           state.meeting,
           existing
         );
+
+      if (!participant) return state;
 
       return {
         ...state,
@@ -782,15 +923,32 @@ const liveMeetingReducer = (
 
     case "PARTICIPANT_LEFT": {
       const userId = String(
-        action.payload?.userId || ""
+        action.payload?.userId ||
+        action.payload?.participantUserId ||
+        getUserId(action.payload?.participant) ||
+        ""
       );
 
-      if (!userId) {
-        return state;
-      }
+      if (!userId) return state;
 
       const existing =
         state.participants[userId];
+
+      const socketId =
+        action.payload?.socketId ||
+        action.payload?.participant?.socketId ||
+        "";
+
+      const remainingSocketIds = (
+        existing?.socketIds || []
+      ).filter((id) => id !== socketId);
+
+      const connectionCount =
+        action.payload?.connectionCount ??
+        remainingSocketIds.length;
+
+      const stillConnected =
+        connectionCount > 0;
 
       return {
         ...state,
@@ -802,179 +960,134 @@ const liveMeetingReducer = (
             ? {
                 [userId]: {
                   ...existing,
-                  connected: false,
-                  connectionCount: 0,
-                  leftAt:
-                    new Date().toISOString(),
-                  socketId: "",
-                  socketIds: [],
+                  connected: stillConnected,
+                  connectionCount,
+                  leftAt: stillConnected
+                    ? existing.leftAt
+                    : new Date().toISOString(),
+                  socketId:
+                    remainingSocketIds[0] || "",
+                  socketIds: remainingSocketIds,
                 },
               }
             : {}),
         },
 
         connectedUserIds:
-          state.connectedUserIds.filter(
-            (id) => id !== userId
-          ),
+          stillConnected
+            ? state.connectedUserIds
+            : state.connectedUserIds.filter(
+                (id) => id !== userId
+              ),
       };
     }
 
     case "PRESENCE_UPDATED": {
-      const presence =
-        Array.isArray(
-          action.payload?.participants
-        )
-          ? action.payload.participants
+      const payload =
+        action.payload?.data ||
+        action.payload ||
+        {};
+
+      const presence = Array.isArray(
+        payload?.participants
+      )
+        ? payload.participants
+        : Array.isArray(payload)
+          ? payload
           : [];
 
-      const connectedIds =
-        presence
-          .map((item) =>
-            String(item.userId || "")
-          )
-          .filter(Boolean);
+      const presenceByUserId = new Map();
+
+      presence.forEach((entry) => {
+        const userId =
+          getPresenceUserId(entry);
+
+        if (!userId) return;
+
+        presenceByUserId.set(
+          userId,
+          entry
+        );
+      });
 
       const participants = {
         ...state.participants,
       };
 
+      // Update existing participant records.
       Object.keys(participants).forEach(
         (userId) => {
-          const presenceEntry =
-            presence.find(
-              (item) =>
-                String(item.userId) ===
-                userId
+          const entry =
+            presenceByUserId.get(userId);
+
+          const existing =
+            participants[userId];
+
+          if (!entry) {
+            participants[userId] = {
+              ...existing,
+              connected: false,
+              connectionCount: 0,
+              socketId: "",
+              socketIds: [],
+            };
+
+            return;
+          }
+
+          const normalized =
+            normalizePresenceEntry(
+              entry,
+              state.meeting,
+              existing
             );
-          presence.forEach(
-  (presenceEntry) => {
-    const userId =
-      String(
-        presenceEntry?.userId ||
-        ""
+
+          if (normalized) {
+            participants[userId] =
+              normalized;
+          }
+        }
       );
 
-    if (
-      !userId ||
-      participants[userId]
-    ) {
-      return;
-    }
+      // Add participants discovered in presence.
+      presenceByUserId.forEach(
+        (entry, userId) => {
+          if (participants[userId]) return;
 
-    participants[userId] =
-      normalizeParticipant(
-        {
-          userId,
+          const normalized =
+            normalizePresenceEntry(
+              entry,
+              state.meeting,
+              null
+            );
 
-          socketId:
-            presenceEntry
-              ?.socketId ||
-            "",
-
-          socketIds:
-            presenceEntry
-              ?.socketIds ||
-            [],
-
-          connected: true,
-
-          connectionCount:
-            presenceEntry
-              ?.connectionCount ||
-            1,
-        },
-
-        state.meeting
-      );
-  }
-);
-
-          participants[userId] = {
-  ...participants[userId],
-
-  connected:
-    Boolean(presenceEntry),
-
-  connectionCount:
-    presenceEntry
-      ?.connectionCount || 0,
-
-  socketId:
-    presenceEntry
-      ?.socketId ||
-    participants[userId]
-      ?.socketId ||
-    "",
-
-  socketIds:
-    Array.isArray(
-      presenceEntry?.socketIds
-    )
-      ? presenceEntry.socketIds
-      : participants[userId]
-          ?.socketIds ||
-        [],
-};
+          if (normalized) {
+            participants[userId] =
+              normalized;
+          }
         }
       );
 
       return {
         ...state,
         participants,
+
         connectedUserIds:
-          connectedIds,
+          Array.from(
+            presenceByUserId.keys()
+          ),
       };
     }
 
     case "PARTICIPANT_WAITING": {
-      const participant =
-        normalizeParticipant(
-          {
-            ...action.payload
-              .participant,
-            inWaitingRoom: true,
-          },
-          state.meeting
-        );
+      const incoming =
+        action.payload?.participant ||
+        action.payload;
 
-      if (!participant?.userId) {
-        return state;
-      }
+      const userId =
+        getUserId(incoming);
 
-      return {
-        ...state,
-
-        waitingParticipants: {
-          ...state.waitingParticipants,
-          [participant.userId]:
-            participant,
-        },
-      };
-    }
-
-    case "PARTICIPANT_ADMITTED": {
-      const userId = String(
-        action.payload
-          ?.participantUserId ||
-          getUserId(
-            action.payload
-              ?.participant
-          ) ||
-          ""
-      );
-
-      if (!userId) {
-        return state;
-      }
-
-      const waitingParticipants = {
-        ...state.waitingParticipants,
-      };
-
-      delete waitingParticipants[
-        userId
-      ];
+      if (!userId) return state;
 
       const existing =
         state.participants[userId];
@@ -982,8 +1095,54 @@ const liveMeetingReducer = (
       const participant =
         normalizeParticipant(
           {
-            ...(action.payload
-              ?.participant ||
+            ...incoming,
+            userId,
+            inWaitingRoom: true,
+            admitted: false,
+          },
+          state.meeting,
+          existing
+        );
+
+      if (!participant) return state;
+
+      return {
+        ...state,
+
+        participants: {
+          ...state.participants,
+          [userId]: participant,
+        },
+
+        waitingParticipants: {
+          ...state.waitingParticipants,
+          [userId]: participant,
+        },
+      };
+    }
+
+    case "PARTICIPANT_ADMITTED": {
+      const userId = String(
+        action.payload?.participantUserId ||
+        getUserId(action.payload?.participant) ||
+        ""
+      );
+
+      if (!userId) return state;
+
+      const waitingParticipants = {
+        ...state.waitingParticipants,
+      };
+
+      delete waitingParticipants[userId];
+
+      const existing =
+        state.participants[userId];
+
+      const participant =
+        normalizeParticipant(
+          {
+            ...(action.payload?.participant ||
               existing ||
               {}),
             userId,
@@ -994,6 +1153,8 @@ const liveMeetingReducer = (
           state.meeting,
           existing
         );
+
+      if (!participant) return state;
 
       return {
         ...state,
@@ -1017,13 +1178,13 @@ const liveMeetingReducer = (
 
     case "PARTICIPANT_REMOVED": {
       const userId = String(
-        action.payload
-          ?.participantUserId || ""
+        action.payload?.participantUserId ||
+        action.payload?.userId ||
+        getUserId(action.payload?.participant) ||
+        ""
       );
 
-      if (!userId) {
-        return state;
-      }
+      if (!userId) return state;
 
       const participants = {
         ...state.participants,
@@ -1034,9 +1195,7 @@ const liveMeetingReducer = (
       };
 
       delete participants[userId];
-      delete waitingParticipants[
-        userId
-      ];
+      delete waitingParticipants[userId];
 
       return {
         ...state,
@@ -1051,25 +1210,41 @@ const liveMeetingReducer = (
     }
 
     case "MEDIA_UPDATED": {
+      const payload =
+        action.payload?.data ||
+        action.payload ||
+        {};
+
       const userId = String(
-        action.payload
-          ?.participantUserId ||
-          action.payload?.userId ||
-          ""
+        payload?.participantUserId ||
+        payload?.userId ||
+        getUserId(payload?.participant) ||
+        ""
       );
 
-      if (!userId) {
-        return state;
-      }
+      if (!userId) return state;
 
       const existing =
         state.participants[userId] ||
         normalizeParticipant(
-          {
-            userId,
-          },
+          { userId },
           state.meeting
         );
+
+      const incomingMedia = {
+        ...(payload?.participant?.media || {}),
+        ...(payload?.media || {}),
+        ...payload,
+      };
+
+      const media = normalizeMedia(
+        {
+          ...payload?.participant,
+          ...payload,
+          media: incomingMedia,
+        },
+        existing
+      );
 
       return {
         ...state,
@@ -1079,8 +1254,13 @@ const liveMeetingReducer = (
 
           [userId]: {
             ...existing,
-            ...(action.payload?.media ||
-              {}),
+            ...media,
+
+            media: {
+              ...(existing?.media || {}),
+              ...incomingMedia,
+              ...media,
+            },
           },
         },
       };
@@ -1088,21 +1268,23 @@ const liveMeetingReducer = (
 
     case "HAND_UPDATED": {
       const userId = String(
-        action.payload?.userId || ""
+        action.payload?.userId ||
+        action.payload?.participantUserId ||
+        ""
       );
 
-      if (!userId) {
-        return state;
-      }
+      if (!userId) return state;
 
       const existing =
         state.participants[userId] ||
         normalizeParticipant(
-          {
-            userId,
-          },
+          { userId },
           state.meeting
         );
+
+      const handRaised = Boolean(
+        action.payload?.handRaised
+      );
 
       return {
         ...state,
@@ -1112,10 +1294,11 @@ const liveMeetingReducer = (
 
           [userId]: {
             ...existing,
-            handRaised: Boolean(
-              action.payload
-                ?.handRaised
-            ),
+            handRaised,
+            media: {
+              ...(existing?.media || {}),
+              handRaised,
+            },
           },
         },
       };
@@ -1131,56 +1314,89 @@ const liveMeetingReducer = (
         },
       };
 
-    case "SCREEN_SHARE_UPDATED":
+    case "LOCAL_STREAM_UPDATED":
+      return {
+        ...state,
+        localStreamVersion:
+          state.localStreamVersion + 1,
+      };
+
+    case "SCREEN_STREAM_UPDATED":
+      return {
+        ...state,
+        screenStreamVersion:
+          state.screenStreamVersion + 1,
+      };
+
+    case "SCREEN_SHARE_UPDATED": {
+      const userId = String(
+        action.payload?.userId ||
+        action.payload?.participantUserId ||
+        ""
+      );
+
+      const screenSharing = Boolean(
+        action.payload?.screenSharing
+      );
+
+      const existing =
+        state.participants[userId];
+
       return {
         ...state,
 
-        activeScreenSharer:
-          action.payload
-            ?.screenSharing
+        participants:
+          userId && existing
             ? {
-                userId:
-                  action.payload
-                    ?.userId,
-                socketId:
-                  action.payload
-                    ?.socketId,
+                ...state.participants,
+                [userId]: {
+                  ...existing,
+                  screenSharing,
+                  media: {
+                    ...(existing.media || {}),
+                    screenSharing,
+                  },
+                },
               }
-            : state
-                  .activeScreenSharer
-                  ?.userId ===
-                action.payload?.userId
+            : state.participants,
+
+        activeScreenSharer:
+          screenSharing
+            ? {
+                userId,
+                socketId:
+                  action.payload?.socketId ||
+                  "",
+              }
+            : state.activeScreenSharer?.userId === userId
               ? null
               : state.activeScreenSharer,
       };
+    }
 
     case "CHAT_MESSAGE_RECEIVED": {
-     const message = action.payload;
+      const message = action.payload;
 
-const messageId =
-    message?.messageId ||
-    message?._id ||
-    message?.id ||
-    message?.clientId;
+      const messageId =
+        message?.messageId ||
+        message?._id ||
+        message?.id ||
+        message?.clientId;
 
-if (!messageId) {
-    return state;
-}
+      if (!messageId) return state;
 
-const alreadyExists =
-    state.chatMessages.some(item => {
-        const existingId =
+      const alreadyExists =
+        state.chatMessages.some((item) => {
+          const existingId =
             item?.messageId ||
             item?._id ||
             item?.id ||
             item?.clientId;
 
-        return existingId === messageId;
-    });
+          return existingId === messageId;
+        });
 
-      if (alreadyExists) {
-        return state;
-      }
+      if (alreadyExists) return state;
 
       return {
         ...state,
@@ -1197,17 +1413,13 @@ const alreadyExists =
         action.payload?.userId || ""
       );
 
-      if (!userId) {
-        return state;
-      }
+      if (!userId) return state;
 
       const typingUsers = {
         ...state.typingUsers,
       };
 
-      if (
-        action.payload?.isTyping
-      ) {
+      if (action.payload?.isTyping) {
         typingUsers[userId] = {
           ...action.payload,
           updatedAt: Date.now(),
@@ -1227,8 +1439,7 @@ const alreadyExists =
         ...state,
 
         roomSettings:
-          action.payload?.liveRoom
-            ?.settings ||
+          action.payload?.liveRoom?.settings ||
           action.payload?.liveRoom ||
           action.payload?.settings ||
           state.roomSettings,
@@ -1236,10 +1447,8 @@ const alreadyExists =
         meeting: {
           ...state.meeting,
           liveRoom:
-            action.payload
-              ?.liveRoom ||
-            state.meeting
-              ?.liveRoom,
+            action.payload?.liveRoom ||
+            state.meeting?.liveRoom,
         },
       };
 
@@ -1274,8 +1483,7 @@ const alreadyExists =
 
     case "RESET_ROOM":
       return createInitialState({
-        meetingId:
-          state.meetingId,
+        meetingId: state.meetingId,
         meeting: state.meeting,
       });
 
@@ -1295,27 +1503,23 @@ const LiveMeetingProvider = ({
   authToken = "",
   children,
 }) => {
-  const [state, dispatch] =
-    useReducer(
-      liveMeetingReducer,
-      {
-        meetingId,
-        meeting,
-      },
-      createInitialState
-    );
+  const [state, dispatch] = useReducer(
+    liveMeetingReducer,
+    {
+      meetingId,
+      meeting,
+    },
+    createInitialState
+  );
 
   /*
-   * MediaStream and RTCPeerConnection objects should
-   * not be placed in reducer state because they are
-   * mutable browser objects.
+   * MediaStream and RTCPeerConnection objects remain in refs.
+   * They are mutable browser objects and should not be stored
+   * inside reducer state.
    */
 
-  const localStreamRef =
-    useRef(null);
-
-  const screenStreamRef =
-    useRef(null);
+  const localStreamRef = useRef(null);
+  const screenStreamRef = useRef(null);
 
   const peerConnectionsRef =
     useRef(new Map());
@@ -1333,13 +1537,12 @@ const LiveMeetingProvider = ({
     useRef(false);
 
   const mountedRef =
-    useRef(true);
+    useRef(false);
 
-  const currentUserId =
-    useMemo(
-      () => getUserId(currentUser),
-      [currentUser]
-    );
+  const currentUserId = useMemo(
+    () => getUserId(currentUser),
+    [currentUser]
+  );
 
   /* ========================================================
      INITIALIZE MEETING STATE
@@ -1348,50 +1551,43 @@ const LiveMeetingProvider = ({
   useEffect(() => {
     dispatch({
       type: "INITIALIZE",
-
       payload: {
         meetingId,
         meeting,
       },
     });
-  }, [
-    meetingId,
-    meeting,
-  ]);
+  }, [meetingId, meeting]);
 
   /* ========================================================
      PEER CONNECTION HELPERS
   ======================================================== */
 
-  const getPeerConnection =
-    useCallback(
-      (socketId) => {
-        return (
-          peerConnectionsRef.current.get(
-            socketId
-          ) || null
-        );
-      },
-      []
-    );
+  const getPeerConnection = useCallback(
+    (socketId) => {
+      return (
+        peerConnectionsRef.current.get(socketId) ||
+        null
+      );
+    },
+    []
+  );
 
-  const setPeerConnection =
-    useCallback(
-      (
+  const setPeerConnection = useCallback(
+    (socketId, peerConnection) => {
+      if (!socketId || !peerConnection) return;
+
+      peerConnectionsRef.current.set(
         socketId,
         peerConnection
-      ) => {
-        peerConnectionsRef.current.set(
-          socketId,
-          peerConnection
-        );
-      },
-      []
-    );
+      );
+    },
+    []
+  );
 
-  const removePeerConnection =
-  useCallback(
+  const removePeerConnection = useCallback(
     (socketId) => {
+      if (!socketId) return;
+
       const peerConnection =
         peerConnectionsRef.current.get(socketId);
 
@@ -1417,246 +1613,212 @@ const LiveMeetingProvider = ({
     []
   );
 
-  const closeAllPeerConnections =
-    useCallback(() => {
-      Array.from(
-        peerConnectionsRef.current.keys()
-      ).forEach(
-        removePeerConnection
-      );
+  const closeAllPeerConnections = useCallback(() => {
+    Array.from(
+      peerConnectionsRef.current.keys()
+    ).forEach(removePeerConnection);
 
-      peerConnectionsRef.current.clear();
-      remoteStreamsRef.current.clear();
-      pendingIceCandidatesRef.current.clear();
-    }, [removePeerConnection]);
+    peerConnectionsRef.current.clear();
+    remoteStreamsRef.current.clear();
+    pendingIceCandidatesRef.current.clear();
+  }, [removePeerConnection]);
 
   /* ========================================================
      LOCAL STREAM HELPERS
   ======================================================== */
 
-  const setLocalStream =
-    useCallback((stream) => {
-      localStreamRef.current =
-        stream;
-    }, []);
+  const setLocalStream = useCallback((stream) => {
+    if (localStreamRef.current === stream) return;
 
-  const stopLocalStream =
-    useCallback(() => {
-      localStreamRef.current
-        ?.getTracks()
-        .forEach((track) => {
-          track.stop();
-        });
+    localStreamRef.current = stream;
 
-      localStreamRef.current =
-        null;
+    dispatch({
+      type: "LOCAL_STREAM_UPDATED",
+    });
+  }, []);
 
-      dispatch({
-        type: "LOCAL_MEDIA_UPDATED",
-
-        payload: {
-          microphoneEnabled:
-            false,
-          cameraEnabled: false,
-        },
+  const stopLocalStream = useCallback(() => {
+    localStreamRef.current
+      ?.getTracks()
+      .forEach((track) => {
+        track.stop();
       });
-    }, []);
 
-  const setScreenStream =
-    useCallback((stream) => {
-      screenStreamRef.current =
-        stream;
-    }, []);
+    localStreamRef.current = null;
 
-  const stopScreenStream =
-    useCallback(() => {
-      screenStreamRef.current
-        ?.getTracks()
-        .forEach((track) => {
-          track.stop();
-        });
+    dispatch({
+      type: "LOCAL_STREAM_UPDATED",
+    });
 
-      screenStreamRef.current =
-        null;
+    dispatch({
+      type: "LOCAL_MEDIA_UPDATED",
+      payload: {
+        microphoneEnabled: false,
+        cameraEnabled: false,
+      },
+    });
+  }, []);
 
-      dispatch({
-        type: "LOCAL_MEDIA_UPDATED",
+  const setScreenStream = useCallback((stream) => {
+    if (screenStreamRef.current === stream) return;
 
-        payload: {
-          screenSharing: false,
-        },
+    screenStreamRef.current = stream;
+
+    dispatch({
+      type: "SCREEN_STREAM_UPDATED",
+    });
+  }, []);
+
+  const stopScreenStream = useCallback(() => {
+    screenStreamRef.current
+      ?.getTracks()
+      .forEach((track) => {
+        track.stop();
       });
-    }, []);
 
-  const setRemoteStream =
-    useCallback(
-      (socketId, stream) => {
+    screenStreamRef.current = null;
+
+    dispatch({
+      type: "SCREEN_STREAM_UPDATED",
+    });
+
+    dispatch({
+      type: "LOCAL_MEDIA_UPDATED",
+      payload: {
+        screenSharing: false,
+      },
+    });
+  }, []);
+
+  const setRemoteStream = useCallback(
+    (socketId, stream) => {
+      if (!socketId) return;
+
+      if (stream) {
         remoteStreamsRef.current.set(
           socketId,
           stream
         );
-      },
-      []
-    );
-
-  const getRemoteStream =
-    useCallback((socketId) => {
-      return (
-        remoteStreamsRef.current.get(
+      } else {
+        remoteStreamsRef.current.delete(
           socketId
-        ) || null
+        );
+      }
+    },
+    []
+  );
+
+  const getRemoteStream = useCallback(
+    (socketId) => {
+      return (
+        remoteStreamsRef.current.get(socketId) ||
+        null
       );
-    }, []);
+    },
+    []
+  );
 
   /* ========================================================
-   SOCKET CONNECTION
-======================================================== */
+     SOCKET CONNECTION AND EVENT LISTENERS
+  ======================================================== */
 
-useEffect(() => {
-  mountedRef.current = true;
+  useEffect(() => {
+    mountedRef.current = true;
 
-  if (!meetingId) {
+    if (!meetingId) {
+      dispatch({
+        type: "ERROR",
+        payload: "Meeting ID is required.",
+      });
+
+      return undefined;
+    }
+
     dispatch({
-      type: "ERROR",
-      payload:
-        "Meeting ID is required.",
+      type: "SOCKET_CONNECTING",
     });
 
-    return undefined;
-  }
+    const cleanupFunctions = [];
 
-  dispatch({
-    type: "SOCKET_CONNECTING",
-  });
+    cleanupFunctions.push(
+      onSocketConnected(() => {
+        if (!mountedRef.current) return;
 
-  /*
-   * Register listeners before connecting.
-   * This prevents fast localhost connections from
-   * emitting events before React starts listening.
-   */
-
-  const cleanupFunctions = [];
-
-  cleanupFunctions.push(
-    onSocketConnected(() => {
-      if (!mountedRef.current) {
-        return;
-      }
-
-      const activeSocket =
-        getSocket();
-
-      dispatch({
-        type: "SOCKET_CONNECTED",
-
-        payload: {
-          socketId:
-            activeSocket?.id ||
-            "",
-        },
-      });
-    })
-  );
-
-  cleanupFunctions.push(
-    onSocketAuthenticated(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+        const activeSocket = getSocket();
 
         dispatch({
-          type:
-            "SOCKET_AUTHENTICATED",
-
-          payload:
-            payload?.data ||
-            payload,
-        });
-      }
-    )
-  );
-
-  cleanupFunctions.push(
-    onSocketDisconnected(
-      (reason) => {
-        if (!mountedRef.current) {
-          return;
-        }
-
-        dispatch({
-          type:
-            "SOCKET_DISCONNECTED",
-
+          type: "SOCKET_CONNECTED",
           payload: {
-            reason,
+            socketId: activeSocket?.id || "",
           },
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onSocketConnectError(
-      (error) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onSocketAuthenticated((payload) => {
+        if (!mountedRef.current) return;
+
+        dispatch({
+          type: "SOCKET_AUTHENTICATED",
+          payload: payload?.data || payload,
+        });
+      })
+    );
+
+    cleanupFunctions.push(
+      onSocketDisconnected((reason) => {
+        if (!mountedRef.current) return;
+
+        dispatch({
+          type: "SOCKET_DISCONNECTED",
+          payload: { reason },
+        });
+      })
+    );
+
+    cleanupFunctions.push(
+      onSocketConnectError((error) => {
+        if (!mountedRef.current) return;
 
         dispatch({
           type: "SOCKET_ERROR",
-
           payload: {
             message:
               error?.message ||
               "Socket connection failed.",
           },
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onMeetingError(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onMeetingError((payload) => {
+        if (!mountedRef.current) return;
 
         dispatch({
           type: "ERROR",
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onMeetingStarted(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onMeetingStarted((payload) => {
+        if (!mountedRef.current) return;
 
         dispatch({
-          type:
-            "MEETING_STARTED",
-
+          type: "MEETING_STARTED",
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onMeetingEnded(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onMeetingEnded((payload) => {
+        if (!mountedRef.current) return;
 
-        joinedMeetingRef.current =
-          false;
+        joinedMeetingRef.current = false;
 
         closeAllPeerConnections();
         stopScreenStream();
@@ -1664,37 +1826,27 @@ useEffect(() => {
 
         dispatch({
           type: "MEETING_ENDED",
-
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onMeetingAdmitted(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onMeetingAdmitted((payload) => {
+        if (!mountedRef.current) return;
 
         dispatch({
           type: "ADMITTED",
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onMeetingRemoved(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onMeetingRemoved((payload) => {
+        if (!mountedRef.current) return;
 
-        joinedMeetingRef.current =
-          false;
+        joinedMeetingRef.current = false;
 
         closeAllPeerConnections();
         stopScreenStream();
@@ -1704,739 +1856,575 @@ useEffect(() => {
           type: "REMOVED",
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onParticipantJoined(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onParticipantJoined((payload) => {
+        if (!mountedRef.current) return;
 
         dispatch({
-          type:
-            "PARTICIPANT_JOINED",
-
+          type: "PARTICIPANT_JOINED",
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onParticipantLeft(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onParticipantLeft((payload) => {
+        if (!mountedRef.current) return;
 
         const socketId =
-          payload?.participant
-            ?.socketId;
+          payload?.socketId ||
+          payload?.participant?.socketId;
 
         if (socketId) {
-          removePeerConnection(
-            socketId
-          );
+          removePeerConnection(socketId);
         }
 
         dispatch({
-          type:
-            "PARTICIPANT_LEFT",
-
-          payload,
+          type: "PARTICIPANT_LEFT",
+          payload: {
+            ...payload,
+            userId:
+              payload?.userId ||
+              payload?.participantUserId ||
+              getUserId(payload?.participant),
+          },
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onParticipantDisconnected(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onParticipantDisconnected((payload) => {
+        if (!mountedRef.current) return;
 
         if (payload?.socketId) {
-          removePeerConnection(
-            payload.socketId
-          );
+          removePeerConnection(payload.socketId);
         }
 
         dispatch({
-          type:
-            "PARTICIPANT_LEFT",
-
-          payload,
+          type: "PARTICIPANT_LEFT",
+          payload: {
+            ...payload,
+            userId:
+              payload?.userId ||
+              payload?.participantUserId ||
+              getUserId(payload?.participant),
+          },
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onParticipantWaiting(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onParticipantWaiting((payload) => {
+        if (!mountedRef.current) return;
 
         dispatch({
-          type:
-            "PARTICIPANT_WAITING",
-
+          type: "PARTICIPANT_WAITING",
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onParticipantAdmitted(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onParticipantAdmitted((payload) => {
+        if (!mountedRef.current) return;
 
         dispatch({
-          type:
-            "PARTICIPANT_ADMITTED",
-
+          type: "PARTICIPANT_ADMITTED",
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onParticipantRemoved(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onParticipantRemoved((payload) => {
+        if (!mountedRef.current) return;
 
         dispatch({
-          type:
-            "PARTICIPANT_REMOVED",
-
+          type: "PARTICIPANT_REMOVED",
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onParticipantMediaUpdated(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onParticipantMediaUpdated((payload) => {
+        if (!mountedRef.current) return;
 
         dispatch({
           type: "MEDIA_UPDATED",
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onMeetingHandUpdated(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onMeetingHandUpdated((payload) => {
+        if (!mountedRef.current) return;
 
         dispatch({
           type: "HAND_UPDATED",
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onMeetingPresence(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onMeetingPresence((payload) => {
+        if (!mountedRef.current) return;
 
         dispatch({
-          type:
-            "PRESENCE_UPDATED",
-
+          type: "PRESENCE_UPDATED",
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onMeetingChatMessage(
-      (message) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onMeetingChatMessage((message) => {
+        if (!mountedRef.current) return;
 
         dispatch({
-          type:
-            "CHAT_MESSAGE_RECEIVED",
-
+          type: "CHAT_MESSAGE_RECEIVED",
           payload: message,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onMeetingTyping(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onMeetingTyping((payload) => {
+        if (!mountedRef.current) return;
 
         dispatch({
           type: "TYPING_UPDATED",
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onRoomSettingsUpdated(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onRoomSettingsUpdated((payload) => {
+        if (!mountedRef.current) return;
 
         dispatch({
-          type:
-            "ROOM_SETTINGS_UPDATED",
-
+          type: "ROOM_SETTINGS_UPDATED",
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  cleanupFunctions.push(
-    onScreenShareStatus(
-      (payload) => {
-        if (!mountedRef.current) {
-          return;
-        }
+    cleanupFunctions.push(
+      onScreenShareStatus((payload) => {
+        if (!mountedRef.current) return;
 
         dispatch({
-          type:
-            "SCREEN_SHARE_UPDATED",
-
+          type: "SCREEN_SHARE_UPDATED",
           payload,
         });
-      }
-    )
-  );
+      })
+    );
 
-  /*
-   * Connect only after all listeners are registered.
-   */
+    let activeSocket;
 
-  let activeSocket;
-
-  try {
-    activeSocket =
-      connectSocket(
+    try {
+      activeSocket = connectSocket(
         authToken || undefined
       );
 
-    /*
-     * If the global socket was already connected before this
-     * provider mounted, the "connect" event will not fire again.
-     */
-
-    if (activeSocket.connected) {
+      if (activeSocket?.connected) {
+        dispatch({
+          type: "SOCKET_CONNECTED",
+          payload: {
+            socketId: activeSocket.id || "",
+          },
+        });
+      }
+    } catch (error) {
       dispatch({
-        type: "SOCKET_CONNECTED",
-
+        type: "SOCKET_ERROR",
         payload: {
-          socketId:
-            activeSocket.id ||
-            "",
+          message:
+            error?.message ||
+            "Unable to connect to the meeting socket.",
         },
       });
-    }
-  } catch (error) {
-    dispatch({
-      type: "SOCKET_ERROR",
 
-      payload: {
-        message:
-          error?.message ||
-          "Unable to connect to the meeting socket.",
-      },
-    });
-
-    cleanupFunctions.forEach(
-      (cleanup) => {
-        if (
-          typeof cleanup ===
-          "function"
-        ) {
+      cleanupFunctions.forEach((cleanup) => {
+        if (typeof cleanup === "function") {
           cleanup();
         }
-      }
-    );
+      });
 
-    return undefined;
-  }
-
-  /*
-   * WebRTC events are received here and exposed through
-   * separate subscription helpers.
-   */
-
-  return () => {
-    mountedRef.current = false;
-
-    cleanupFunctions.forEach(
-      (cleanup) => {
-        if (
-          typeof cleanup ===
-          "function"
-        ) {
-          cleanup();
-        }
-      }
-    );
-
-    if (
-      typingTimeoutRef.current
-    ) {
-      window.clearTimeout(
-        typingTimeoutRef.current
-      );
+      return undefined;
     }
 
-    closeAllPeerConnections();
-    stopScreenStream();
-    stopLocalStream();
+    return () => {
+      mountedRef.current = false;
 
-    /*
-     * Do not automatically disconnect the global socket because
-     * another part of the application may still be using it.
-     */
-  };
-}, [
-  authToken,
-  meetingId,
-  closeAllPeerConnections,
-  removePeerConnection,
-  stopLocalStream,
-  stopScreenStream,
-]);
+      cleanupFunctions.forEach((cleanup) => {
+        if (typeof cleanup === "function") {
+          cleanup();
+        }
+      });
+
+      if (typingTimeoutRef.current) {
+        window.clearTimeout(
+          typingTimeoutRef.current
+        );
+
+        typingTimeoutRef.current = null;
+      }
+
+      closeAllPeerConnections();
+      stopScreenStream();
+      stopLocalStream();
+
+      // Keep the global socket alive for other app features.
+    };
+  }, [
+    authToken,
+    meetingId,
+    closeAllPeerConnections,
+    removePeerConnection,
+    stopLocalStream,
+    stopScreenStream,
+  ]);
 
   /* ========================================================
      JOIN AND LEAVE
   ======================================================== */
 
-  const joinRoom =
-    useCallback(async () => {
-      if (!meetingId) {
-        return {
-          success: false,
-          message:
-            "Meeting ID is required.",
-        };
-      }
+  const joinRoom = useCallback(async () => {
+    if (!meetingId) {
+      return {
+        success: false,
+        message: "Meeting ID is required.",
+      };
+    }
 
-      if (
-        joinedMeetingRef.current
-      ) {
-        return {
-          success: true,
-          message:
-            "Already joined.",
-        };
-      }
+    if (joinedMeetingRef.current) {
+      return {
+        success: true,
+        message: "Already joined.",
+      };
+    }
 
-      dispatch({
-        type: "JOIN_START",
-      });
+    dispatch({
+      type: "JOIN_START",
+    });
 
-      try {
-        const response =
-          await joinSocketMeeting(
-            meetingId
-          );
+    try {
+      const response =
+        await joinSocketMeeting(meetingId);
 
-        const data =
-          response?.data || {};
+      const data = response?.data || {};
 
-        joinedMeetingRef.current =
-          true;
-
-        dispatch({
-          type: "JOIN_SUCCESS",
-          payload: data,
-        });
-
-        if (data?.participant) {
-          dispatch({
-            type:
-              "UPSERT_PARTICIPANT",
-
-            payload: {
-              participant:
-                data.participant,
-            },
-          });
-        }
-
-        return response;
-      } catch (error) {
-        dispatch({
-          type: "JOIN_FAILURE",
-
-          payload: {
-            message:
-              error.message ||
-              "Unable to join meeting.",
-          },
-        });
-
-        throw error;
-      }
-    }, [meetingId]);
-
-  const leaveRoom =
-    useCallback(async () => {
-      if (!meetingId) {
-        return;
-      }
+      joinedMeetingRef.current = true;
 
       dispatch({
-        type: "LEAVE_START",
+        type: "JOIN_SUCCESS",
+        payload: data,
       });
 
-      try {
-        const response =
-          await leaveSocketMeeting(
-            meetingId
-          );
-
-        joinedMeetingRef.current =
-          false;
-
-        closeAllPeerConnections();
-        stopScreenStream();
-        stopLocalStream();
-
+      if (data?.participant) {
         dispatch({
-          type: "LEAVE_SUCCESS",
-        });
-
-        return response;
-      } catch (error) {
-        dispatch({
-          type: "LEAVE_FAILURE",
-
+          type: "UPSERT_PARTICIPANT",
           payload: {
-            message:
-              error.message ||
-              "Unable to leave meeting.",
+            participant: data.participant,
           },
         });
-
-        throw error;
       }
-    }, [
-      meetingId,
-      closeAllPeerConnections,
-      stopLocalStream,
-      stopScreenStream,
-    ]);
+
+      return response;
+    } catch (error) {
+      dispatch({
+        type: "JOIN_FAILURE",
+        payload: {
+          message:
+            error?.message ||
+            "Unable to join meeting.",
+        },
+      });
+
+      throw error;
+    }
+  }, [meetingId]);
+
+  const leaveRoom = useCallback(async () => {
+    if (!meetingId) return;
+
+    dispatch({
+      type: "LEAVE_START",
+    });
+
+    try {
+      const response =
+        await leaveSocketMeeting(meetingId);
+
+      joinedMeetingRef.current = false;
+
+      closeAllPeerConnections();
+      stopScreenStream();
+      stopLocalStream();
+
+      dispatch({
+        type: "LEAVE_SUCCESS",
+      });
+
+      return response;
+    } catch (error) {
+      dispatch({
+        type: "LEAVE_FAILURE",
+        payload: {
+          message:
+            error?.message ||
+            "Unable to leave meeting.",
+        },
+      });
+
+      throw error;
+    }
+  }, [
+    meetingId,
+    closeAllPeerConnections,
+    stopLocalStream,
+    stopScreenStream,
+  ]);
 
   /* ========================================================
      PRESENCE
   ======================================================== */
 
-  const refreshPresence =
-    useCallback(async () => {
-      if (!meetingId) {
-        return null;
-      }
+  const refreshPresence = useCallback(async () => {
+    if (!meetingId) return null;
 
-      try {
-        const response =
-          await getMeetingPresence(
-            meetingId
-          );
+    try {
+      const response =
+        await getMeetingPresence(meetingId);
 
-        dispatch({
-          type: "PRESENCE_UPDATED",
+      dispatch({
+        type: "PRESENCE_UPDATED",
+        payload: response?.data || response,
+      });
 
-          payload:
-            response?.data ||
-            response,
-        });
+      return response;
+    } catch (error) {
+      dispatch({
+        type: "ERROR",
+        payload: {
+          message:
+            error?.message ||
+            "Unable to retrieve meeting presence.",
+        },
+      });
 
-        return response;
-      } catch (error) {
-        dispatch({
-          type: "ERROR",
-
-          payload: {
-            message:
-              error.message ||
-              "Unable to retrieve meeting presence.",
-          },
-        });
-
-        throw error;
-      }
-    }, [meetingId]);
+      throw error;
+    }
+  }, [meetingId]);
 
   /* ========================================================
      MEETING CONTROL
   ======================================================== */
 
-  const startRoomMeeting =
-    useCallback(async () => {
+  const startRoomMeeting = useCallback(async () => {
+    dispatch({
+      type: "START_MEETING_PENDING",
+    });
+
+    try {
+      return await startSocketMeeting(meetingId);
+    } catch (error) {
       dispatch({
-        type:
-          "START_MEETING_PENDING",
+        type: "START_MEETING_FAILURE",
+        payload: {
+          message:
+            error?.message ||
+            "Unable to start meeting.",
+        },
       });
 
-      try {
-        return await startSocketMeeting(
-          meetingId
-        );
-      } catch (error) {
-        dispatch({
-          type:
-            "START_MEETING_FAILURE",
+      throw error;
+    }
+  }, [meetingId]);
 
-          payload: {
-            message:
-              error.message ||
-              "Unable to start meeting.",
-          },
-        });
+  const endRoomMeeting = useCallback(async () => {
+    dispatch({
+      type: "END_MEETING_PENDING",
+    });
 
-        throw error;
-      }
-    }, [meetingId]);
-
-  const endRoomMeeting =
-    useCallback(async () => {
+    try {
+      return await endSocketMeeting(meetingId);
+    } catch (error) {
       dispatch({
-        type: "END_MEETING_PENDING",
+        type: "END_MEETING_FAILURE",
+        payload: {
+          message:
+            error?.message ||
+            "Unable to end meeting.",
+        },
       });
 
-      try {
-        return await endSocketMeeting(
-          meetingId
-        );
-      } catch (error) {
-        dispatch({
-          type:
-            "END_MEETING_FAILURE",
-
-          payload: {
-            message:
-              error.message ||
-              "Unable to end meeting.",
-          },
-        });
-
-        throw error;
-      }
-    }, [meetingId]);
+      throw error;
+    }
+  }, [meetingId]);
 
   /* ========================================================
      WAITING ROOM
   ======================================================== */
 
-  const admitParticipant =
-    useCallback(
-      async (
-        participantUserId
-      ) => {
-        const response =
-          await admitSocketParticipant(
-            meetingId,
-            participantUserId
-          );
+  const admitParticipant = useCallback(
+    async (participantUserId) => {
+      const response =
+        await admitSocketParticipant(
+          meetingId,
+          participantUserId
+        );
 
-        dispatch({
-          type:
-            "PARTICIPANT_ADMITTED",
+      dispatch({
+        type: "PARTICIPANT_ADMITTED",
+        payload: {
+          participantUserId,
+          participant:
+            response?.data?.participant,
+        },
+      });
 
-          payload: {
-            participantUserId,
+      return response;
+    },
+    [meetingId]
+  );
 
-            participant:
-              response?.data
-                ?.participant,
-          },
-        });
+  const removeParticipant = useCallback(
+    async (
+      participantUserId,
+      reason = ""
+    ) => {
+      const response =
+        await removeSocketParticipant(
+          meetingId,
+          participantUserId,
+          reason
+        );
 
-        return response;
-      },
-      [meetingId]
-    );
+      dispatch({
+        type: "PARTICIPANT_REMOVED",
+        payload: {
+          participantUserId,
+          reason,
+        },
+      });
 
-  const removeParticipant =
-    useCallback(
-      async (
-        participantUserId,
-        reason = ""
-      ) => {
-        const response =
-          await removeSocketParticipant(
-            meetingId,
-            participantUserId,
-            reason
-          );
+      return response;
+    },
+    [meetingId]
+  );
 
-        dispatch({
-          type:
-            "PARTICIPANT_REMOVED",
-
-          payload: {
-            participantUserId,
-            reason,
-          },
-        });
-
-        return response;
-      },
-      [meetingId]
-    );
-
-    const resolveParticipantUserId =
-  useCallback(
-    (participantOrUserId) => {
+  const resolveParticipantUserId =
+    useCallback((participantOrUserId) => {
       if (
-        typeof participantOrUserId ===
-        "string"
+        typeof participantOrUserId === "string"
       ) {
         return participantOrUserId;
       }
 
       return String(
-        participantOrUserId
-          ?.userId ||
-          participantOrUserId
-            ?.participantUserId ||
-          participantOrUserId
-            ?.participantId ||
-          participantOrUserId
-            ?.user?._id ||
-          participantOrUserId
-            ?.user?.id ||
-          participantOrUserId
-            ?._id ||
-          participantOrUserId
-            ?.id ||
-          ""
+        participantOrUserId?.userId ||
+        participantOrUserId?.participantUserId ||
+        participantOrUserId?.participantId ||
+        participantOrUserId?.user?._id ||
+        participantOrUserId?.user?.id ||
+        participantOrUserId?._id ||
+        participantOrUserId?.id ||
+        ""
       );
-    },
-    []
-  );
+    }, []);
 
-const admitWaitingParticipant =
-  useCallback(
-    async (
-      participantOrUserId
-    ) => {
-      const participantUserId =
-        resolveParticipantUserId(
-          participantOrUserId
+  const admitWaitingParticipant =
+    useCallback(
+      async (participantOrUserId) => {
+        const participantUserId =
+          resolveParticipantUserId(
+            participantOrUserId
+          );
+
+        if (!participantUserId) {
+          throw new Error(
+            "Participant user ID is required."
+          );
+        }
+
+        return admitParticipant(
+          participantUserId
         );
+      },
+      [
+        admitParticipant,
+        resolveParticipantUserId,
+      ]
+    );
 
-      if (!participantUserId) {
-        throw new Error(
-          "Participant user ID is required."
+  const rejectWaitingParticipant =
+    useCallback(
+      async (
+        participantOrUserId,
+        reason =
+          "Waiting-room request rejected."
+      ) => {
+        const participantUserId =
+          resolveParticipantUserId(
+            participantOrUserId
+          );
+
+        if (!participantUserId) {
+          throw new Error(
+            "Participant user ID is required."
+          );
+        }
+
+        return removeParticipant(
+          participantUserId,
+          reason
         );
-      }
-
-      return admitParticipant(
-        participantUserId
-      );
-    },
-    [
-      admitParticipant,
-      resolveParticipantUserId,
-    ]
-  );
-
-const rejectWaitingParticipant =
-  useCallback(
-    async (
-      participantOrUserId,
-      reason =
-        "Waiting-room request rejected."
-    ) => {
-      const participantUserId =
-        resolveParticipantUserId(
-          participantOrUserId
-        );
-
-      if (!participantUserId) {
-        throw new Error(
-          "Participant user ID is required."
-        );
-      }
-
-      return removeParticipant(
-        participantUserId,
-        reason
-      );
-    },
-    [
-      removeParticipant,
-      resolveParticipantUserId,
-    ]
-  );
+      },
+      [
+        removeParticipant,
+        resolveParticipantUserId,
+      ]
+    );
 
   /* ========================================================
      MEDIA STATE
   ======================================================== */
 
-  const updateLocalMedia =
-    useCallback(
-      async (media) => {
-        dispatch({
-          type:
-            "LOCAL_MEDIA_UPDATED",
+  const updateLocalMedia = useCallback(
+    async (media) => {
+      dispatch({
+        type: "LOCAL_MEDIA_UPDATED",
+        payload: media,
+      });
 
-          payload: media,
+      try {
+        return await updateSocketMedia(
+          meetingId,
+          media
+        );
+      } catch (error) {
+        dispatch({
+          type: "ERROR",
+          payload: {
+            message:
+              error?.message ||
+              "Unable to update media state.",
+          },
         });
 
-        try {
-          return await updateSocketMedia(
-            meetingId,
-            media
-          );
-        } catch (error) {
-          dispatch({
-            type: "ERROR",
-
-            payload: {
-              message:
-                error.message ||
-                "Unable to update media state.",
-            },
-          });
-
-          throw error;
-        }
-      },
-      [meetingId]
-    );
+        throw error;
+      }
+    },
+    [meetingId]
+  );
 
   const setMicrophoneEnabled =
     useCallback(
@@ -2444,13 +2432,11 @@ const rejectWaitingParticipant =
         localStreamRef.current
           ?.getAudioTracks()
           .forEach((track) => {
-            track.enabled =
-              enabled;
+            track.enabled = Boolean(enabled);
           });
 
         return updateLocalMedia({
-          microphoneEnabled:
-            enabled,
+          microphoneEnabled: Boolean(enabled),
         });
       },
       [updateLocalMedia]
@@ -2462,242 +2448,207 @@ const rejectWaitingParticipant =
         localStreamRef.current
           ?.getVideoTracks()
           .forEach((track) => {
-            track.enabled =
-              enabled;
+            track.enabled = Boolean(enabled);
           });
 
         return updateLocalMedia({
-          cameraEnabled:
-            enabled,
+          cameraEnabled: Boolean(enabled),
         });
       },
       [updateLocalMedia]
     );
 
-  const setHandRaised =
-    useCallback(
-      async (handRaised) => {
-        dispatch({
-          type:
-            "LOCAL_MEDIA_UPDATED",
+  const setHandRaised = useCallback(
+    async (handRaised) => {
+      const nextValue = Boolean(handRaised);
 
+      dispatch({
+        type: "LOCAL_MEDIA_UPDATED",
+        payload: {
+          handRaised: nextValue,
+        },
+      });
+
+      try {
+        return await raiseSocketHand(
+          meetingId,
+          nextValue
+        );
+      } catch (error) {
+        dispatch({
+          type: "LOCAL_MEDIA_UPDATED",
           payload: {
-            handRaised,
+            handRaised: !nextValue,
           },
         });
 
-        try {
-          return await raiseSocketHand(
-            meetingId,
-            handRaised
-          );
-        } catch (error) {
-          dispatch({
-            type:
-              "LOCAL_MEDIA_UPDATED",
+        throw error;
+      }
+    },
+    [meetingId]
+  );
 
-            payload: {
-              handRaised:
-                !handRaised,
-            },
-          });
+  const toggleRaisedHand = useCallback(
+    async () => {
+      return setHandRaised(
+        !state.localMedia?.handRaised
+      );
+    },
+    [
+      setHandRaised,
+      state.localMedia?.handRaised,
+    ]
+  );
 
-          throw error;
-        }
-      },
-      [meetingId]
-    );
+  const setScreenSharing = useCallback(
+    async (screenSharing) => {
+      const nextValue = Boolean(screenSharing);
 
-    const toggleRaisedHand =
-  useCallback(async () => {
-    return setHandRaised(
-      !state.localMedia
-        ?.handRaised
-    );
-  }, [
-    setHandRaised,
-    state.localMedia?.handRaised,
-  ]);
+      dispatch({
+        type: "LOCAL_MEDIA_UPDATED",
+        payload: {
+          screenSharing: nextValue,
+        },
+      });
 
-  const setScreenSharing =
-    useCallback(
-      async (screenSharing) => {
+      try {
+        return await updateScreenShareStatus(
+          meetingId,
+          nextValue
+        );
+      } catch (error) {
         dispatch({
-          type:
-            "LOCAL_MEDIA_UPDATED",
-
+          type: "LOCAL_MEDIA_UPDATED",
           payload: {
-            screenSharing,
+            screenSharing: !nextValue,
           },
         });
 
-        try {
-          return await updateScreenShareStatus(
-            meetingId,
-            screenSharing
-          );
-        } catch (error) {
-          dispatch({
-            type:
-              "LOCAL_MEDIA_UPDATED",
-
-            payload: {
-              screenSharing:
-                !screenSharing,
-            },
-          });
-
-          throw error;
-        }
-      },
-      [meetingId]
-    );
+        throw error;
+      }
+    },
+    [meetingId]
+  );
 
   /* ========================================================
      CHAT
   ======================================================== */
 
-  const sendChatMessage =
-    useCallback(
-      async (message) => {
-        const trimmedMessage =
-          String(message || "").trim();
+  const sendChatMessage = useCallback(
+    async (message) => {
+      const trimmedMessage =
+        String(message || "").trim();
 
-        if (!trimmedMessage) {
-          throw new Error(
-            "Chat message is required."
-          );
-        }
-
-        return sendSocketChatMessage(
-          meetingId,
-          trimmedMessage
+      if (!trimmedMessage) {
+        throw new Error(
+          "Chat message is required."
         );
-      },
-      [meetingId]
-    );
+      }
 
-  const sendTypingStatus =
-    useCallback(
-      (isTyping) => {
-        sendSocketTypingStatus(
-          meetingId,
-          isTyping
-        );
+      return sendSocketChatMessage(
+        meetingId,
+        trimmedMessage
+      );
+    },
+    [meetingId]
+  );
 
-        if (
+  const sendTypingStatus = useCallback(
+    (isTyping) => {
+      sendSocketTypingStatus(
+        meetingId,
+        isTyping
+      );
+
+      if (typingTimeoutRef.current) {
+        window.clearTimeout(
           typingTimeoutRef.current
-        ) {
-          window.clearTimeout(
-            typingTimeoutRef.current
-          );
-        }
+        );
+      }
 
-        if (isTyping) {
-          typingTimeoutRef.current =
-            window.setTimeout(() => {
-              sendSocketTypingStatus(
-                meetingId,
-                false
-              );
-            }, 2500);
-        }
-      },
-      [meetingId]
-    );
+      if (isTyping) {
+        typingTimeoutRef.current =
+          window.setTimeout(() => {
+            sendSocketTypingStatus(
+              meetingId,
+              false
+            );
+          }, 2500);
+      }
+    },
+    [meetingId]
+  );
 
   /* ========================================================
      ROOM SETTINGS
   ======================================================== */
 
-  const updateRoomSettings =
-    useCallback(
-      async (settings) => {
-        const response =
-          await updateSocketRoomSettings(
-            meetingId,
-            settings
-          );
+  const updateRoomSettings = useCallback(
+    async (settings) => {
+      const response =
+        await updateSocketRoomSettings(
+          meetingId,
+          settings
+        );
 
-        dispatch({
-          type:
-            "ROOM_SETTINGS_UPDATED",
+      dispatch({
+        type: "ROOM_SETTINGS_UPDATED",
+        payload: {
+          settings,
+          liveRoom: response?.data?.liveRoom,
+        },
+      });
 
-          payload: {
-            settings,
-            liveRoom:
-              response?.data
-                ?.liveRoom,
-          },
-        });
-
-        return response;
-      },
-      [meetingId]
-    );
-
-    /* ========================================================
-   RESOLVED ROOM SETTINGS
-======================================================== */
-
-const meetingLocked =
-  Boolean(
-    state.roomSettings
-      ?.meetingLocked ??
-      state.roomSettings
-        ?.locked ??
-      false
+      return response;
+    },
+    [meetingId]
   );
 
-const waitingRoomEnabled =
-  Boolean(
-    state.roomSettings
-      ?.waitingRoomEnabled ??
-      state.roomSettings
-        ?.waitingRoom ??
-      true
+  /* ========================================================
+     RESOLVED ROOM SETTINGS
+  ======================================================== */
+
+  const meetingLocked = Boolean(
+    state.roomSettings?.meetingLocked ??
+    state.roomSettings?.locked ??
+    false
   );
 
-const participantUnmuteAllowed =
-  Boolean(
-    state.roomSettings
-      ?.participantUnmuteAllowed ??
-      true
+  const waitingRoomEnabled = Boolean(
+    state.roomSettings?.waitingRoomEnabled ??
+    state.roomSettings?.waitingRoom ??
+    true
   );
 
-const participantVideoAllowed =
-  Boolean(
-    state.roomSettings
-      ?.participantVideoAllowed ??
-      true
+  const participantUnmuteAllowed = Boolean(
+    state.roomSettings?.participantUnmuteAllowed ??
+    true
   );
 
-const participantScreenShareAllowed =
-  Boolean(
-    state.roomSettings
-      ?.participantScreenShareAllowed ??
-      true
+  const participantVideoAllowed = Boolean(
+    state.roomSettings?.participantVideoAllowed ??
+    true
   );
 
-const participantChatAllowed =
-  Boolean(
-    state.roomSettings
-      ?.participantChatAllowed ??
-      true
+  const participantScreenShareAllowed = Boolean(
+    state.roomSettings?.participantScreenShareAllowed ??
+    true
   );
 
-/* ========================================================
-   ROOM SETTING ACTIONS
-======================================================== */
+  const participantChatAllowed = Boolean(
+    state.roomSettings?.participantChatAllowed ??
+    true
+  );
 
-const setMeetingLocked =
-  useCallback(
+  /* ========================================================
+     ROOM SETTING ACTIONS
+  ======================================================== */
+
+  const setMeetingLocked = useCallback(
     async (enabled) => {
       return updateRoomSettings({
         ...state.roomSettings,
-
-        meetingLocked:
-          Boolean(enabled),
+        meetingLocked: Boolean(enabled),
       });
     },
     [
@@ -2706,18 +2657,14 @@ const setMeetingLocked =
     ]
   );
 
-const toggleMeetingLock =
-  useCallback(
+  const toggleMeetingLock = useCallback(
     async (nextValue) => {
       const enabled =
-        typeof nextValue ===
-        "boolean"
+        typeof nextValue === "boolean"
           ? nextValue
           : !meetingLocked;
 
-      return setMeetingLocked(
-        enabled
-      );
+      return setMeetingLocked(enabled);
     },
     [
       setMeetingLocked,
@@ -2725,34 +2672,28 @@ const toggleMeetingLock =
     ]
   );
 
-const setWaitingRoomEnabled =
-  useCallback(
-    async (enabled) => {
-      return updateRoomSettings({
-        ...state.roomSettings,
+  const setWaitingRoomEnabled =
+    useCallback(
+      async (enabled) => {
+        return updateRoomSettings({
+          ...state.roomSettings,
+          waitingRoomEnabled: Boolean(enabled),
+        });
+      },
+      [
+        updateRoomSettings,
+        state.roomSettings,
+      ]
+    );
 
-        waitingRoomEnabled:
-          Boolean(enabled),
-      });
-    },
-    [
-      updateRoomSettings,
-      state.roomSettings,
-    ]
-  );
-
-const toggleWaitingRoom =
-  useCallback(
+  const toggleWaitingRoom = useCallback(
     async (nextValue) => {
       const enabled =
-        typeof nextValue ===
-        "boolean"
+        typeof nextValue === "boolean"
           ? nextValue
           : !waitingRoomEnabled;
 
-      return setWaitingRoomEnabled(
-        enabled
-      );
+      return setWaitingRoomEnabled(enabled);
     },
     [
       setWaitingRoomEnabled,
@@ -2760,223 +2701,191 @@ const toggleWaitingRoom =
     ]
   );
 
-const setParticipantUnmuteAllowed =
-  useCallback(
-    async (enabled) => {
-      return updateRoomSettings({
-        ...state.roomSettings,
+  const setParticipantUnmuteAllowed =
+    useCallback(
+      async (enabled) => {
+        return updateRoomSettings({
+          ...state.roomSettings,
+          participantUnmuteAllowed:
+            Boolean(enabled),
+        });
+      },
+      [
+        updateRoomSettings,
+        state.roomSettings,
+      ]
+    );
 
-        participantUnmuteAllowed:
-          Boolean(enabled),
-      });
-    },
-    [
-      updateRoomSettings,
-      state.roomSettings,
-    ]
-  );
+  const setParticipantVideoAllowed =
+    useCallback(
+      async (enabled) => {
+        return updateRoomSettings({
+          ...state.roomSettings,
+          participantVideoAllowed:
+            Boolean(enabled),
+        });
+      },
+      [
+        updateRoomSettings,
+        state.roomSettings,
+      ]
+    );
 
-const setParticipantVideoAllowed =
-  useCallback(
-    async (enabled) => {
-      return updateRoomSettings({
-        ...state.roomSettings,
+  const setParticipantScreenShareAllowed =
+    useCallback(
+      async (enabled) => {
+        return updateRoomSettings({
+          ...state.roomSettings,
+          participantScreenShareAllowed:
+            Boolean(enabled),
+        });
+      },
+      [
+        updateRoomSettings,
+        state.roomSettings,
+      ]
+    );
 
-        participantVideoAllowed:
-          Boolean(enabled),
-      });
-    },
-    [
-      updateRoomSettings,
-      state.roomSettings,
-    ]
-  );
-
-const setParticipantScreenShareAllowed =
-  useCallback(
-    async (enabled) => {
-      return updateRoomSettings({
-        ...state.roomSettings,
-
-        participantScreenShareAllowed:
-          Boolean(enabled),
-      });
-    },
-    [
-      updateRoomSettings,
-      state.roomSettings,
-    ]
-  );
-
-const setParticipantChatAllowed =
-  useCallback(
-    async (enabled) => {
-      return updateRoomSettings({
-        ...state.roomSettings,
-
-        participantChatAllowed:
-          Boolean(enabled),
-      });
-    },
-    [
-      updateRoomSettings,
-      state.roomSettings,
-    ]
-  );
+  const setParticipantChatAllowed =
+    useCallback(
+      async (enabled) => {
+        return updateRoomSettings({
+          ...state.roomSettings,
+          participantChatAllowed:
+            Boolean(enabled),
+        });
+      },
+      [
+        updateRoomSettings,
+        state.roomSettings,
+      ]
+    );
 
   /* ========================================================
      WEBRTC EVENT SUBSCRIPTIONS
   ======================================================== */
 
-  const subscribeToWebRTC =
-    useCallback(
-      ({
-        onOffer,
-        onAnswer,
-        onIceCandidate,
-        onRenegotiation,
-      } = {}) => {
-        const cleanupFunctions = [];
+  const subscribeToWebRTC = useCallback(
+    ({
+      onOffer,
+      onAnswer,
+      onIceCandidate,
+      onRenegotiation,
+    } = {}) => {
+      const cleanupFunctions = [];
 
-        if (onOffer) {
-          cleanupFunctions.push(
-            onWebRTCOffer(
-              onOffer
-            )
-          );
-        }
+      if (onOffer) {
+        cleanupFunctions.push(
+          onWebRTCOffer(onOffer)
+        );
+      }
 
-        if (onAnswer) {
-          cleanupFunctions.push(
-            onWebRTCAnswer(
-              onAnswer
-            )
-          );
-        }
+      if (onAnswer) {
+        cleanupFunctions.push(
+          onWebRTCAnswer(onAnswer)
+        );
+      }
 
-        if (onIceCandidate) {
-          cleanupFunctions.push(
-            onWebRTCIceCandidate(
-              onIceCandidate
-            )
-          );
-        }
+      if (onIceCandidate) {
+        cleanupFunctions.push(
+          onWebRTCIceCandidate(onIceCandidate)
+        );
+      }
 
-        if (onRenegotiation) {
-          cleanupFunctions.push(
-            onWebRTCRenegotiation(
-              onRenegotiation
-            )
-          );
-        }
+      if (onRenegotiation) {
+        cleanupFunctions.push(
+          onWebRTCRenegotiation(onRenegotiation)
+        );
+      }
 
-        return () => {
-          cleanupFunctions.forEach(
-            (cleanup) => {
-              if (
-                typeof cleanup ===
-                "function"
-              ) {
-                cleanup();
-              }
-            }
-          );
-        };
-      },
-      []
-    );
+      return () => {
+        cleanupFunctions.forEach((cleanup) => {
+          if (typeof cleanup === "function") {
+            cleanup();
+          }
+        });
+      };
+    },
+    []
+  );
 
   /* ========================================================
      ERROR AND NOTICE HELPERS
   ======================================================== */
 
-  const clearError =
-    useCallback(() => {
-      dispatch({
-        type: "CLEAR_ERROR",
-      });
-    }, []);
+  const clearError = useCallback(() => {
+    dispatch({
+      type: "CLEAR_ERROR",
+    });
+  }, []);
 
-  const clearNotice =
-    useCallback(() => {
-      dispatch({
-        type: "CLEAR_NOTICE",
-      });
-    }, []);
+  const clearNotice = useCallback(() => {
+    dispatch({
+      type: "CLEAR_NOTICE",
+    });
+  }, []);
 
   /* ========================================================
      DERIVED DATA
   ======================================================== */
 
-  const participants =
-    useMemo(() => {
-      return Object.values(
-        state.participants
-      );
-    }, [state.participants]);
+  const participants = useMemo(() => {
+    return Object.values(state.participants);
+  }, [state.participants]);
 
-  const connectedParticipants =
-    useMemo(() => {
-      return participants.filter(
+  const connectedParticipants = useMemo(() => {
+    return participants.filter(
+      (participant) =>
+        state.connectedUserIds.includes(
+          participant.userId
+        ) ||
+        participant.connected
+    );
+  }, [
+    participants,
+    state.connectedUserIds,
+  ]);
+
+  const waitingParticipantsList = useMemo(() => {
+    return Object.values(
+      state.waitingParticipants
+    );
+  }, [state.waitingParticipants]);
+
+  const raisedHands = useMemo(() => {
+    return participants
+      .filter(
         (participant) =>
-          state.connectedUserIds.includes(
-            participant.userId
-          ) ||
-          participant.connected
-      );
-    }, [
-      participants,
-      state.connectedUserIds,
-    ]);
+          participant.handRaised
+      )
+      .sort((first, second) => {
+        return first.name.localeCompare(
+          second.name
+        );
+      });
+  }, [participants]);
 
-  const waitingParticipants =
-    useMemo(() => {
-      return Object.values(
-        state.waitingParticipants
-      );
-    }, [
-      state.waitingParticipants,
-    ]);
+  const typingUsersList = useMemo(() => {
+    return Object.values(
+      state.typingUsers
+    ).filter(
+      (entry) =>
+        entry.userId !== currentUserId
+    );
+  }, [
+    state.typingUsers,
+    currentUserId,
+  ]);
 
-  const raisedHands =
-    useMemo(() => {
-      return participants
-        .filter(
-          (participant) =>
-            participant.handRaised
-        )
-        .sort((first, second) => {
-          return first.name.localeCompare(
-            second.name
-          );
-        });
-    }, [participants]);
-
-  const typingUsers =
-    useMemo(() => {
-      return Object.values(
-        state.typingUsers
-      ).filter(
-        (entry) =>
-          entry.userId !==
-          currentUserId
-      );
-    }, [
-      state.typingUsers,
-      currentUserId,
-    ]);
-
-  const currentParticipant =
-    useMemo(() => {
-      return (
-        state.participants[
-          currentUserId
-        ] || null
-      );
-    }, [
-      state.participants,
-      currentUserId,
-    ]);
+  const currentParticipant = useMemo(() => {
+    return (
+      state.participants[currentUserId] ||
+      null
+    );
+  }, [
+    state.participants,
+    currentUserId,
+  ]);
 
   const currentMeetingRole =
     currentParticipant?.role ||
@@ -2989,12 +2898,10 @@ const setParticipantChatAllowed =
     currentMeetingRole === "host";
 
   const isCoHost =
-    currentMeetingRole ===
-    "co_host";
+    currentMeetingRole === "co_host";
 
   const isModerator =
-    currentMeetingRole ===
-    "moderator";
+    currentMeetingRole === "moderator";
 
   const canManageRoom =
     isHost ||
@@ -3004,64 +2911,47 @@ const setParticipantChatAllowed =
   const canAdmitParticipants =
     isHost || isCoHost;
 
-  const canEndMeeting =
-    isHost;
+  const canEndMeeting = isHost;
 
- /* ========================================================
-   CONTEXT VALUE
-======================================================== */
+  /* ========================================================
+     CONTEXT VALUE
+  ======================================================== */
 
-const contextValue =
-  useMemo(
+  const contextValue = useMemo(
     () => ({
       ...state,
 
-      /* ==================================================
-         COMPATIBILITY ALIASES
-      ================================================== */
+      /* COMPATIBILITY ALIASES */
 
-      joined:
-        state.isJoined,
-
-      waiting:
-        state.isWaiting,
-
-      admitted:
-        state.isAdmitted,
+      joined: state.isJoined,
+      waiting: state.isWaiting,
+      admitted: state.isAdmitted,
 
       raisedHand:
-        state.localMedia
-          ?.handRaised ||
-        false,
+        state.localMedia?.handRaised || false,
 
-      meetingRole:
-        currentMeetingRole,
+      meetingRole: currentMeetingRole,
+      isManager: canManageRoom,
 
-      isManager:
-        canManageRoom,
-
-      /* ==================================================
-         CURRENT USER
-      ================================================== */
+      /* CURRENT USER */
 
       currentUser,
       currentUserId,
       currentParticipant,
       currentMeetingRole,
 
-      /* ==================================================
-         PARTICIPANTS
-      ================================================== */
+      /* PARTICIPANTS */
 
       participants,
       connectedParticipants,
-      waitingParticipants,
-      raisedHands,
-      typingUsers,
 
-      /* ==================================================
-         PERMISSIONS
-      ================================================== */
+      waitingParticipants:
+        waitingParticipantsList,
+
+      raisedHands,
+      typingUsers: typingUsersList,
+
+      /* PERMISSIONS */
 
       isHost,
       isCoHost,
@@ -3071,16 +2961,11 @@ const contextValue =
       canAdmitParticipants,
       canEndMeeting,
 
-      /* ==================================================
-         SOCKET
-      ================================================== */
+      /* SOCKET */
 
-      socket:
-        getSocket(),
+      socket: getSocket(),
 
-      /* ==================================================
-         REFERENCES
-      ================================================== */
+      /* REFERENCES */
 
       localStreamRef,
       screenStreamRef,
@@ -3088,38 +2973,25 @@ const contextValue =
       remoteStreamsRef,
       pendingIceCandidatesRef,
 
-      /* ==================================================
-         JOIN AND LEAVE
-      ================================================== */
+      /* JOIN AND LEAVE */
 
       joinRoom,
       leaveRoom,
-
-      leaveMeeting:
-        leaveRoom,
-
+      leaveMeeting: leaveRoom,
       refreshPresence,
 
-      /* ==================================================
-         MEETING CONTROL
-      ================================================== */
+      /* MEETING CONTROL */
 
       startRoomMeeting,
       endRoomMeeting,
 
-      endMeeting:
-        endRoomMeeting,
+      endMeeting: endRoomMeeting,
+      endMeetingForAll: endRoomMeeting,
 
-      endMeetingForAll:
-        endRoomMeeting,
-
-      /* ==================================================
-         WAITING ROOM
-      ================================================== */
+      /* WAITING ROOM */
 
       admitParticipant,
       removeParticipant,
-
       admitWaitingParticipant,
 
       rejectParticipant:
@@ -3127,31 +2999,24 @@ const contextValue =
 
       rejectWaitingParticipant,
 
-      /* ==================================================
-         LOCAL MEDIA
-      ================================================== */
+      /* LOCAL MEDIA */
 
       updateLocalMedia,
       setMicrophoneEnabled,
       setCameraEnabled,
       setHandRaised,
 
-      setRaisedHand:
-        setHandRaised,
+      setRaisedHand: setHandRaised,
 
       toggleRaisedHand,
       setScreenSharing,
 
-      /* ==================================================
-         CHAT
-      ================================================== */
+      /* CHAT */
 
       sendChatMessage,
       sendTypingStatus,
 
-      /* ==================================================
-         HOST ROOM SETTINGS
-      ================================================== */
+      /* HOST ROOM SETTINGS */
 
       updateRoomSettings,
 
@@ -3174,9 +3039,7 @@ const contextValue =
       setParticipantScreenShareAllowed,
       setParticipantChatAllowed,
 
-      /* ==================================================
-         MEDIA STREAM HELPERS
-      ================================================== */
+      /* MEDIA STREAM HELPERS */
 
       setLocalStream,
       stopLocalStream,
@@ -3187,9 +3050,7 @@ const contextValue =
       setRemoteStream,
       getRemoteStream,
 
-      /* ==================================================
-         PEER CONNECTION HELPERS
-      ================================================== */
+      /* PEER CONNECTION HELPERS */
 
       getPeerConnection,
       setPeerConnection,
@@ -3198,9 +3059,7 @@ const contextValue =
 
       subscribeToWebRTC,
 
-      /* ==================================================
-         ERROR HELPERS
-      ================================================== */
+      /* ERROR HELPERS */
 
       clearError,
       clearNotice,
@@ -3217,9 +3076,9 @@ const contextValue =
 
       participants,
       connectedParticipants,
-      waitingParticipants,
+      waitingParticipantsList,
       raisedHands,
-      typingUsers,
+      typingUsersList,
 
       isHost,
       isCoHost,
@@ -3324,46 +3183,57 @@ const useLiveMeeting = () => {
    OPTIONAL SELECTOR HOOKS
 ========================================================== */
 
-const useLiveMeetingParticipants =
-  () => {
-    const {
-      participants,
-      connectedParticipants,
-      waitingParticipants,
-      raisedHands,
-    } = useLiveMeeting();
+const useLiveMeetingParticipants = () => {
+  const {
+    participants,
+    connectedParticipants,
+    waitingParticipants,
+    raisedHands,
+  } = useLiveMeeting();
 
-    return {
-      participants,
-      connectedParticipants,
-      waitingParticipants,
-      raisedHands,
-    };
+  return {
+    participants,
+    connectedParticipants,
+    waitingParticipants,
+    raisedHands,
   };
+};
 
 const useLiveMeetingMedia = () => {
   const {
     localMedia,
+
     localStreamRef,
     screenStreamRef,
     remoteStreamsRef,
+
+    localStreamVersion,
+    screenStreamVersion,
+
     setMicrophoneEnabled,
     setCameraEnabled,
     setHandRaised,
     setScreenSharing,
+
     setLocalStream,
     stopLocalStream,
+
     setScreenStream,
     stopScreenStream,
+
     setRemoteStream,
     getRemoteStream,
   } = useLiveMeeting();
 
   return {
     localMedia,
+
     localStreamRef,
     screenStreamRef,
     remoteStreamsRef,
+
+    localStreamVersion,
+    screenStreamVersion,
 
     setMicrophoneEnabled,
     setCameraEnabled,
@@ -3397,28 +3267,27 @@ const useLiveMeetingChat = () => {
   };
 };
 
-const useLiveMeetingPermissions =
-  () => {
-    const {
-      currentMeetingRole,
-      isHost,
-      isCoHost,
-      isModerator,
-      canManageRoom,
-      canAdmitParticipants,
-      canEndMeeting,
-    } = useLiveMeeting();
+const useLiveMeetingPermissions = () => {
+  const {
+    currentMeetingRole,
+    isHost,
+    isCoHost,
+    isModerator,
+    canManageRoom,
+    canAdmitParticipants,
+    canEndMeeting,
+  } = useLiveMeeting();
 
-    return {
-      currentMeetingRole,
-      isHost,
-      isCoHost,
-      isModerator,
-      canManageRoom,
-      canAdmitParticipants,
-      canEndMeeting,
-    };
+  return {
+    currentMeetingRole,
+    isHost,
+    isCoHost,
+    isModerator,
+    canManageRoom,
+    canAdmitParticipants,
+    canEndMeeting,
   };
+};
 
 /* ==========================================================
    EXPORTS

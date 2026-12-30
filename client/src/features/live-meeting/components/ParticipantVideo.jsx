@@ -1,3 +1,4 @@
+
 import {
   useEffect,
   useMemo,
@@ -11,9 +12,7 @@ import "./ParticipantVideo.css";
    HELPERS
 ========================================================== */
 
-const getInitials = (
-  name = ""
-) => {
+const getInitials = (name = "") => {
   const parts = String(name)
     .trim()
     .split(/\s+/)
@@ -31,9 +30,7 @@ const getInitials = (
     .join("");
 };
 
-const getLiveVideoTrack = (
-  stream
-) => {
+const getLiveVideoTrack = (stream) => {
   return (
     stream
       ?.getVideoTracks?.()
@@ -44,9 +41,7 @@ const getLiveVideoTrack = (
   );
 };
 
-const getLiveAudioTrack = (
-  stream
-) => {
+const getLiveAudioTrack = (stream) => {
   return (
     stream
       ?.getAudioTracks?.()
@@ -63,27 +58,20 @@ const getLiveAudioTrack = (
 
 const ParticipantVideo = ({
   participant = null,
-
   stream = null,
 
   displayName = "",
-
   profilePhoto = "",
 
   microphoneEnabled = true,
-
   cameraEnabled = true,
 
   screenSharing = false,
-
   raisedHand = false,
-
   isSpeaking = false,
 
   isHost = false,
-
   isCoHost = false,
-
   isManager = false,
 
   isConnected = true,
@@ -91,47 +79,32 @@ const ParticipantVideo = ({
   audioOutputDeviceId = "",
 
   compact = false,
-
   featured = false,
-
   pinned = false,
-
   muted = false,
 
   showName = true,
-
   showStatus = true,
-
   showRole = true,
-
   showConnectionStatus = true,
-
   showPlaceholder = true,
 
   className = "",
-
   videoClassName = "",
 
   onVideoReady,
-
   onVideoError,
 
   onClick,
-
   onDoubleClick,
 }) => {
-  const videoRef =
-    useRef(null);
+  const videoRef = useRef(null);
 
-  const [
-    playbackError,
-    setPlaybackError,
-  ] = useState(null);
+  const [playbackError, setPlaybackError] =
+    useState(null);
 
-  const [
-    videoTrackVersion,
-    setVideoTrackVersion,
-  ] = useState(0);
+  const [videoTrackVersion, setVideoTrackVersion] =
+    useState(0);
 
   /* ========================================================
      NORMALIZED PARTICIPANT DATA
@@ -185,63 +158,71 @@ const ParticipantVideo = ({
     participant?.connected ??
     isConnected;
 
-  const initials =
-    useMemo(
-      () =>
-        getInitials(
-          resolvedDisplayName
-        ),
-      [resolvedDisplayName]
-    );
+  const initials = useMemo(
+    () => getInitials(resolvedDisplayName),
+    [resolvedDisplayName]
+  );
 
   /* ========================================================
      STREAM TRACKS
   ======================================================== */
 
-  const videoTrack =
-    useMemo(
-      () =>
-        getLiveVideoTrack(
-          stream
-        ),
-      [
-        stream,
-        videoTrackVersion,
-      ]
-    );
+  const videoTrack = useMemo(
+    () => getLiveVideoTrack(stream),
+    [stream, videoTrackVersion]
+  );
 
-  const audioTrack =
-    useMemo(
-      () =>
-        getLiveAudioTrack(
-          stream
-        ),
-      [stream]
-    );
+  const audioTrack = useMemo(
+    () => getLiveAudioTrack(stream),
+    [stream]
+  );
 
-  const hasVideo =
-    Boolean(
-      stream &&
-      videoTrack &&
-      (
-        resolvedCameraEnabled ||
-        resolvedScreenSharing
-      )
-    );
+  const hasLiveVideoTrack = Boolean(
+    videoTrack &&
+    videoTrack.readyState === "live"
+  );
 
-  const hasAudio =
-    Boolean(
-      stream &&
-      audioTrack
-    );
+  const hasLiveAudioTrack = Boolean(
+    audioTrack &&
+    audioTrack.readyState === "live"
+  );
+
+  /*
+   * An available, unmuted video track is reliable evidence
+   * that video is being transmitted, even if participant
+   * metadata has not yet been updated.
+   */
+
+  const cameraIsActive = Boolean(
+    resolvedCameraEnabled ||
+    (
+      hasLiveVideoTrack &&
+      !videoTrack.muted
+    )
+  );
+
+  /*
+   * Do not allow stale camera metadata to hide an actual
+   * incoming video track.
+   */
+
+  const hasVideo = Boolean(
+    stream &&
+    hasLiveVideoTrack &&
+    !videoTrack.muted
+  );
+
+  const hasAudio = Boolean(
+    stream &&
+    hasLiveAudioTrack
+  );
 
   /* ========================================================
      ATTACH REMOTE STREAM
   ======================================================== */
 
   useEffect(() => {
-    const videoElement =
-      videoRef.current;
+    const videoElement = videoRef.current;
 
     if (!videoElement) {
       return undefined;
@@ -249,68 +230,60 @@ const ParticipantVideo = ({
 
     if (!stream) {
       videoElement.pause();
-
-      videoElement.srcObject =
-        null;
+      videoElement.srcObject = null;
 
       return undefined;
     }
 
-    if (
-      videoElement.srcObject !==
-      stream
-    ) {
-      videoElement.srcObject =
-        stream;
+    if (videoElement.srcObject !== stream) {
+      videoElement.srcObject = stream;
     }
 
-    const startPlayback =
-      async () => {
-        try {
-          await videoElement.play();
+    let cancelled = false;
 
-          setPlaybackError(null);
+    const startPlayback = async () => {
+      try {
+        await videoElement.play();
 
-          if (
-            typeof onVideoReady ===
-            "function"
-          ) {
-            onVideoReady({
-              participant,
-              stream,
-              videoElement,
-            });
-          }
-        } catch (error) {
-          setPlaybackError(
-            error
-          );
-
-          if (
-            typeof onVideoError ===
-            "function"
-          ) {
-            onVideoError({
-              participant,
-              error,
-              stream,
-              videoElement,
-            });
-          }
+        if (cancelled) {
+          return;
         }
-      };
+
+        setPlaybackError(null);
+
+        if (typeof onVideoReady === "function") {
+          onVideoReady({
+            participant,
+            stream,
+            videoElement,
+          });
+        }
+      } catch (error) {
+        if (cancelled) {
+          return;
+        }
+
+        setPlaybackError(error);
+
+        if (typeof onVideoError === "function") {
+          onVideoError({
+            participant,
+            error,
+            stream,
+            videoElement,
+          });
+        }
+      }
+    };
 
     startPlayback();
 
     return () => {
-      if (
-        videoElement.srcObject ===
-        stream
-      ) {
-        videoElement.pause();
+      cancelled = true;
 
-        videoElement.srcObject =
-          null;
+      if (videoElement.srcObject === stream) {
+        videoElement.pause();
+        videoElement.srcObject = null;
       }
     };
   }, [
@@ -325,34 +298,26 @@ const ParticipantVideo = ({
   ======================================================== */
 
   useEffect(() => {
-    const videoElement =
-      videoRef.current;
+    const videoElement = videoRef.current;
 
     if (
       !videoElement ||
       !audioOutputDeviceId ||
-      typeof videoElement.setSinkId !==
-        "function"
+      typeof videoElement.setSinkId !== "function"
     ) {
       return;
     }
 
     videoElement
-      .setSinkId(
-        audioOutputDeviceId
-      )
+      .setSinkId(audioOutputDeviceId)
       .catch((error) => {
-        if (
-          typeof onVideoError ===
-          "function"
-        ) {
+        if (typeof onVideoError === "function") {
           onVideoError({
             participant,
             error,
             stream,
             videoElement,
-            action:
-              "set-audio-output",
+            action: "set-audio-output",
           });
         }
       });
@@ -372,13 +337,11 @@ const ParticipantVideo = ({
       return undefined;
     }
 
-    const refreshTrackState =
-      () => {
-        setVideoTrackVersion(
-          (version) =>
-            version + 1
-        );
-      };
+    const refreshTrackState = () => {
+      setVideoTrackVersion(
+        (version) => version + 1
+      );
+    };
 
     videoTrack.addEventListener?.(
       "ended",
@@ -417,26 +380,25 @@ const ParticipantVideo = ({
      ROLE LABEL
   ======================================================== */
 
-  const roleLabel =
-    useMemo(() => {
-      if (isHost) {
-        return "Host";
-      }
+  const roleLabel = useMemo(() => {
+    if (isHost) {
+      return "Host";
+    }
 
-      if (isCoHost) {
-        return "Co-host";
-      }
+    if (isCoHost) {
+      return "Co-host";
+    }
 
-      if (isManager) {
-        return "Manager";
-      }
+    if (isManager) {
+      return "Manager";
+    }
 
-      return "";
-    }, [
-      isHost,
-      isCoHost,
-      isManager,
-    ]);
+    return "";
+  }, [
+    isHost,
+    isCoHost,
+    isManager,
+  ]);
 
   /* ========================================================
      CLASSES
@@ -472,7 +434,7 @@ const ParticipantVideo = ({
     !hasVideo
       ? "participant-video--video-off"
       : "",
-
+      
     className,
   ]
     .filter(Boolean)
@@ -480,7 +442,6 @@ const ParticipantVideo = ({
 
   const videoClasses = [
     "participant-video__video",
-
     videoClassName,
   ]
     .filter(Boolean)
@@ -492,14 +453,10 @@ const ParticipantVideo = ({
 
   return (
     <article
-      className={
-        wrapperClasses
-      }
+      className={wrapperClasses}
       aria-label={`${resolvedDisplayName} video`}
       onClick={onClick}
-      onDoubleClick={
-        onDoubleClick
-      }
+      onDoubleClick={onDoubleClick}
       data-participant-id={
         participant?.userId ||
         participant?._id ||
@@ -508,54 +465,47 @@ const ParticipantVideo = ({
       }
     >
       <div className="participant-video__media">
-        {stream ? (
+
+        {stream && (
           <video
             ref={videoRef}
-            className={
-              videoClasses
-            }
+            className={videoClasses}
             autoPlay
             playsInline
             muted={muted}
             aria-label={`${resolvedDisplayName} media`}
           />
-        ) : null}
+        )}
 
-        {!hasVideo &&
-          showPlaceholder && (
-            <div className="participant-video__placeholder">
-              {resolvedProfilePhoto ? (
-                <img
-                  src={
-                    resolvedProfilePhoto
-                  }
-                  alt={
-                    resolvedDisplayName
-                  }
-                  className="participant-video__avatar"
-                />
-              ) : (
-                <span className="participant-video__initials">
-                  {initials}
-                </span>
-              )}
+        {!hasVideo && showPlaceholder && (
+          <div className="participant-video__placeholder">
 
-              <p className="participant-video__camera-message">
-                {resolvedIsConnected
-                  ? "Camera is off"
-                  : "Participant disconnected"}
-              </p>
-            </div>
-          )}
+            {resolvedProfilePhoto ? (
+              <img
+                src={resolvedProfilePhoto}
+                alt={resolvedDisplayName}
+                className="participant-video__avatar"
+              />
+            ) : (
+              <span className="participant-video__initials">
+                {initials}
+              </span>
+            )}
+
+            <p className="participant-video__camera-message">
+              {resolvedIsConnected
+                ? "Camera is off"
+                : "Participant disconnected"}
+            </p>
+
+          </div>
+        )}
 
         <div className="participant-video__gradient" />
 
         {resolvedScreenSharing && (
           <div className="participant-video__screen-badge">
-            <span aria-hidden="true">
-              ▣
-            </span>
-
+            <span aria-hidden="true">▣</span>
             Presenting
           </div>
         )}
@@ -580,19 +530,18 @@ const ParticipantVideo = ({
           </div>
         )}
 
-        {showConnectionStatus &&
-          !resolvedIsConnected && (
-            <div className="participant-video__connection-badge">
-              Reconnecting
-            </div>
-          )}
+        {showConnectionStatus && !resolvedIsConnected && (
+          <div className="participant-video__connection-badge">
+            Reconnecting
+          </div>
+        )}
 
         {showStatus && (
           <div className="participant-video__status">
+
             <span
               className={[
                 "participant-video__status-item",
-
                 resolvedMicrophoneEnabled
                   ? ""
                   : "participant-video__status-item--disabled",
@@ -610,52 +559,50 @@ const ParticipantVideo = ({
                   : "Microphone muted"
               }
             >
-              {resolvedMicrophoneEnabled
-                ? "🎙"
-                : "🔇"}
+              {resolvedMicrophoneEnabled ? "🎙" : "🔇"}
             </span>
 
             <span
               className={[
                 "participant-video__status-item",
-
-                resolvedCameraEnabled
+                cameraIsActive
                   ? ""
                   : "participant-video__status-item--disabled",
               ]
                 .filter(Boolean)
                 .join(" ")}
               title={
-                resolvedCameraEnabled
+                cameraIsActive
                   ? "Camera on"
                   : "Camera off"
               }
               aria-label={
-                resolvedCameraEnabled
+                cameraIsActive
                   ? "Camera on"
                   : "Camera off"
               }
             >
-              {resolvedCameraEnabled
-                ? "▣"
-                : "▢"}
+              {cameraIsActive ? "▣" : "▢"}
             </span>
+
           </div>
         )}
 
         <div className="participant-video__footer">
+
           {showName && (
             <div className="participant-video__identity">
+
               <span className="participant-video__name">
                 {resolvedDisplayName}
               </span>
 
-              {showRole &&
-                roleLabel && (
-                  <small className="participant-video__role">
-                    {roleLabel}
-                  </small>
-                )}
+              {showRole && roleLabel && (
+                <small className="participant-video__role">
+                  {roleLabel}
+                </small>
+              )}
+
             </div>
           )}
 
@@ -669,25 +616,21 @@ const ParticipantVideo = ({
               <span />
             </div>
           )}
+
         </div>
 
         {playbackError && (
           <button
             type="button"
             className="participant-video__playback-button"
-            onClick={async (
-              event
-            ) => {
+            onClick={async (event) => {
               event.stopPropagation();
 
               try {
                 await videoRef.current?.play();
-
-                setPlaybackError(
-                  null
-                );
+                setPlaybackError(null);
               } catch {
-                // Keep the retry button visible.
+                // Keep retry button visible.
               }
             }}
           >
@@ -706,6 +649,7 @@ const ParticipantVideo = ({
               !
             </span>
           )}
+
       </div>
     </article>
   );
