@@ -1,0 +1,335 @@
+
+/* =========================================================
+   JVP LEADERSHIP COMMITTEES
+   Committee Management Placeholder
+========================================================= */
+
+.leadership-committees-page {
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+  color: #243247;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.leadership-committees-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 30px;
+  margin-bottom: 24px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #032f5e 0%, #07549a 100%);
+  color: #ffffff;
+  overflow: hidden;
+  position: relative;
+}
+
+.leadership-committees-header::after {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  right: 50px;
+  top: -125px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.leadership-committees-header > div:first-child {
+  position: relative;
+  z-index: 1;
+  max-width: 700px;
+}
+
+.leadership-committees-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #f4c542;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.leadership-committees-header h2 {
+  margin: 0 0 10px;
+  color: #ffffff;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.leadership-committees-header p {
+  max-width: 620px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.leadership-committees-header-icon {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 76px;
+  height: 76px;
+  border: 1px solid rgba(244, 197, 66, 0.45);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f4c542;
+}
+
+/* =========================================================
+   INTRODUCTORY NOTICE
+========================================================= */
+
+.leadership-committees-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 22px;
+  margin-bottom: 34px;
+  border: 1px solid #dce8f3;
+  border-left: 4px solid #f4c542;
+  border-radius: 12px;
+  background: #f7faff;
+}
+
+.leadership-committees-notice-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #e7f0fa;
+  color: #032f5e;
+}
+
+.leadership-committees-notice h3 {
+  margin: 1px 0 7px;
+  color: #032f5e;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.leadership-committees-notice p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* =========================================================
+   SECTION HEADING
+========================================================= */
+
+.leadership-committees-section-heading {
+  margin-bottom: 18px;
+}
+
+.leadership-committees-section-heading h3 {
+  margin: 0 0 6px;
+  color: #032f5e;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.leadership-committees-section-heading p {
+  margin: 0;
+  color: #7b8798;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   FEATURE GRID
+========================================================= */
+
+.leadership-committees-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.leadership-committees-card {
+  position: relative;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e5eaf0;
+  border-radius: 13px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(3, 47, 94, 0.035);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.leadership-committees-card:hover {
+  transform: translateY(-3px);
+  border-color: #c5d8ed;
+  box-shadow: 0 9px 24px rgba(3, 47, 94, 0.09);
+}
+
+.leadership-committees-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 17px;
+  border-radius: 12px;
+  background: #edf4fb;
+  color: #0056a6;
+}
+
+.leadership-committees-card-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.9;
+}
+
+.leadership-committees-card h4 {
+  margin: 0 0 9px;
+  color: #032f5e;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.leadership-committees-card p {
+  margin: 0;
+  color: #718096;
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+
+/* =========================================================
+   FOOTER BANNER
+========================================================= */
+
+.leadership-committees-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 23px 26px;
+  border: 1px solid #e9d58c;
+  border-radius: 13px;
+  background: #fffaf0;
+  color: #032f5e;
+}
+
+.leadership-committees-footer > div {
+  min-width: 0;
+}
+
+.leadership-committees-footer h3 {
+  margin: 0 0 7px;
+  color: #032f5e;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.leadership-committees-footer p {
+  max-width: 700px;
+  margin: 0;
+  color: #68778a;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.leadership-committees-footer > svg {
+  flex-shrink: 0;
+  color: #b58a12;
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN
+========================================================= */
+
+@media (max-width: 1024px) {
+  .leadership-committees-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .leadership-committees-page {
+    padding: 14px;
+  }
+
+  .leadership-committees-header {
+    padding: 22px 18px;
+    gap: 12px;
+    border-radius: 13px;
+  }
+
+  .leadership-committees-header h2 {
+    font-size: 23px;
+  }
+
+  .leadership-committees-header p {
+    font-size: 12.5px;
+  }
+
+  .leadership-committees-header-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+
+  .leadership-committees-header-icon svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .leadership-committees-notice {
+    padding: 17px;
+    gap: 12px;
+  }
+
+  .leadership-committees-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .leadership-committees-card {
+    padding: 19px;
+  }
+
+  .leadership-committees-footer {
+    padding: 19px;
+  }
+}
+
+@media (max-width: 380px) {
+  .leadership-committees-header-icon {
+    display: none;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .leadership-committees-card {
+    transition: none;
+  }
+
+  .leadership-committees-card:hover {
+    transform: none;
+  }
+}

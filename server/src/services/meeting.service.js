@@ -1530,110 +1530,172 @@ export const listMeetings = async ({
   };
 };
 
+
+
 /* ==========================================================
    USER MEETINGS
 ========================================================== */
 
-export const getMyMeetings =
-  async ({
-    currentUser,
-    filters = {},
-  }) => {
-    if (!currentUser?._id) {
-      throw createServiceError(
-        "Authentication is required.",
-        401,
-        "AUTHENTICATION_REQUIRED"
-      );
-    }
+export const getMyMeetings = async ({
+  currentUser,
+  filters = {},
+}) => {
+  /* --------------------------------------------------------
+     AUTHENTICATION
+  -------------------------------------------------------- */
 
-    const {
+  if (!currentUser?._id) {
+    throw createServiceError(
+      "Authentication is required.",
+      401,
+      "AUTHENTICATION_REQUIRED"
+    );
+  }
+
+  /* --------------------------------------------------------
+     PAGINATION
+  -------------------------------------------------------- */
+
+  const {
+    page,
+    limit,
+    skip,
+  } = parsePagination(filters);
+
+  /* --------------------------------------------------------
+     ACCESS CONTROL
+
+     Users can see meetings where they are:
+     - Creator
+     - Host
+     - Co-host
+     - Moderator
+     - Active invited participant
+
+     Removed participants cannot access meetings through
+     their participant invitation.
+  -------------------------------------------------------- */
+
+  const query = {
+    deletedAt: null,
+
+    $or: [
+      {
+        createdBy: currentUser._id,
+      },
+
+      {
+        host: currentUser._id,
+      },
+
+      {
+        coHosts: currentUser._id,
+      },
+
+      {
+        moderators: currentUser._id,
+      },
+
+      {
+        participants: {
+          $elemMatch: {
+            user: currentUser._id,
+
+            removedFromMeeting: {
+              $ne: true,
+            },
+          },
+        },
+      },
+    ],
+  };
+
+  /* --------------------------------------------------------
+     STATUS FILTER
+  -------------------------------------------------------- */
+
+  if (filters.status) {
+    query.status = filters.status;
+  }
+
+  /* --------------------------------------------------------
+     UPCOMING MEETINGS
+
+     Includes:
+     - Scheduled meetings starting in the future.
+     - Live meetings, regardless of scheduled start time.
+
+     This ensures invited members can still see meetings
+     after the host starts them.
+  -------------------------------------------------------- */
+
+  if (
+    filters.upcoming === "true" ||
+    filters.upcoming === true
+  ) {
+    query.$and = [
+      {
+        $or: [
+          {
+            status: "live",
+          },
+
+          {
+            status: "scheduled",
+
+            scheduledStart: {
+              $gte: new Date(),
+            },
+          },
+        ],
+      },
+    ];
+  }
+
+  /* --------------------------------------------------------
+     FETCH MEETINGS
+  -------------------------------------------------------- */
+
+  const [
+    meetings,
+    total,
+  ] = await Promise.all([
+    Meeting.find(query)
+      .populate(
+        "host",
+        "email role isActive"
+      )
+      .sort({
+        scheduledStart: 1,
+      })
+      .skip(skip)
+      .limit(limit)
+      .lean({
+        virtuals: true,
+      }),
+
+    Meeting.countDocuments(query),
+  ]);
+
+  /* --------------------------------------------------------
+     RESPONSE
+  -------------------------------------------------------- */
+
+  return {
+    meetings,
+
+    pagination: {
       page,
       limit,
-      skip,
-    } = parsePagination(filters);
-
-    const query = {
-      deletedAt: null,
-
-      $or: [
-        {
-          createdBy:
-            currentUser._id,
-        },
-        {
-          host:
-            currentUser._id,
-        },
-        {
-          coHosts:
-            currentUser._id,
-        },
-        {
-          moderators:
-            currentUser._id,
-        },
-        {
-          "participants.user":
-            currentUser._id,
-        },
-      ],
-    };
-
-    if (filters.status) {
-      query.status =
-        filters.status;
-    }
-
-    if (filters.upcoming) {
-      query.scheduledStart = {
-        $gte: new Date(),
-      };
-
-      query.status = {
-        $in: [
-          "scheduled",
-          "live",
-        ],
-      };
-    }
-
-    const [
-      meetings,
       total,
-    ] = await Promise.all([
-      Meeting.find(query)
-        .populate(
-          "host",
-          "email role isActive"
-        )
-        .sort({
-          scheduledStart: 1,
-        })
-        .skip(skip)
-        .limit(limit)
-        .lean({
-          virtuals: true,
-        }),
 
-      Meeting.countDocuments(
-        query
+      totalPages: Math.ceil(
+        total / limit
       ),
-    ]);
-
-    return {
-      meetings,
-
-      pagination: {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(
-          total / limit
-        ),
-      },
-    };
+    },
   };
+};
+
 
 /* ==========================================================
    UPDATE MEETING

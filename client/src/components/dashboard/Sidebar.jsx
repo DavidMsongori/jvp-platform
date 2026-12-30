@@ -80,8 +80,13 @@ const Sidebar = ({
     },
     {
       name: "Notifications",
-      icon: Bell,
+      icon:   CalendarDays,
       path: "/dashboard/notifications",
+    },
+    {
+      name: "Meetings",
+      icon: Bell,
+      path: "/dashboard/meetings",
     },
     {
       name: "Settings",

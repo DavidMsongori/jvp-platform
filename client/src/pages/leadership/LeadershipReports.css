@@ -1,0 +1,541 @@
+
+/* =========================================================
+   JVP LEADERSHIP REPORTS
+========================================================= */
+
+.leadership-reports-page {
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+  color: #26364a;
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.leadership-reports-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 32px;
+  margin-bottom: 23px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #032f5e, #07549a);
+  color: #fff;
+}
+
+.leadership-reports-hero::after {
+  content: "";
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  right: 80px;
+  top: -160px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.leadership-reports-hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+}
+
+.leadership-reports-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #f4c542;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.leadership-reports-hero h2 {
+  margin: 0 0 11px;
+  color: #fff;
+  font-size: clamp(25px, 3vw, 33px);
+  font-weight: 750;
+}
+
+.leadership-reports-hero p {
+  max-width: 650px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+
+.leadership-reports-hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.leadership-reports-hero-tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.leadership-reports-hero-icon {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 82px;
+  height: 82px;
+  border: 1px solid rgba(244, 197, 66, 0.4);
+  border-radius: 19px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f4c542;
+}
+
+/* =========================================================
+   NOTICE
+========================================================= */
+
+.leadership-reports-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 21px;
+  margin-bottom: 32px;
+  border: 1px solid #dce8f3;
+  border-left: 4px solid #f4c542;
+  border-radius: 12px;
+  background: #f7faff;
+}
+
+.leadership-reports-notice-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #e7f0fa;
+  color: #032f5e;
+}
+
+.leadership-reports-notice h3 {
+  margin: 1px 0 7px;
+  color: #032f5e;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.leadership-reports-notice p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+
+/* =========================================================
+   SECTION HEADINGS
+========================================================= */
+
+.leadership-reports-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 30px 0 17px;
+}
+
+.leadership-reports-section-heading h3 {
+  margin: 0 0 6px;
+  color: #032f5e;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.leadership-reports-section-heading p {
+  margin: 0;
+  color: #7b8798;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   OVERVIEW CARDS
+========================================================= */
+
+.leadership-reports-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.leadership-reports-stat-card {
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid #e5eaf0;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(3, 47, 94, 0.035);
+}
+
+.leadership-reports-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 17px;
+}
+
+.leadership-reports-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: #edf4fb;
+  color: #0056a6;
+}
+
+.leadership-reports-stat-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.leadership-reports-stat-value {
+  color: #032f5e;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.leadership-reports-stat-card h4 {
+  margin: 0 0 5px;
+  color: #26364a;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.leadership-reports-stat-card p {
+  margin: 0;
+  color: #8491a2;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.leadership-reports-stat-card.pending
+  .leadership-reports-stat-icon {
+  background: #fff5df;
+  color: #b77908;
+}
+
+.leadership-reports-stat-card.approved
+  .leadership-reports-stat-icon {
+  background: #e8f7ef;
+  color: #16834a;
+}
+
+.leadership-reports-stat-card.progress
+  .leadership-reports-stat-icon {
+  background: #f0edff;
+  color: #6852b8;
+}
+
+/* =========================================================
+   REPORTING SERVICES
+========================================================= */
+
+.leadership-reports-services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.leadership-reports-service-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 210px;
+  padding: 21px;
+  border: 1px solid #e5eaf0;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(3, 47, 94, 0.035);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.leadership-reports-service-card:hover {
+  transform: translateY(-3px);
+  border-color: #c5d8ed;
+  box-shadow: 0 9px 22px rgba(3, 47, 94, 0.08);
+}
+
+.leadership-reports-service-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 15px;
+  border-radius: 11px;
+  background: #edf4fb;
+  color: #0056a6;
+}
+
+.leadership-reports-service-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.leadership-reports-service-card h4 {
+  margin: 0 0 8px;
+  color: #032f5e;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.leadership-reports-service-card p {
+  flex: 1;
+  margin: 0 0 14px;
+  color: #718096;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.leadership-reports-coming-soon {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   REPORT CATEGORIES
+========================================================= */
+
+.leadership-reports-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.leadership-reports-category-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #e7edf3;
+  border-radius: 11px;
+  background: #fff;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.leadership-reports-category-card:hover {
+  border-color: #c7d9eb;
+  background: #fbfdff;
+}
+
+.leadership-reports-category-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #edf4fb;
+  color: #0056a6;
+}
+
+.leadership-reports-category-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.leadership-reports-category-card h4 {
+  margin: 1px 0 6px;
+  color: #032f5e;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.leadership-reports-category-card p {
+  margin: 0;
+  color: #718096;
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.leadership-reports-footer {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 22px;
+  margin-top: 30px;
+  border: 1px solid #e9d58c;
+  border-radius: 13px;
+  background: #fffaf0;
+}
+
+.leadership-reports-footer-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 45px;
+  height: 45px;
+  border-radius: 11px;
+  background: #fff1c6;
+  color: #a77b08;
+}
+
+.leadership-reports-footer h3 {
+  margin: 0 0 6px;
+  color: #032f5e;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.leadership-reports-footer p {
+  margin: 0;
+  color: #68778a;
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.leadership-reports-footer-arrow {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: #b58a12;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px) {
+  .leadership-reports-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .leadership-reports-services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .leadership-reports-page {
+    padding: 14px;
+  }
+
+  .leadership-reports-hero {
+    padding: 23px 19px;
+    border-radius: 13px;
+  }
+
+  .leadership-reports-hero h2 {
+    font-size: 24px;
+  }
+
+  .leadership-reports-hero p {
+    font-size: 12px;
+  }
+
+  .leadership-reports-hero-icon {
+    width: 53px;
+    height: 53px;
+    border-radius: 12px;
+  }
+
+  .leadership-reports-hero-icon svg {
+    width: 27px;
+    height: 27px;
+  }
+
+  .leadership-reports-notice {
+    padding: 16px;
+  }
+
+  .leadership-reports-services-grid,
+  .leadership-reports-categories-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .leadership-reports-service-card {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 430px) {
+  .leadership-reports-overview-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .leadership-reports-stat-card {
+    padding: 14px;
+  }
+
+  .leadership-reports-stat-value {
+    font-size: 21px;
+  }
+
+  .leadership-reports-stat-card h4 {
+    font-size: 11.5px;
+  }
+
+  .leadership-reports-stat-card p {
+    font-size: 10px;
+  }
+
+  .leadership-reports-hero-icon {
+    display: none;
+  }
+
+  .leadership-reports-footer {
+    align-items: flex-start;
+    padding: 17px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .leadership-reports-service-card,
+  .leadership-reports-category-card {
+    transition: none;
+  }
+
+  .leadership-reports-service-card:hover {
+    transform: none;
+  }
+}

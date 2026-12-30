@@ -1,45 +1,111 @@
 
+/* ==========================================================
+   JVP CONNECT - MEMBER SIDEBAR
+========================================================== */
+
 .member-sidebar {
   position: fixed;
   inset: 0 auto 0 0;
+
   width: 310px;
   height: 100vh;
+  height: 100dvh;
+
+  box-sizing: border-box;
   padding: 28px 20px 22px;
+
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #032f5e 0%, #021f40 100%);
+
+  background: linear-gradient(
+    180deg,
+    #032f5e 0%,
+    #021f40 100%
+  );
+
   color: #ffffff;
+
+  /* SCROLLING */
   overflow-y: auto;
   overflow-x: hidden;
+
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: thin;
+  scrollbar-color: rgba(244, 197, 66, 0.55) transparent;
+
   z-index: 1400;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
+
+/* ==========================================================
+   SIDEBAR SCROLLBAR
+========================================================== */
+
+.member-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.member-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.member-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(244, 197, 66, 0.45);
+  border-radius: 20px;
+}
+
+.member-sidebar::-webkit-scrollbar-thumb:hover {
+  background: #f4c542;
+}
+
+/* ==========================================================
+   MOBILE CLOSE BUTTON
+========================================================== */
 
 .sidebar-mobile-close {
   display: none;
   align-items: center;
   justify-content: center;
+
   position: absolute;
   top: 16px;
   right: 16px;
+
   width: 40px;
   height: 40px;
   padding: 0;
+
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 10px;
+
   background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
+
   cursor: pointer;
+
+  transition: background 0.2s ease;
 }
 
 .sidebar-mobile-close:hover {
   background: rgba(255, 255, 255, 0.18);
 }
 
+/* ==========================================================
+   SIDEBAR LOGO
+========================================================== */
+
 .sidebar-logo {
   display: flex;
   align-items: center;
   gap: 14px;
+
+  flex-shrink: 0;
+
   margin-bottom: 36px;
   padding: 4px 8px;
 }
@@ -47,47 +113,82 @@
 .sidebar-logo img {
   width: 58px;
   height: 58px;
+
   flex-shrink: 0;
+
   object-fit: contain;
 }
 
 .sidebar-logo h3 {
   margin: 0;
+
   font-size: 1.2rem;
   font-weight: 800;
+
   color: #ffffff;
   letter-spacing: -0.3px;
 }
 
 .sidebar-logo span {
   display: block;
+
   margin-top: 4px;
+
   font-size: 0.74rem;
   color: #c2d3e5;
 }
 
+/* ==========================================================
+   NAVIGATION
+========================================================== */
+
 .member-sidebar nav {
-  min-height: 0;
   display: flex;
-  flex: 1;
   flex-direction: column;
+
   gap: 7px;
+
+  width: 100%;
+
+  /* Allow navigation to grow beyond viewport */
+  flex: 1 0 auto;
+
+  min-height: max-content;
 }
+
+/* ==========================================================
+   NAVIGATION LINKS
+========================================================== */
 
 .sidebar-link {
   width: 100%;
   min-height: 49px;
+
+  box-sizing: border-box;
+
   display: flex;
   align-items: center;
   gap: 14px;
+
   padding: 12px 14px;
+
   border: 1px solid transparent;
   border-radius: 11px;
+
   text-decoration: none;
+
   color: #d5e2ef;
+
   font-size: 0.94rem;
   font-weight: 500;
-  transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+
+  flex-shrink: 0;
+
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .sidebar-link svg {
@@ -96,35 +197,56 @@
 
 .sidebar-link:hover {
   color: #ffffff;
+
   background: rgba(255, 255, 255, 0.09);
+
   transform: translateX(2px);
 }
 
 .sidebar-link.active {
   color: #032f5e;
+
   background: #f4c542;
   border-color: #f4c542;
+
   font-weight: 750;
+
   box-shadow: 0 7px 18px rgba(0, 0, 0, 0.15);
 }
+
+/* ==========================================================
+   LOGOUT BUTTON
+========================================================== */
 
 .logout-btn {
   width: 100%;
   min-height: 48px;
+
+  flex-shrink: 0;
+
   margin-top: 24px;
   padding: 12px 14px;
+
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
+
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 11px;
+
   background: rgba(255, 255, 255, 0.07);
+
   color: #ffffff;
+
   font: inherit;
   font-weight: 650;
+
   cursor: pointer;
-  transition: background 0.2s ease;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .logout-btn:hover {
@@ -132,15 +254,22 @@
   border-color: #b42318;
 }
 
+/* ==========================================================
+   TABLET AND MOBILE
+========================================================== */
+
 @media (max-width: 992px) {
   .member-sidebar {
     width: min(310px, 88vw);
+
     transform: translateX(-105%);
+
     box-shadow: none;
   }
 
   .member-sidebar.mobile-open {
     transform: translateX(0);
+
     box-shadow: 18px 0 45px rgba(0, 0, 0, 0.28);
   }
 
@@ -153,10 +282,19 @@
   }
 }
 
+/* ==========================================================
+   SMALL MOBILE SCREENS
+========================================================== */
+
 @media (max-width: 480px) {
   .member-sidebar {
     width: min(290px, 90vw);
+
     padding: 24px 16px 20px;
+  }
+
+  .sidebar-logo {
+    margin-bottom: 28px;
   }
 
   .sidebar-logo img {
@@ -171,5 +309,9 @@
   .sidebar-link {
     min-height: 48px;
     padding: 12px;
+  }
+
+  .logout-btn {
+    margin-top: 20px;
   }
 }

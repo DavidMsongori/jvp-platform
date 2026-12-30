@@ -5,6 +5,8 @@ import {
   FaChevronLeft,
 } from "react-icons/fa";
 
+import { useLocation } from "react-router-dom";
+
 import { useDashboard } from "../../../context/DashboardContext";
 
 import "./LeadershipHeader.css";
@@ -15,14 +17,89 @@ function LeadershipHeader({
   position,
   category,
 }) {
+  const location = useLocation();
+
   const {
     member,
     notifications = [],
   } = useDashboard();
 
+  // ======================================================
+  // PAGE TITLE
+  // ======================================================
+
+  const getPageTitle = () => {
+    const pathname = location.pathname
+      .replace(/\/+$/, "")
+      .toLowerCase();
+
+    const pageTitles = {
+      "/workspace/leadership":
+        "LEADERSHIP WORKSPACE",
+
+      "/workspace/leadership/card":
+        "MY LEADERSHIP CARD",
+
+      "/workspace/leadership/certificate":
+        "MY LEADERSHIP CERTIFICATE",
+
+      "/workspace/leadership/members":
+        "LEADERSHIP MEMBERS",
+
+      "/workspace/leadership/meetings":
+        "LEADERSHIP MEETINGS",
+
+      "/workspace/leadership/announcements":
+        "LEADERSHIP ANNOUNCEMENTS",
+
+      "/workspace/leadership/committees":
+        "LEADERSHIP COMMITTEES",
+
+      "/workspace/leadership/reports":
+        "LEADERSHIP REPORTS",
+
+      "/workspace/leadership/documents":
+        "LEADERSHIP DOCUMENTS",
+
+      "/workspace/leadership/analytics":
+        "LEADERSHIP ANALYTICS",
+
+      "/workspace/leadership/profile":
+        "MY PROFILE",
+
+      "/workspace/leadership/settings":
+        "LEADERSHIP SETTINGS",
+    };
+
+    // Exact route matching
+    if (pageTitles[pathname]) {
+      return pageTitles[pathname];
+    }
+
+    // Individual meeting details
+    if (
+      pathname.startsWith(
+        "/workspace/leadership/meetings/"
+      )
+    ) {
+      return "MEETING DETAILS";
+    }
+
+    // Default title
+    return "LEADERSHIP WORKSPACE";
+  };
+
+  // ======================================================
+  // UNREAD NOTIFICATIONS
+  // ======================================================
+
   const unreadNotifications = notifications.filter(
     (notification) => !notification.read
   ).length;
+
+  // ======================================================
+  // GREETING
+  // ======================================================
 
   const greeting = () => {
     const hour = new Date().getHours();
@@ -33,11 +110,21 @@ function LeadershipHeader({
     return "Good Evening";
   };
 
+  // ======================================================
+  // LEADERSHIP CATEGORY
+  // ======================================================
+
   const formattedCategory = category
     ? category
         .replace(/_/g, " ")
-        .replace(/\b\w/g, (letter) => letter.toUpperCase())
+        .replace(/\b\w/g, (letter) =>
+          letter.toUpperCase()
+        )
     : "Leadership";
+
+  // ======================================================
+  // MEMBER DETAILS
+  // ======================================================
 
   const fullName = [
     member?.firstName,
@@ -49,12 +136,17 @@ function LeadershipHeader({
   const profilePhoto =
     member?.profilePhoto || "/default-avatar.png";
 
+  // ======================================================
+  // RENDER
+  // ======================================================
+
   return (
     <header className="leadership-header">
 
       {/* LEFT SECTION */}
       <div className="leadership-header-left">
 
+        {/* SIDEBAR TOGGLE */}
         <button
           type="button"
           className="sidebar-toggle-button"
@@ -73,10 +165,14 @@ function LeadershipHeader({
           {collapsed ? <FaBars /> : <FaChevronLeft />}
         </button>
 
+        {/* HEADER TITLE */}
         <div className="leadership-header-title">
 
-          <span className="leadership-header-eyebrow">
-            LEADERSHIP WORKSPACE
+          <span
+            className="leadership-header-eyebrow"
+            key={location.pathname}
+          >
+            {getPageTitle()}
           </span>
 
           <h1>
@@ -87,15 +183,19 @@ function LeadershipHeader({
           </h1>
 
           <div className="leadership-header-subtitle">
+
             <span className="header-position">
               {position || "Leader"}
             </span>
 
-            <span className="header-separator">•</span>
+            <span className="header-separator">
+              •
+            </span>
 
             <span className="header-category">
               {formattedCategory}
             </span>
+
           </div>
 
         </div>
@@ -131,16 +231,19 @@ function LeadershipHeader({
         <div className="leadership-user">
 
           <div className="leadership-user-avatar">
+
             <img
               src={profilePhoto}
               alt={fullName}
               onError={(event) => {
                 event.currentTarget.onerror = null;
-                event.currentTarget.src = "/default-avatar.png";
+                event.currentTarget.src =
+                  "/default-avatar.png";
               }}
             />
 
             <span className="leadership-user-online" />
+
           </div>
 
           <div className="leadership-user-info">
@@ -150,8 +253,13 @@ function LeadershipHeader({
             </strong>
 
             <div className="leadership-user-role">
+
               <span className="leadership-user-role-dot" />
-              <small>{position || "Leader"}</small>
+
+              <small>
+                {position || "Leader"}
+              </small>
+
             </div>
 
           </div>

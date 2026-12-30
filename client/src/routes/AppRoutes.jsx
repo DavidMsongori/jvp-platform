@@ -101,6 +101,7 @@ import MyApplications from "../pages/elections/MyApplications";
 import Aspirants from "../pages/elections/Aspirants";
 import Voting from "../pages/elections/Voting";
 import MyVotes from "../pages/elections/MyVotes";
+import Meeting from "../pages/dashboard/Meeting";
 
 
 /* ==========================================
@@ -382,6 +383,8 @@ function AppRoutes() {
             path="settings"
             element={<Settings />}
           />
+
+          <Route path="meetings" element={<Meeting />} />
 
           {/* =====================================
               MEMBER ELECTIONS
