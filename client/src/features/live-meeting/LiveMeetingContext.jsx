@@ -319,6 +319,7 @@ const normalizeMedia = (
    PARTICIPANT NORMALIZATION
 ========================================================== */
 
+
 const normalizeParticipant = (
   participant,
   meeting,
@@ -342,19 +343,22 @@ const normalizeParticipant = (
 
   if (!userId) return null;
 
-  const existing =
-    existingParticipant || {};
+  const existing = existingParticipant || {};
 
-  const media = normalizeMedia(
-    source,
-    existing
+  const media = normalizeMedia(source, existing);
+
+  const socketIds = Array.from(
+    new Set([
+      ...(existing.socketIds || []),
+      ...(source?.socketIds || []),
+      source?.socketId,
+    ].filter(Boolean))
   );
 
   return {
     ...existing,
 
     raw: source,
-
     userId,
 
     memberId:
@@ -366,16 +370,11 @@ const normalizeParticipant = (
 
     socketId:
       source?.socketId ||
+      socketIds[0] ||
       existing.socketId ||
       "",
 
-    socketIds: Array.from(
-      new Set([
-        ...(existing.socketIds || []),
-        ...(source?.socketIds || []),
-        source?.socketId,
-      ].filter(Boolean))
-    ),
+    socketIds,
 
     name:
       source?.name ||
@@ -395,10 +394,7 @@ const normalizeParticipant = (
       existing.profilePhoto ||
       null,
 
-    role: getParticipantRole(
-      source,
-      meeting
-    ),
+    role: getParticipantRole(source, meeting),
 
     userRole:
       source?.userRole ||
@@ -413,11 +409,11 @@ const normalizeParticipant = (
       false,
 
     connectionCount:
-  Number(
-    entry?.connectionCount ??
-    source?.connectionCount ??
-    socketIds.length
-  ) || 1,
+      Number(
+        source?.connectionCount ??
+        existing.connectionCount ??
+        socketIds.length
+      ) || 0,
 
     invitationStatus:
       source?.invitationStatus ||
@@ -443,7 +439,6 @@ const normalizeParticipant = (
 
     ...media,
 
-    // Keep the nested media representation consistent too.
     media: {
       ...(existing.media || {}),
       ...(source?.media || {}),
@@ -461,6 +456,7 @@ const normalizeParticipant = (
       null,
   };
 };
+
 
 const buildInitialParticipants = (meeting) => {
   const participants = Array.isArray(
@@ -569,10 +565,11 @@ const normalizePresenceEntry = (
     connected: true,
 
     connectionCount:
-      entry?.connectionCount ??
-      source?.connectionCount ??
-      socketIds.length ??
-      1,
+  Number(
+    entry?.connectionCount ??
+    source?.connectionCount ??
+    socketIds.length
+  ) || 1,
 
     socketId:
       entry?.socketId ||
