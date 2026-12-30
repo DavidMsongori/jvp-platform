@@ -413,9 +413,11 @@ const normalizeParticipant = (
       false,
 
     connectionCount:
-      source?.connectionCount ??
-      existing.connectionCount ??
-      0,
+  Number(
+    entry?.connectionCount ??
+    source?.connectionCount ??
+    socketIds.length
+  ) || 1,
 
     invitationStatus:
       source?.invitationStatus ||
